@@ -447,3 +447,96 @@ export async function getAnalytics() {
 export async function healthCheck() {
   return request('/health');
 }
+
+
+// ============================================
+// Phase 3 AI Shopping & Support Endpoints
+// ============================================
+export function getAiSessionId() {
+  const key = 'shopsathi_ai_session_id';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      let sid = localStorage.getItem(key);
+      if (!sid) {
+        sid = `anon-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+        localStorage.setItem(key, sid);
+      }
+      return sid;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'anon-session';
+}
+
+function aiHeaders() {
+  return { 'X-AI-Session': getAiSessionId() };
+}
+
+export async function getAiStatus() {
+  return request('/ai/status', { headers: aiHeaders() });
+}
+
+export async function sendAiChat({ message, conversationId = null, useGemini = true }) {
+  return request('/ai/chat', {
+    method: 'POST',
+    headers: aiHeaders(),
+    body: JSON.stringify({
+      message,
+      conversation_id: conversationId || undefined,
+      session_id: getAiSessionId(),
+      use_gemini: useGemini,
+    }),
+  });
+}
+
+export async function getAiRecommendations(payload = {}) {
+  return request('/ai/recommendations', {
+    method: 'POST',
+    headers: aiHeaders(),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function compareProductsAi({ productIds, preference = null, language = 'en' }) {
+  return request('/ai/compare', {
+    method: 'POST',
+    headers: aiHeaders(),
+    body: JSON.stringify({
+      product_ids: productIds,
+      preference: preference || undefined,
+      language,
+    }),
+  });
+}
+
+export async function getAiTrending(limit = 6) {
+  return request(`/ai/trending?limit=${limit}`);
+}
+
+export async function getFrequentlyBoughtTogether(productId, limit = 4) {
+  return request(`/ai/frequently-bought-together/${productId}?limit=${limit}`);
+}
+
+export async function getAiConversations() {
+  return request('/ai/conversations', { headers: aiHeaders() });
+}
+
+export async function getAiConversationDetail(conversationId) {
+  return request(`/ai/conversations/${conversationId}`, { headers: aiHeaders() });
+}
+
+export async function deleteAiConversation(conversationId) {
+  return request(`/ai/conversations/${conversationId}`, {
+    method: 'DELETE',
+    headers: aiHeaders(),
+  });
+}
+
+export async function recordProductView(productId) {
+  return request(`/products/${productId}/view`, { method: 'POST' });
+}
+
+export async function getAdminAiInsights(useGemini = true) {
+  return request(`/admin/ai/insights?use_gemini=${useGemini}`);
+}

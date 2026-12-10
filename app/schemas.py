@@ -496,3 +496,91 @@ class AdminCustomerSummary(BaseModel):
 
 class AdminCustomerStatusRequest(BaseModel):
     is_active: bool
+
+
+# --- Phase 3 AI & Recommendation Schemas ---
+class AIChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=1000)
+    conversation_id: Optional[str] = None
+    session_id: Optional[str] = None
+    use_gemini: bool = True
+
+
+class AIRecommendedProduct(BaseModel):
+    product_id: str
+    name: str
+    brand: Optional[str] = None
+    category: str
+    subcategory: Optional[str] = None
+    price: float
+    mrp: float
+    discount_percent: int = 0
+    rating: float = 4.4
+    review_count: int = 0
+    stock: int = 0
+    returnable: bool = True
+    image_url: Optional[str] = None
+    reason: Optional[str] = None
+
+
+class AIChatResponse(BaseModel):
+    conversation_id: str
+    reply: str
+    intent: str
+    language: str
+    used_gemini: bool
+    fallback_used: bool
+    fallback_reason: Optional[str] = None
+    model: str
+    products: List[AIRecommendedProduct] = []
+    comparison: Optional[Dict[str, Any]] = None
+    actions: List[Dict[str, str]] = []
+    follow_up_question: Optional[str] = None
+
+
+class AIRecommendRequest(BaseModel):
+    mode: str = Field("query", description="query | similar | personalized | budget | trending")
+    query: Optional[str] = ""
+    product_id: Optional[str] = None
+    category: Optional[str] = None
+    min_price: Optional[float] = Field(None, ge=0)
+    max_price: Optional[float] = Field(None, ge=0)
+    min_rating: Optional[float] = Field(None, ge=0, le=5)
+    wishlist_ids: List[str] = []
+    limit: int = Field(6, ge=1, le=20)
+
+
+class AICompareRequest(BaseModel):
+    product_ids: List[str] = Field(..., min_length=2, max_length=4)
+    preference: Optional[str] = None
+    language: str = "en"
+    use_gemini: bool = True
+
+
+class AIConversationSummary(BaseModel):
+    conversation_id: str
+    title: str
+    message_count: int
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+
+class AIMessageItem(BaseModel):
+    role: str
+    content: str
+    intent: Optional[str] = None
+    language: Optional[str] = None
+    created_at: Optional[datetime] = None
+
+
+class AIConversationDetailResponse(BaseModel):
+    conversation_id: str
+    title: str
+    messages: List[AIMessageItem]
+
+
+class AIStatusResponse(BaseModel):
+    ai_enabled: bool
+    gemini_configured: bool
+    model: str
+    sdk: str

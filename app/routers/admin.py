@@ -22,6 +22,7 @@ from app.schemas import (
     ProductResponse,
 )
 from app.services.catalog_seed import CATEGORY_METADATA, normalize_category_name
+from app.services.ai_insights_service import get_admin_ai_insights
 from app.services.order_service import (
     ALLOWED_STATUS_TRANSITIONS,
     restore_inventory_for_order,
@@ -472,3 +473,12 @@ def admin_toggle_customer_status(
         "is_active": cust.is_active,
         "message": f"Account {cust.customer_id} is now {'active' if cust.is_active else 'disabled'}.",
     }
+
+
+@router.get("/ai/insights", summary="Admin AI Business & Catalog Insights")
+def admin_ai_insights(
+    use_gemini: bool = Query(True),
+    db: Session = Depends(get_db),
+):
+    """Returns real DB-backed analytics (purchases, views, category demand, trends) + optional Gemini summary."""
+    return get_admin_ai_insights(db, use_gemini=use_gemini)

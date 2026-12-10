@@ -79,10 +79,15 @@ This catalog presents genuine, high-resolution screenshots of the **ShopSathi AI
 
 ## 🤖 AI Assistant Capabilities
 
-### 13. Multilingual Chat Agent
+### 13. Smart AI Chat & Product Comparison
 ![13-chat-assistant.png](screenshots/latest/13-chat-assistant.png)
-* **Interface**: Floating slide-out chat drawer (`#ai-panel`)
-* **Features**: Dual-mode quick actions, real-time tool calling (`GET /orders/ORD1001`), natural language response, and quick action suggestion pills. Supports English, Hindi, and Hinglish.
+* **Interface**: Floating Smart AI Chat Drawer (`#ai-panel`)
+* **Features**: Natural-language discovery across English/Hindi/Hinglish, DB-grounded product recommendation cards (`24-ai-recommendations.png`), side-by-side specification comparisons (`PRD101` vs `PRD113`), conversation history switcher, New/Clear controls, and retry handling.
+
+### 13b. AI Product Recommendations in Chat
+![24-ai-recommendations.png](screenshots/latest/24-ai-recommendations.png)
+* **Interface**: Smart AI Chat Drawer
+* **Features**: Hinglish budget query (*"5000 ke andar achhe headphones dikhao"*) returning clickable catalog cards with real prices, stock counts, ratings, `+ Cart` actions, and `Compare` selection.
 
 ### 14. Real-Time Voice Assistant
 ![14-voice-assistant.png](screenshots/latest/14-voice-assistant.png)
@@ -102,6 +107,11 @@ This catalog presents genuine, high-resolution screenshots of the **ShopSathi AI
 ![22-admin-orders.png](screenshots/latest/22-admin-orders.png)
 * **Route**: `#/admin` (Orders Tab)
 * **Features**: Order search by ID/customer/tracking, status & date filtering, courier & tracking assignment, and strict status transition enforcement.
+
+### 16b. Admin AI Business Insights
+![23-admin-ai-insights.png](screenshots/latest/23-admin-ai-insights.png)
+* **Route**: `#/admin` (AI Insights Tab)
+* **Features**: Real-time Most Purchased products, Most Viewed products, Category Demand revenue table, 7d/30d sales trends, and grounded Executive AI Summary.
 
 ### 17. Legacy Operations & API Tester
 ![15-admin-dashboard.png](screenshots/latest/15-admin-dashboard.png)

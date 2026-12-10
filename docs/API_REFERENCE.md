@@ -58,3 +58,14 @@ Interactive OpenAPI Swagger documentation is served live at `/docs` and `/redoc`
 - `GET /orders/{order_id}/refund`, `POST /orders/refund-status`
 - `POST /support/tickets`, `GET /support/tickets/{ticket_id}`, `POST /support/tickets/status`, `POST /support/tickets/{ticket_id}/escalate`, `POST /support/tickets/escalate`
 - `GET /analytics/summary`, `GET /health`
+
+
+### 7. Phase 3 AI Intelligence & Recommendations (`/ai` & `/products/{id}/view`)
+- `GET /ai/status` — Safe config summary (`ai_enabled`, `gemini_configured`, `model`, `sdk`).
+- `POST /ai/chat` — Grounded multilingual shopping, follow-up memory, comparison & isolated order support (rate-limited).
+- `POST /ai/recommendations` — `query`, `similar`, `personalized`, `budget`, and `trending` modes grounded strictly in SQLite.
+- `POST /ai/compare` — Side-by-side comparison across 2–4 `product_id`s with `"Not specified"` safe missing specs.
+- `GET /ai/trending` & `GET /ai/frequently-bought-together/{product_id}` — Real purchase/view trending and co-purchase history.
+- `GET /ai/conversations`, `GET /ai/conversations/{conversation_id}`, `DELETE /ai/conversations/{conversation_id}` — Isolated user sessions (`403` cross-user protection).
+- `POST /products/{product_id}/view` — Records genuine product view events.
+- `GET /admin/ai/insights` — Admin-only (`require_admin`) real order/view/category/trend analytics + optional Gemini summary.

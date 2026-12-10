@@ -6,6 +6,7 @@ import {
   createAdminProduct,
   deleteAdminProduct,
   formatCategoryDisplay,
+  getAdminAiInsights,
   getAdminCategories,
   getAdminCustomerOrders,
   getAdminCustomers,
@@ -154,6 +155,7 @@ export async function renderAdminDashboard(container) {
             <button type="button" class="admin-tab ${activeTab === 'products' ? 'active' : ''}" data-tab="products">Products &amp; Inventory</button>
             <button type="button" class="admin-tab ${activeTab === 'orders' ? 'active' : ''}" data-tab="orders">Orders (${dashboard.total_orders})</button>
             <button type="button" class="admin-tab ${activeTab === 'customers' ? 'active' : ''}" data-tab="customers">Customers (${dashboard.total_customers})</button>
+            <button type="button" class="admin-tab ${activeTab === 'ai-insights' ? 'active' : ''}" data-tab="ai-insights">AI Insights</button>
           </div>
 
           <div id="admin-tab-body"></div>
@@ -190,6 +192,8 @@ export async function renderAdminDashboard(container) {
       await renderOrdersTab(body);
     } else if (activeTab === 'customers') {
       await renderCustomersTab(body);
+    } else if (activeTab === 'ai-insights') {
+      await renderAiInsightsTab(body);
     }
   }
 
@@ -881,6 +885,85 @@ export async function renderAdminDashboard(container) {
         }
       });
     });
+  }
+
+  async function renderAiInsightsTab(body) {
+    let insights;
+    try {
+      insights = await getAdminAiInsights(true);
+    } catch (err) {
+      body.innerHTML = `<div class="card"><p class="text-secondary">${escapeHtml(err.message || 'Unable to load AI Insights')}</p></div>`;
+      return;
+    }
+
+    const trend = insights.sales_trend || {};
+    body.innerHTML = `
+      <div class="card" style="margin-bottom:var(--space-6);" id="admin-ai-summary-card">
+        <div class="flex items-center justify-between" style="margin-bottom:var(--space-3);flex-wrap:wrap;gap:8px;">
+          <h3>AI Executive Store Summary</h3>
+          <span class="badge ${insights.used_gemini ? 'badge-primary' : 'badge-neutral'}">
+            ${insights.used_gemini ? 'Gemini Summarized' : 'Grounded DB Analytics'}
+          </span>
+        </div>
+        <div class="text-sm" style="line-height:1.7;">${escapeHtml(insights.executive_summary).replace(/\n/g, '<br>')}</div>
+      </div>
+
+      <div class="admin-kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--space-6);">
+        <div class="card admin-kpi-card">
+          <span class="kpi-label">7-Day Sales Activity</span>
+          <strong class="kpi-value">₹${Number(trend.revenue_7d || 0).toLocaleString('en-IN')}</strong>
+          <span class="kpi-sub">${trend.orders_7d || 0} non-cancelled order(s)</span>
+        </div>
+        <div class="card admin-kpi-card">
+          <span class="kpi-label">30-Day Sales Activity</span>
+          <strong class="kpi-value">₹${Number(trend.revenue_30d || 0).toLocaleString('en-IN')}</strong>
+          <span class="kpi-sub">${trend.orders_30d || 0} non-cancelled order(s)</span>
+        </div>
+      </div>
+
+      <div class="admin-overview-grid">
+        <div class="card">
+          <h3 style="margin-bottom:var(--space-3);">Most Purchased Products (Real Orders)</h3>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Product</th><th>Units</th><th>Revenue</th></tr></thead>
+              <tbody>
+                ${(insights.most_purchased || []).map(p => `
+                  <tr>
+                    <td><strong>${escapeHtml(p.name)}</strong><div class="text-secondary text-xs">${escapeHtml(p.product_id)} • ${escapeHtml(formatCategoryDisplay(p.category))}</div></td>
+                    <td><strong>${p.units_sold}</strong></td>
+                    <td>₹${Number(p.revenue).toLocaleString('en-IN')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:var(--space-3);">Category Demand &amp; Most Viewed</h3>
+          <div class="admin-table-wrap" style="margin-bottom:var(--space-4);">
+            <table class="admin-table">
+              <thead><tr><th>Category</th><th>Units Sold</th><th>Revenue</th></tr></thead>
+              <tbody>
+                ${(insights.category_demand || []).map(c => `
+                  <tr>
+                    <td><strong>${escapeHtml(formatCategoryDisplay(c.category))}</strong></td>
+                    <td>${c.units_sold}</td>
+                    <td>₹${Number(c.revenue).toLocaleString('en-IN')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <h4 style="margin-bottom:var(--space-2);">Most Viewed Products</h4>
+          ${(insights.most_viewed || []).length === 0
+            ? `<p class="text-secondary text-sm">No product detail views recorded yet.</p>`
+            : `<ul style="padding-left:18px;font-size:0.85rem;line-height:1.7;">
+                ${insights.most_viewed.map(v => `<li><strong>${escapeHtml(v.name)}</strong> (${escapeHtml(v.product_id)}) — ${v.views} view(s)</li>`).join('')}
+              </ul>`}
+        </div>
+      </div>`;
   }
 
   await renderShell();

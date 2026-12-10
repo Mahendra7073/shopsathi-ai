@@ -4,6 +4,10 @@
 import {
   getProduct,
   getRelatedProducts,
+  getAiRecommendations,
+  getFrequentlyBoughtTogether,
+  compareProductsAi,
+  recordProductView,
   resolveImageUrl,
   FALLBACK_PRODUCT_IMAGE,
   formatCategoryDisplay,
@@ -196,16 +200,31 @@ export async function renderProductDetail(container, params) {
             </section>
           </div>
 
-          <!-- Related Products -->
+          <!-- Related & AI Recommendations -->
           <section class="home-section" style="padding-bottom:0;">
             <div class="section-header-row">
               <div>
-                <h2>Related in ${escapeHtml(formatCategoryDisplay(product.category))}</h2>
-                <p class="text-secondary text-sm">Similar products you might compare</p>
+                <h2>AI Similar Products</h2>
+                <p class="text-secondary text-sm">Similar in-stock items matched by category, features &amp; price tier</p>
               </div>
-              <a href="#/products?category=${encodeURIComponent(product.category)}" class="section-view-all">View Category &rarr;</a>
+              <div class="flex gap-2">
+                <button type="button" class="btn btn-outline btn-sm" id="compare-similar-btn" style="display:none;">Compare with Top Match</button>
+                <a href="#/products?category=${encodeURIComponent(product.category)}" class="section-view-all">View Category &rarr;</a>
+              </div>
             </div>
+            <div id="detail-compare-box" style="display:none;margin-bottom:var(--space-6);"></div>
             <div class="products-grid" id="related-products-grid"></div>
+          </section>
+
+          <!-- Honest Frequently Bought Together -->
+          <section class="home-section" style="padding-bottom:0;" id="fbt-section">
+            <div class="section-header-row">
+              <div>
+                <h2>Frequently Bought Together</h2>
+                <p class="text-secondary text-sm" id="fbt-subtitle">Checking real co-purchase history...</p>
+              </div>
+            </div>
+            <div class="products-grid" id="fbt-products-grid"></div>
           </section>
         </div>
       </div>`;
@@ -278,16 +297,86 @@ export async function renderProductDetail(container, params) {
       }));
     });
 
-    // Load related products
+    // Record real product view telemetry cleanly (fire-and-forget)
+    recordProductView(product.product_id).catch(() => {});
+
+    // Load AI similar products + honest Frequently Bought Together
+    let similarItems = [];
     try {
-      const related = await getRelatedProducts(product.product_id, 4);
+      const simRes = await getAiRecommendations({ mode: 'similar', product_id: product.product_id, limit: 4 });
+      similarItems = (simRes && Array.isArray(simRes.items) && simRes.items.length > 0)
+        ? simRes.items
+        : await getRelatedProducts(product.product_id, 4);
+
       const relGrid = container.querySelector('#related-products-grid');
-      if (relGrid && related.length > 0) {
-        relGrid.innerHTML = related.map(p => renderProductCard(p)).join('');
+      if (relGrid && similarItems.length > 0) {
+        relGrid.innerHTML = similarItems.map(p => renderProductCard(p)).join('');
         attachProductCardListeners(relGrid);
+
+        const cmpBtn = container.querySelector('#compare-similar-btn');
+        if (cmpBtn) {
+          cmpBtn.style.display = 'inline-flex';
+          cmpBtn.addEventListener('click', async () => {
+            const cmpBox = container.querySelector('#detail-compare-box');
+            if (!cmpBox) return;
+            cmpBox.style.display = 'block';
+            cmpBox.innerHTML = `<div class="card"><p class="text-secondary text-sm">Generating side-by-side comparison...</p></div>`;
+            try {
+              const cmp = await compareProductsAi({ productIds: [product.product_id, similarItems[0].product_id] });
+              const cols = cmp.products || [];
+              const specs = cmp.spec_keys || [];
+              cmpBox.innerHTML = `
+                <div class="card card-elevated">
+                  <div class="flex items-center justify-between" style="margin-bottom:var(--space-3);">
+                    <h3>AI Product Comparison</h3>
+                    <button type="button" class="btn btn-ghost btn-sm" id="close-detail-compare">&times;</button>
+                  </div>
+                  <p class="text-sm" style="margin-bottom:var(--space-4);">${escapeHtml(cmp.summary).replace(/\n/g, '<br>')}</p>
+                  <div class="admin-table-wrap">
+                    <table class="admin-table">
+                      <thead>
+                        <tr><th>Feature</th>${cols.map(c => `<th>${escapeHtml(c.name)}</th>`).join('')}</tr>
+                      </thead>
+                      <tbody>
+                        <tr><td>Price</td>${cols.map(c => `<td><strong>₹${Number(c.price).toLocaleString('en-IN')}</strong></td>`).join('')}</tr>
+                        <tr><td>MRP</td>${cols.map(c => `<td>₹${Number(c.mrp).toLocaleString('en-IN')}</td>`).join('')}</tr>
+                        <tr><td>Rating</td>${cols.map(c => `<td>${c.rating != null ? `★ ${c.rating}` : 'N/A'}</td>`).join('')}</tr>
+                        <tr><td>Stock</td>${cols.map(c => `<td>${c.in_stock ? `${c.stock} units` : 'Out of stock'}</td>`).join('')}</tr>
+                        ${specs.map(k => `<tr><td>${escapeHtml(k)}</td>${cols.map(c => `<td>${escapeHtml(c.specifications?.[k] || 'Not specified')}</td>`).join('')}</tr>`).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>`;
+              cmpBox.querySelector('#close-detail-compare')?.addEventListener('click', () => {
+                cmpBox.style.display = 'none';
+              });
+            } catch (err) {
+              cmpBox.innerHTML = `<div class="card"><p class="text-secondary text-sm">${escapeHtml(err.message || 'Comparison unavailable')}</p></div>`;
+            }
+          });
+        }
       }
     } catch {
       // Optional section
+    }
+
+    try {
+      const fbtRes = await getFrequentlyBoughtTogether(product.product_id, 4);
+      const fbtSub = container.querySelector('#fbt-subtitle');
+      const fbtGrid = container.querySelector('#fbt-products-grid');
+      if (fbtRes && fbtRes.available && Array.isArray(fbtRes.items) && fbtRes.items.length > 0) {
+        if (fbtSub) fbtSub.textContent = fbtRes.message || 'Co-ordered by verified customers';
+        if (fbtGrid) {
+          fbtGrid.innerHTML = fbtRes.items.map(p => renderProductCard(p)).join('');
+          attachProductCardListeners(fbtGrid);
+        }
+      } else {
+        if (fbtSub) fbtSub.textContent = fbtRes?.message || 'Unavailable — not enough multi-item order history yet.';
+        if (fbtGrid) fbtGrid.style.display = 'none';
+      }
+    } catch {
+      const fbtSec = container.querySelector('#fbt-section');
+      if (fbtSec) fbtSec.style.display = 'none';
     }
   } catch (err) {
     container.innerHTML = `

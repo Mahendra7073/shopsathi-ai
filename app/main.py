@@ -18,6 +18,7 @@ from app.routers import (
     support,
     analytics,
     admin,
+    ai,
 )
 
 # Initialize database and seed demo data on startup
@@ -77,6 +78,7 @@ routers = [
     support.router,
     analytics.router,
     admin.router,
+    ai.router,
 ]
 
 for r in routers:

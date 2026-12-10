@@ -29,7 +29,7 @@ async function waitForServer(maxAttempts = 30) {
         console.log('[+] Backend server is healthy on ' + BASE_URL);
         return true;
       }
-    } catch (e) {}
+    } catch (e) { }
     await sleep(300);
   }
   return false;
@@ -71,7 +71,7 @@ async function capture() {
           'Authorization': `Bearer ${custAuth.access_token}`
         },
         body: JSON.stringify({ product_id: 'PRD101', quantity: 1 })
-      }).catch(() => {});
+      }).catch(() => { });
     }
 
     console.log('[*] Launching Chromium browser...');
@@ -148,8 +148,8 @@ async function capture() {
     }
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '09-refund-status.png'), fullPage: false });
 
-    // 13-chat-assistant.png
-    console.log('[+] Capturing 13-chat-assistant.png...');
+    // 13-chat-assistant.png & 24-ai-recommendations.png
+    console.log('[+] Capturing 13-chat-assistant.png & 24-ai-recommendations.png...');
     await page.goto(`${APP_URL}#/products`, { waitUntil: 'networkidle' });
     await sleep(600);
     const fabBtn = await page.$('#ai-fab');
@@ -163,9 +163,14 @@ async function capture() {
         const chatInput = await page.$('#ai-chat-input');
         const sendBtn = await page.$('#ai-send-btn');
         if (chatInput && sendBtn) {
-          await chatInput.fill('Where is my order ORD1001?');
+          await chatInput.fill('5000 ke andar achhe headphones dikhao');
           await sendBtn.click();
-          await sleep(1000);
+          await sleep(1100);
+          await page.screenshot({ path: path.join(SCREENSHOT_DIR, '24-ai-recommendations.png'), fullPage: false });
+
+          await chatInput.fill('Compare PRD101 vs PRD113');
+          await sendBtn.click();
+          await sleep(1100);
         }
       }
     }
@@ -196,8 +201,8 @@ async function capture() {
     await sleep(900);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '16-swagger-docs.png'), fullPage: false });
 
-    // Phase 2 Admin Portal screenshots (21-admin-portal.png & 22-admin-orders.png)
-    console.log('[+] Capturing 21-admin-portal.png & 22-admin-orders.png...');
+    // Phase 2/3 Admin Portal screenshots (21-admin-portal.png, 22-admin-orders.png, 23-admin-ai-insights.png)
+    console.log('[+] Capturing 21-admin-portal.png, 22-admin-orders.png & 23-admin-ai-insights.png...');
     const adminLoginRes = await fetch(`${BASE_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -213,6 +218,7 @@ async function capture() {
         localStorage.setItem('shopsathi_auth_token', a.access_token);
         localStorage.setItem('shopsathi_current_customer', JSON.stringify(a.customer));
       }, adminAuth);
+      await page.reload({ waitUntil: 'networkidle' });
       await page.goto(`${APP_URL}#/admin`, { waitUntil: 'networkidle' });
       await page.waitForSelector('#admin-kpi-grid');
       await sleep(700);
@@ -221,6 +227,11 @@ async function capture() {
       await page.click('.admin-tab[data-tab="orders"]');
       await sleep(800);
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, '22-admin-orders.png'), fullPage: false });
+
+      await page.click('.admin-tab[data-tab="ai-insights"]');
+      await page.waitForSelector('#admin-ai-summary-card');
+      await sleep(700);
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, '23-admin-ai-insights.png'), fullPage: false });
     }
 
     // Mobile screenshots (375x812)

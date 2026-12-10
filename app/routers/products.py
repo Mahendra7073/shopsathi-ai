@@ -5,7 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query, Security
 from sqlalchemy import or_, func, case
 from sqlalchemy.orm import Session
 from app.core.database import get_db
-from app.models import Product
+from app.core.security import get_current_customer, verify_api_key
+from app.models import Customer, Product, ProductView
 from app.schemas import (
     ProductResponse,
     ProductSearchRequest,
@@ -13,7 +14,6 @@ from app.schemas import (
     CategorySummary,
 )
 from app.core.logging_config import log_api_call
-from app.core.security import verify_api_key
 from app.services.catalog_seed import CATEGORY_METADATA, normalize_category_name
 
 router = APIRouter(prefix="/products", tags=["Products"])
@@ -351,6 +351,21 @@ def get_related_products(product_id: str, limit: int = Query(4, ge=1, le=12), db
         .all()
     )
     return related
+
+
+@router.post("/{product_id}/view", summary="Record a product view for real trending analytics")
+def record_product_view(
+    product_id: str,
+    current_customer: Optional[Customer] = Depends(get_current_customer),
+    db: Session = Depends(get_db),
+):
+    pid = product_id.strip().upper()
+    product = db.query(Product).filter(Product.product_id == pid, Product.is_active == True).first()
+    if not product:
+        raise HTTPException(status_code=404, detail=f"Product {pid} not found.")
+    db.add(ProductView(product_id=pid, customer_id=current_customer.customer_id if current_customer else None))
+    db.commit()
+    return {"success": True, "product_id": pid}
 
 
 @router.get("/{product_id}", response_model=ProductResponse, summary="Get product details")

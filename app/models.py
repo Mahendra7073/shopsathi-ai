@@ -237,3 +237,42 @@ class AuditLog(Base):
     escalation = Column(Boolean, default=False)
     response_time_ms = Column(Float, default=0.0)
     timestamp = Column(DateTime, default=_utcnow_naive)
+
+
+class AIConversation(Base):
+    __tablename__ = "ai_conversations"
+
+    conversation_id = Column(String, primary_key=True, index=True)
+    owner_key = Column(String, nullable=False, index=True)  # "CUST101" for auth users, "ANON:<session>" for guests
+    customer_id = Column(String, nullable=True, index=True)
+    title = Column(String, nullable=False, default="New Shopping Chat")
+    context_json = Column(Text, nullable=True)  # Stores safe active category/budget/product_ids for follow-ups
+    message_count = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, default=_utcnow_naive)
+    updated_at = Column(DateTime, default=_utcnow_naive, onupdate=_utcnow_naive)
+
+    messages = relationship("AIMessage", back_populates="conversation", cascade="all, delete-orphan")
+
+
+class AIMessage(Base):
+    __tablename__ = "ai_messages"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    conversation_id = Column(String, ForeignKey("ai_conversations.conversation_id", ondelete="CASCADE"), nullable=False, index=True)
+    role = Column(String, nullable=False)  # "user" | "assistant"
+    content = Column(Text, nullable=False)
+    intent = Column(String, nullable=True)
+    language = Column(String, nullable=True, default="en")
+    metadata_json = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=_utcnow_naive)
+
+    conversation = relationship("AIConversation", back_populates="messages")
+
+
+class ProductView(Base):
+    __tablename__ = "product_views"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    product_id = Column(String, ForeignKey("products.product_id", ondelete="CASCADE"), nullable=False, index=True)
+    customer_id = Column(String, nullable=True, index=True)
+    viewed_at = Column(DateTime, default=_utcnow_naive, index=True)

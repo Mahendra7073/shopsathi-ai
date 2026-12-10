@@ -2,9 +2,9 @@
 
 > **B.Tech Computer Science and Engineering Minor Project — MBM University, Jodhpur**
 
-[![Backend Tests](https://img.shields.io/badge/Backend%20Pytest-93%2F93%20Passed-16a34a?style=flat-square&logo=pytest)](https://github.com/Mahendra7073/shopsathi-ai)
+[![Backend Tests](https://img.shields.io/badge/Backend%20Pytest-100%2F100%20Passed-16a34a?style=flat-square&logo=pytest)](https://github.com/Mahendra7073/shopsathi-ai)
 [![Frontend AI Tests](https://img.shields.io/badge/Frontend%20AI-55%2F55%20Passed-2563eb?style=flat-square&logo=node.js)](https://github.com/Mahendra7073/shopsathi-ai)
-[![Playwright E2E](https://img.shields.io/badge/Playwright%20E2E-18%2F18%20Passed-0ea5e9?style=flat-square&logo=playwright)](https://github.com/Mahendra7073/shopsathi-ai)
+[![Playwright E2E](https://img.shields.io/badge/Playwright%20E2E-28%2F28%20Passed-0ea5e9?style=flat-square&logo=playwright)](https://github.com/Mahendra7073/shopsathi-ai)
 [![Smoke Tests](https://img.shields.io/badge/API%20Smoke-10%2F10%20Passed-06b6d4?style=flat-square)](https://github.com/Mahendra7073/shopsathi-ai)
 [![Production Live](https://img.shields.io/badge/Production-Live%20on%20Render-8b5cf6?style=flat-square&logo=render)](https://shopsathi-ai.onrender.com/app/)
 
@@ -371,13 +371,13 @@ The production built SPA is also served directly by FastAPI at `http://localhost
 
 ## 12. Testing & Verified Results
 
-The repository features a multi-tiered automated testing suite with **176 total checks**:
+The repository features a multi-tiered automated testing suite with **193 total checks**:
 
 ```text
 ======================================================================
-1. BACKEND PYTEST SUITE (93 Tests — Catalog, Security, Cart, Checkout, Admin)
+1. BACKEND PYTEST SUITE (100 Tests — Catalog, Auth, Checkout, Admin, Gemini AI)
    Command: python -m pytest tests/ -v
-   Result:  93 passed, 1 warning (100% Pass)
+   Result:  100 passed (100% Pass)
 ======================================================================
 2. FRONTEND AI AGENT QA SUITE (55 Tests)
    Command: cd frontend && npm test
@@ -395,11 +395,15 @@ The repository features a multi-tiered automated testing suite with **176 total 
    Command: node frontend/tests/e2e_phase2.mjs
    Result:  10 PASSED | 0 FAILED (Auth, Cart, Checkout, Confirmation, Admin)
 ======================================================================
-6. FRONTEND VITE PRODUCTION BUILD
+6. PLAYWRIGHT PHASE 3 AI INTELLIGENCE E2E SUITE (10 Checks)
+   Command: node frontend/tests/e2e_phase3.mjs
+   Result:  10 PASSED | 0 FAILED (AI Recs, Compare, Auth Orders, History, Mobile)
+======================================================================
+7. FRONTEND VITE PRODUCTION BUILD
    Command: cd frontend && npm run build
    Result:  built with 0 errors
 ======================================================================
-TOTAL AUTOMATED CHECKS: 176 / 176 PASSED
+TOTAL AUTOMATED CHECKS: 193 / 193 PASSED
 ======================================================================
 ```
 

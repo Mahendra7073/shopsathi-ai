@@ -19,16 +19,16 @@ ShopSathi AI is a full-stack AI-powered e-commerce and customer support platform
                                      |
                   +------------------v-------------------+
                   |    ShopSathi FastAPI Backend         |
+                  |  AI (Gemini 2.5 + Grounded Engine)   |
                   |  Auth | Cart | Products | Orders     |
                   |  Admin | Returns | Refunds | Support |
-                  |  Payments | Analytics | Health       |
                   +------------------+-------------------+
                                      |
                                      | SQLAlchemy ORM
                                      |
                   +------------------v-------------------+
                   |    SQLite Database (shopsathi.db)    |
-                  |  12 Relational Tables (WAL + FK ON)  |
+                  |  15 Relational Tables (WAL + FK ON)  |
                   +--------------------------------------+
 ```
 
@@ -226,18 +226,18 @@ flowchart LR
 To ensure high maintainability, clear separation of concerns, and ease of academic review, the codebase is partitioned into distinct technical layers:
 
 ### 9.1 Backend Architecture (`app/`)
-* **`app/core/`**: Infrastructure layer containing SQLite WAL/FK engine (`database.py`), bcrypt/JWT/RBAC security dependencies (`security.py`), and observability audit logging (`logging_config.py`).
-* **`app/services/`**: Application services (`seed_data.py`, `catalog_seed.py` — 100 products, `order_service.py` — server pricing/totals/inventory restoration/transitions, `payment_service.py` — COD & Razorpay HMAC verification interface).
-* **`app/routers/`**: 11 modular REST API routers (`auth.py`, `cart.py`, `admin.py`, `analytics.py`, `customers.py`, `health.py`, `orders.py`, `products.py`, `refunds.py`, `returns.py`, `support.py`).
-* **`app/models.py` & `app/schemas.py`**: 12 declarative SQLAlchemy ORM models and Pydantic v2 validation contracts.
+* **`app/core/`**: Infrastructure layer containing SQLite WAL/FK engine (`database.py`), bcrypt/JWT/RBAC security dependencies (`security.py`), sliding-window AI rate limiting (`rate_limit.py`), and observability audit logging (`logging_config.py`).
+* **`app/services/`**: Application & AI services (`seed_data.py`, `catalog_seed.py`, `order_service.py`, `payment_service.py`, `gemini_service.py` via `google-genai`, `recommendation_service.py`, `comparison_service.py`, `ai_assistant_service.py`, `ai_insights_service.py`).
+* **`app/routers/`**: 12 modular REST API routers (`ai.py`, `auth.py`, `cart.py`, `admin.py`, `analytics.py`, `customers.py`, `health.py`, `orders.py`, `products.py`, `refunds.py`, `returns.py`, `support.py`).
+* **`app/models.py` & `app/schemas.py`**: 15 declarative SQLAlchemy ORM models (including `ai_conversations`, `ai_messages`, `product_views`) and Pydantic v2 validation contracts.
 * **`app/static/`**: Operations API tester dashboard and local SVG asset library (`app/static/images/`).
 * **`app/main.py`**: Central ASGI entry point configuring CORS, latency middleware, router mounts (`/api/*`), and static SPA serving.
 
 ### 9.2 Frontend Architecture (`frontend/src/`)
 * **`components/common/`**: Reusable atomic UI elements (`Logo.js`, `Modal.js`, `Toast.js`, `ProductCard.js` with synced backend cart actions).
 * **`components/layout/`**: Structural layout components (`Header.js` with search bar, categories, admin link, mobile bottom nav; `Footer.js`).
-* **`components/ai/`**: Multilingual chat panel and real-time voice HUD (`AiLauncher.js`).
-* **`pages/`**: 15 SPA views (`Home.js`, `Products.js`, `ProductDetail.js`, `Cart.js`, `Wishlist.js`, `Checkout.js`, `OrderConfirmation.js`, `Orders.js`, `OrderDetail.js`, `Returns.js`, `Support.js`, `Profile.js`, `Login.js`, `Info.js`, `AdminDashboard.js`).
-* **`services/`**: Centralized API client (`api.js`) attaching Bearer JWT + `X-Customer-ID`, catalog caching, checkout, and admin CRUD helpers.
+* **`components/ai/`**: Conversational Smart AI Chat Drawer & Voice HUD (`AiLauncher.js` with grounded product cards, spec comparison table, conversation history & retry).
+* **`pages/`**: 15 SPA views (`Home.js`, `Products.js`, `ProductDetail.js` with AI Similar/Compare/FBT, `Cart.js`, `Wishlist.js`, `Checkout.js`, `OrderConfirmation.js`, `Orders.js`, `OrderDetail.js`, `Returns.js`, `Support.js`, `Profile.js`, `Login.js`, `Info.js`, `AdminDashboard.js` with AI Insights tab).
+* **`services/`**: Centralized API client (`api.js`) attaching Bearer JWT, `X-Customer-ID`, and `X-AI-Session` headers cleanly.
 * **`store/`**: Reactive state store (`index.js`) managing JWT session, user profile, synced cart, and wishlist.
-* **`tests/`**: Automated frontend QA testing suites (`test_ai_agent.js`, `e2e_storefront.mjs`, `e2e_phase2.mjs`).
+* **`tests/`**: Automated frontend QA testing suites (`test_ai_agent.js`, `e2e_storefront.mjs`, `e2e_phase2.mjs`, `e2e_phase3.mjs`).
