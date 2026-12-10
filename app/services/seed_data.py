@@ -176,7 +176,10 @@ def _sync_customer_auth_and_addresses(db) -> None:
 
 
 def seed_db(db_engine=None, db_session=None):
-    """Initializes tables and inserts seed demo data if tables are empty."""
+    """
+    Initializes tables and idempotently seeds starter data ONLY on an empty database.
+    Never wipes, resets, or overwrites an existing populated database.
+    """
     target_engine = db_engine or engine
     Base.metadata.create_all(bind=target_engine)
     _ensure_column_migrations(target_engine)
@@ -187,10 +190,15 @@ def seed_db(db_engine=None, db_session=None):
     try:
         now = datetime.now(timezone.utc)
         order_count = db.query(Order).count()
-        if order_count >= 50:
+        product_count = db.query(Product).count()
+        customer_count = db.query(Customer).count()
+
+        # Preserve any already-populated database cleanly (whether >= 50 or custom live data)
+        if order_count > 0 or product_count > 0 or customer_count > 0:
             added_products = _sync_100_catalog_products(db)
             _sync_customer_auth_and_addresses(db)
 
+            # Sync relative return-window dates strictly for known seeded demo IDs if present
             ord1003 = db.query(Order).filter(Order.order_id == "ORD1003").first()
             if ord1003:
                 ord1003.delivered_date = now - timedelta(days=2)
@@ -199,21 +207,15 @@ def seed_db(db_engine=None, db_session=None):
                 ord1002.delivered_date = now - timedelta(days=12)
 
             db.commit()
-            print(f"Database already seeded with {order_count} orders (added {added_products} catalog products). Profiles and timestamps synchronized.")
+            print(
+                f"Existing database preserved ({order_count} orders, {customer_count} customers, "
+                f"{product_count} products; added {added_products} catalog SKUs)."
+            )
             return
 
-        if db.query(Product).first():
-            print("Refreshing database with full ~50 order dataset...")
-            db.query(AuditLog).delete()
-            db.query(SupportTicket).delete()
-            db.query(Refund).delete()
-            db.query(ReturnRequest).delete()
-            db.query(OrderItem).delete()
-            db.query(Order).delete()
-            db.query(Address).delete()
-            db.query(Customer).delete()
-            db.query(Product).delete()
-            db.commit()
+        if os.getenv("DISABLE_AUTO_SEED", "").strip().lower() in ("1", "true", "yes"):
+            print("Empty database initialized with DISABLE_AUTO_SEED=true; skipping demo seeding.")
+            return
 
         print("Seeding database with 100-product catalog and realistic demo dataset (52 orders)...")
 

@@ -25,6 +25,28 @@ JWT_ALGORITHM = "HS256"
 _EPHEMERAL_DEV_SECRET: Optional[str] = None
 
 
+_PLACEHOLDER_JWT_SECRETS = {
+    "",
+    "replace_with_a_strong_random_secret_in_production",
+    "changeme",
+    "secret",
+}
+
+
+def validate_production_security() -> None:
+    """
+    Validate mandatory security settings when ENVIRONMENT=production.
+    Raises RuntimeError if JWT_SECRET_KEY is missing, placeholder, or too short.
+    """
+    if os.getenv("ENVIRONMENT", "").strip().lower() != "production":
+        return
+    env_secret = os.getenv("JWT_SECRET_KEY", "").strip()
+    if env_secret in _PLACEHOLDER_JWT_SECRETS or len(env_secret) < 32:
+        raise RuntimeError(
+            "JWT_SECRET_KEY environment variable must be set to a strong secret (>= 32 chars) in production."
+        )
+
+
 def _get_jwt_secret() -> str:
     """
     Returns JWT signing secret from environment variables.
@@ -32,10 +54,12 @@ def _get_jwt_secret() -> str:
     """
     global _EPHEMERAL_DEV_SECRET
     env_secret = os.getenv("JWT_SECRET_KEY", "").strip()
+    is_prod = os.getenv("ENVIRONMENT", "").strip().lower() == "production"
+    if is_prod:
+        validate_production_security()
+        return env_secret
     if env_secret:
         return env_secret
-    if os.getenv("ENVIRONMENT", "").lower() == "production":
-        raise RuntimeError("JWT_SECRET_KEY environment variable must be set in production.")
     if _EPHEMERAL_DEV_SECRET is None:
         _EPHEMERAL_DEV_SECRET = secrets.token_urlsafe(48)
     return _EPHEMERAL_DEV_SECRET

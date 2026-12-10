@@ -19,7 +19,8 @@ Common setup, runtime, AI, authentication, and testing issues and their verified
 | Symptom | Cause | Solution |
 |---|---|---|
 | `ModuleNotFoundError` when starting Uvicorn or Pytest | Python virtual environment is inactive or dependencies missing | Activate `venv` (`.\venv\Scripts\Activate.ps1` or `source venv/bin/activate`) and run `pip install -r requirements.txt`. |
-| `RuntimeError: JWT_SECRET_KEY environment variable must be set in production.` | `ENVIRONMENT=production` is set without `JWT_SECRET_KEY` in `.env` | Generate a secret (`python -c "import secrets; print(secrets.token_urlsafe(48))"`) and set `JWT_SECRET_KEY=...` in `.env`. |
+| `RuntimeError: JWT_SECRET_KEY environment variable must be set to a strong secret (>= 32 chars) in production.` | `ENVIRONMENT=production` is set with missing, short (`< 32` chars), or placeholder `JWT_SECRET_KEY` | Generate a strong secret (`python -c "import secrets; print(secrets.token_urlsafe(48))"`) and configure `JWT_SECRET_KEY` in `.env` or Render Environment Variables. |
+| SQLite data disappears after Render redeploy or fails on `/var/data/shopsathi.db` | Deployed on Render free tier (ephemeral filesystem, no persistent disk) or disk not mounted at `/var/data` | Use a paid Render plan (`starter`+), attach a persistent disk mounted at `/var/data`, and set `DATABASE_URL=sqlite:////var/data/shopsathi.db` (see [`docs/DEPLOYMENT.md`](DEPLOYMENT.md)). |
 | `sqlite3.OperationalError: database is locked` | Multiple Uvicorn workers or processes accessing `shopsathi.db` concurrently | Stop duplicate `uvicorn` instances so only a single backend process accesses local SQLite. |
 | Database schema missing newly added columns or indexes | Upgrading from an older `shopsathi.db` | Restart FastAPI or run `python -c "from app.services.seed_data import seed_db; seed_db()"` so `_ensure_column_migrations()` runs safely. |
 
