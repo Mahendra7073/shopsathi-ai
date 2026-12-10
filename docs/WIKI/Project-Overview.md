@@ -1,22 +1,18 @@
 # Project Overview
 
-## 📌 What is ShopSathi AI?
-**ShopSathi AI** is an intelligent, multi-modal customer support and shopping assistant designed for e-commerce platforms. The name *"ShopSathi"* translates to *"Shopping Companion"*, embodying our mission to assist customers through their entire shopping lifecycle — from initial product discovery to complex post-purchase fulfillment.
+**ShopSathi AI** is a full-stack e-commerce marketplace and customer assistance application engineered around **Python FastAPI**, **SQLAlchemy ORM**, **SQLite (`19` relational tables)**, **Vanilla JavaScript ES6 + Vite (`15` SPA routes)**, and **Google Gemini (`gemini-3.5-flash-lite` via `google-genai`)**.
 
-Developed as a **B.Tech CSE Minor Project** at **MBM University, Jodhpur**, ShopSathi bridges the gap between static e-commerce catalogs and autonomous AI-assisted customer care.
+## Verified Capabilities Matrix
 
----
+| Area | Implemented Behavior | Status |
+|---|---|---|
+| **Storefront & Catalog** | `100` products (`PRD101`–`PRD200`) across `6` retail categories with bespoke SVG illustrations, faceted filtering, sorting, and pagination | Functional |
+| **Auth & RBAC** | `bcrypt` password hashing, `HS256` JWT Bearer sessions, `revoked_tokens` logout blacklist, saved Indian PIN addresses, `require_admin` RBAC | Functional |
+| **Cart, Checkout & Orders** | DB-persisted cart sync, atomic stock deduction (`stock >= qty`), `idempotency_key` deduplication, timeline tracking, cancellation stock restore | Functional |
+| **Payments** | **Cash on Delivery (`cod`)** creates real orders & payment rows (`Pending` ➔ Admin `Paid`) | Functional |
+| **Online Payment** | Educational **DEMO MODE** simulator (`/payments/demo/simulate`), zero card/CVV/PIN inputs, never marks orders `Paid` | Demo Simulation Only |
+| **AI & Voice** | Backend `gemini-3.5-flash-lite` + DB retrieval grounding + automatic English/Hindi/Hinglish fallback + W3C Web Speech Voice UI | Functional |
+| **Admin Control Center** | Live DB KPIs, Product/Stock CRUD, Order status transitions, COD collection controls, Demo telemetry isolation, Grounded AI Insights | Functional |
+| **WhatsApp / Kipps.AI** | Modular webhook/preferences/notification adapter (`KIPPS_WHATSAPP_ENABLED=false`) in `mocked_adapter_foundation` mode | Postponed / Disabled |
 
-## 🎯 Target Audience
-1. **Online Shoppers**: Seeking instant, 24/7 resolution for order status, cancellations, returns, and refunds without waiting on long support hold queues.
-2. **E-Commerce Merchants & Brands**: Looking to reduce customer service operational costs, automate up to 85% of routine Tier-1 inquiries, and eliminate dead-end bot frustrations.
-3. **Customer Support Teams**: Gaining clean, pre-triaged support tickets with full conversational history when escalation to Tier-2 human agents is required.
-
----
-
-## 🔑 Core Value Propositions
-* **Ground-Truth Data Integration**: Grounded directly in live database state via deterministic REST APIs.
-* **Multi-Modal Accessibility**: Seamless switching between text chat (English, Hindi, Hinglish) and browser-based real-time voice assistant.
-* **Deterministic Policy Enforcement**: Enforces genuine business rules (e.g., 7-day return policy window, hygiene restrictions, state-based cancellation blocks).
-* **Intelligent Human Escalation**: Automatically recognizes unresolvable friction (e.g., failed UPI gateway confirmations) and transitions issues to human supervisors with structured priority.
-* **Strict Customer Privacy**: Complete cross-account data isolation preventing unauthorized access across customer profiles.
+Next: Read [Problem Statement](Problem-Statement.md) or jump to [System Architecture](System-Architecture.md).

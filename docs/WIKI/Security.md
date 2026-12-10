@@ -1,14 +1,15 @@
-# Security & Data Privacy
+# Authentication, Authorization & Security Architecture
 
-## 🔒 Security & Privacy Architecture
+ShopSathi AI enforces layered server-side security across authentication, authorization, payments, inputs, and secret hygiene.
 
-ShopSathi AI is designed following e-commerce zero-trust security and customer data privacy standards:
+---
 
-1. **Customer Authentication & Isolation (`X-Customer-ID`)**: Private customer endpoints (`/orders`, `/customers`, `/returns`, `/refunds`, `/support`) require an authenticated customer identity via the `X-Customer-ID` HTTP header. Missing headers or Guest sessions (`CUST105`) return `401 Unauthorized`.
-2. **Customer Data Isolation (`403 Forbidden`)**: Authenticated customers can strictly only view or manage orders and support tickets associated with their own account ID. Accessing another customer's data returns `403 Forbidden`.
-3. **Public Storefront Browsing**: Guest users can freely browse Home, search product catalogs, and manage local cart items without logging in.
-4. **Zero Client-Side Secrets**: No API keys, passwords, database credentials, or secret tokens are embedded in client-side code, frontend bundles, or public git commits.
-5. **API Key Authentication**: Backend functions support optional header-based API key verification (`X-API-Key`) with constant-time cryptographic comparison (`secrets.compare_digest`) to prevent timing attacks.
-6. **Input Sanitization**: Pydantic v2 validates all incoming payloads with strict type constraints, regex filtering, and character limit checks.
-7. **Database Protection**: Relational models use parameterized queries via SQLAlchemy ORM, fully eliminating SQL injection vulnerabilities.
-8. **Sensitive Data Caching Policy**: Catalog GET queries are safely cached for 60s, while customer private endpoints (`/orders`, `/returns`, `/refunds`, `/support`) are **strictly never cached**.
+## Core Security Controls (`app/core/security.py`, `app/core/rate_limit.py`)
+
+1. **Password Hashing (`bcrypt`)**: Passwords submitted to `/auth/register` are salted and hashed with `bcrypt` (`rounds=10`) and never returned in JSON responses.
+2. **Stateless JWT + DB Revocation**: `POST /auth/login` and `/auth/register` issue `HS256` JWT Bearer tokens carrying `sub`, `role`, `jti`, `iat`, and `exp`. `POST /auth/logout` writes `jti` into `revoked_tokens` to invalidate sessions server-side immediately.
+3. **Role-Based Access Control (`require_admin`)**: Protected routes under `/admin/*` and `/whatsapp/admin/*` re-verify `Customer.role == "admin"` and `is_active == True` directly from SQLite—header spoofing and customer tokens receive `HTTP 403 Forbidden`.
+4. **Customer Data Isolation (`401` / `403`)**: Unauthenticated users and guest sessions (`CUST105`) are blocked from private endpoints (`401`). Cross-customer access to orders, addresses, returns, refunds, tickets, and AI conversations returns `HTTP 403 Forbidden`.
+5. **Rate Limiting**: `enforce_ai_rate_limit()` and WhatsApp webhook limiters use a thread-safe sliding `60`-second window (`AI_RATE_LIMIT_PER_MINUTE=30`, `WHATSAPP_RATE_LIMIT_PER_MINUTE=30`), returning `HTTP 429`.
+6. **Zero Exposed Secrets & Safe Errors**: `JWT_SECRET_KEY` and `GEMINI_API_KEY` reside strictly in git-ignored `.env` (`ENVIRONMENT=production` fails fast if `JWT_SECRET_KEY` is missing). A global exception handler hides stack traces behind clean `HTTP 500` JSON, and frontend rendering sanitizes strings via `frontend/src/utils/html.js`.
+7. **Webhook Signature Verification**: Incoming `/whatsapp/webhook` requests require valid HMAC-SHA256 signatures when enabled, rejecting invalid payloads (`401`) and ignoring duplicate message replays.

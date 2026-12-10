@@ -12,17 +12,22 @@ The application entrypoint (`app/main.py`) binds to `0.0.0.0` and dynamically re
 * **Port**: `${PORT:-8000}`
 
 ### Environment Variables
-Configure the following variables in your hosting provider's dashboard:
+Configure the following variables in your hosting provider's dashboard (never hardcode real secrets in Git):
 
 | Variable Name | Required | Default Value | Description |
 | :--- | :--- | :--- | :--- |
 | `PORT` | Yes | Supplied by Host (e.g. `10000`) | Network port for Uvicorn web server |
-| `ALLOWED_ORIGINS` | Yes | `*` | Allowed CORS origins for frontend SPA and dashboard |
-| `DATABASE_URL` | Optional | `sqlite:///./shopsathi.db` | Database connection string |
-| `SHOP_SATHI_API_KEY` | Optional | `""` (Empty = Bypass) | Secret key enforcing `X-API-Key` header security |
+| `ENVIRONMENT` | Yes | `production` | Set `production` so missing `JWT_SECRET_KEY` fails fast |
+| `JWT_SECRET_KEY` | Yes (in prod) | Random 48-byte URL-safe secret | HS256 signing key for Bearer JWT sessions |
+| `ALLOWED_ORIGINS` | Yes | `*` (restrict in prod) | Allowed CORS origins for frontend SPA |
+| `DATABASE_URL` | Optional | `sqlite:///./shopsathi.db` | Database connection string (`sqlite` or PostgreSQL) |
+| `GEMINI_API_KEY` | Optional | `""` (Fallback when empty) | Google AI Studio key (never exposed to frontend) |
+| `GEMINI_MODEL` | Optional | `gemini-3.5-flash-lite` | Configured `google-genai` model ID |
+| `KIPPS_WHATSAPP_ENABLED` | Optional | `false` | Keep `false` (postponed mocked adapter foundation) |
+| `SHOP_SATHI_API_KEY` | Optional | `""` (Empty = Bypass) | Optional `X-API-Key` header guard |
 
 > [!WARNING]
-> Never hardcode or commit actual secrets (`SHOP_SATHI_API_KEY`) to Git repositories.
+> Never hardcode or commit actual secrets (`JWT_SECRET_KEY`, `GEMINI_API_KEY`, `SHOP_SATHI_API_KEY`) to Git repositories. Also build the frontend bundle (`cd frontend && npm install && npm run build`) or keep `frontend/dist/` synchronized so FastAPI serves the SPA at `/app/`.
 
 ---
 
@@ -107,7 +112,7 @@ curl -H "X-API-Key: YOUR_SHOP_SATHI_API_KEY" https://<YOUR_PUBLIC_URL>/orders/OR
 > [!NOTE]
 > **Ephemeral Filesystem Notice**
 > * On free tier cloud hosts (e.g. Render/Railway free instances) without persistent disk mounts, SQLite uses container local storage (`shopsathi.db`).
-> * On container restart or redeployment, seed data (`ORD1001` through `ORD1005`) is **automatically recreated** by the startup hook (`seed_db()`).
+> * On container restart or redeployment, baseline seed data (`100` products `PRD101`–`PRD200`, `52` orders `ORD1001`–`ORD1052`, and `5` profiles) is **automatically recreated** by the startup hook (`seed_db()`).
 > * Any newly created return requests or tickets will reset upon container redeployment.
 > * For persistent production storage, update `DATABASE_URL` to a managed PostgreSQL database (e.g. Render PostgreSQL or Supabase).
 

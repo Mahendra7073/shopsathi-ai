@@ -1,61 +1,24 @@
-# AI Agents
+# AI Agents Overview (`Google Gemini + Grounded Fallback + Voice`)
 
-ShopSathi AI includes two built-in AI assistants that operate entirely within the browser and the ShopSathi backend — no external AI service subscription is required.
+ShopSathi AI combines **server-side Google Gemini (`gemini-3.5-flash-lite`)**, **database retrieval grounding**, and a **multilingual deterministic fallback + browser Voice interface** (`AiLauncher.js`).
 
 ---
 
-## 💬 1. ShopSathi Chat Agent
+## Hybrid AI Design
 
-* **Type**: Rule-based NLP with backend REST API tool-calling
-* **Role**: Primary customer support and shopping conversational assistant
-* **Languages Supported**: **English, Hindi, Hinglish**
-* **Deployment**: Embedded in the floating "Ask ShopSathi" launcher on all web pages
-
-### How It Works
-
-The Chat Agent uses a JavaScript NLP engine (`processAgentQuery()` in `AiLauncher.js`) that:
-
-1. Detects intent from the user's typed message using keyword and pattern matching
-2. Extracts parameters (e.g., Order ID like `ORD1001`, budget like `₹2000`)
-3. Calls the appropriate ShopSathi backend REST API (e.g., `GET /orders/ORD1001`)
-4. Formats the JSON response into a natural-language reply
-5. Presents action buttons for further navigation
-
-### Supported Intents
-
-| Intent | Sample Query | Backend Tool Called |
+| Component | Module | Role |
 |---|---|---|
-| Order tracking | "Where is my order ORD1001?" | `GET /orders/{id}` |
-| Order cancellation | "Cancel ORD1005" | `POST /orders/{id}/cancel` |
-| Return request | "ORD1003 return karna hai" | `POST /returns` |
-| Refund status | "ORD1004 ka refund status" | `GET /orders/{id}/refund` |
-| Product search | "Show running shoes under ₹2000" | `GET /products/search` |
-| Support ticket | "Talk to human agent" | `POST /support/tickets` + escalate |
-
-### Core Strengths
-1. **Multilingual**: Understands English, Hindi, and Hinglish queries
-2. **Deterministic Tool Invocation**: Always calls the actual backend API — no hallucination
-3. **Authentication-aware**: Checks login state; redirects to login for private data
+| **Gemini Adapter** | `app/services/gemini_service.py` | Calls official `google-genai` SDK (`gemini-3.5-flash-lite`) with `12s` bounded timeout; returns safe fallback flags on missing key, timeout, or `429` quota |
+| **Recommendation Engine** | `app/services/recommendation_service.py` | Retrieves genuine active SKUs from SQLite for `query`, `similar`, `personalized`, `budget`, and `trending` modes |
+| **Comparison Engine** | `app/services/comparison_service.py` | Compares 2–4 products side-by-side from stored JSON specifications (`"Not specified"` when absent) |
+| **Chat Orchestrator** | `app/services/ai_assistant_service.py` | Combines Gemini intent extraction with DB grounding, ownership-checked order support, and `ai_conversations` persistence |
+| **Frontend Drawer & Voice** | `frontend/src/components/ai/AiLauncher.js` | Floating `#ai-panel` with product cards (`+ Cart`), comparison view, history controls & `#ai-voice-panel` Web Speech UI |
 
 ---
 
-## 🎙️ 2. ShopSathi Voice Assistant
+## Core Guarantees
+1. **Zero Hallucinated Catalog Data**: AI replies cannot invent product IDs, discounts, ratings, or stock quantities—everything rendered in cards comes strictly from SQLite.
+2. **Customer Order Privacy**: Order/return/refund lookups require authentication and verify `Order.customer_id == current_customer.customer_id`.
+3. **Resilient Fallback**: Even with `GEMINI_API_KEY=` empty or `AI_ENABLED=false`, users still get grounded recommendations, comparisons, and multilingual support without errors.
 
-* **Type**: Browser Web Speech API (SpeechRecognition + SpeechSynthesis)
-* **Language**: `en-IN` (Indian English, with Hindi/Hinglish input support)
-* **Audio Lifecycle**: `Ready` → `Connecting` → `Connected` → `Listening` → `Processing` → `Speaking` → `Ended`
-
-### How It Works
-
-The Voice Assistant uses standard browser APIs — no external voice service required:
-
-1. **SpeechRecognition API** — Captures the user's spoken query
-2. **Same `processAgentQuery()` logic** as the Chat Agent processes the transcribed text
-3. **SpeechSynthesis API** — Speaks the response back to the user
-
-### Core Strengths
-1. **No external service dependency**: Works in any modern browser with microphone access
-2. **Same AI logic as Chat**: Both agents share identical backend tool-calling logic
-3. **Interactive controls**: Mute/unmute microphone, stop audio, visual state badges
-
-> **Note:** Chrome or Edge is recommended for the Voice Assistant as they provide the most reliable SpeechRecognition implementation.
+Read more in [AI Functions](AI-Functions.md), [Chat Agent](Chat-Agent.md), and [Voice Agent](Voice-Agent.md).

@@ -18,9 +18,9 @@ Follow this step-by-step guide to configure a **Google Gemini API key** safely o
 
 ## 2. Where to Put the Key
 
-Place your API key **exclusively** in the Git-ignored root environment file:
+Place your API key **exclusively** in the Git-ignored root environment file (`.env` in the repository root):
 
-`C:\Users\ASUS\ShopSathi-AI-Minor-Project\.env`
+`<repository-root>/.env`
 
 Open `.env` and paste your key right after `GEMINI_API_KEY=` (with no quotes and no spaces around `=`):
 
@@ -43,9 +43,9 @@ AI_RATE_LIMIT_PER_MINUTE=30
 
 ## 3. How to Save the `.env` File
 
-- Ensure the filename is literally **`.env`** in the repository root (`C:\Users\ASUS\ShopSathi-AI-Minor-Project\.env`), not `.env.txt` and not `.env.example`.
+- Ensure the filename is literally **`.env`** in the repository root (`<repository-root>/.env`), not `.env.txt` and not `.env.example`.
 - In VS Code or Notepad++, save with **UTF-8** encoding.
-- Keep `.env` untracked — [.gitignore](file:///c:/Users/ASUS/ShopSathi-AI-Minor-Project/.gitignore) ignores `.env` and `.env.*` while keeping `.env.example` tracked with an empty placeholder.
+- Keep `.env` untracked — [`.gitignore`](../.gitignore) ignores `.env` and `.env.*` while keeping `.env.example` tracked with an empty placeholder.
 
 ---
 
@@ -57,7 +57,7 @@ Environment variables are loaded at backend startup (`load_dotenv()` in `app/cor
 2. Run from the **project root directory**:
 
 ```powershell
-cd C:\Users\ASUS\ShopSathi-AI-Minor-Project
+# From the repository root directory
 .\venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000
 ```
 

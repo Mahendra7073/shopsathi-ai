@@ -176,29 +176,21 @@ In accordance with strict verification rules:
 The following commands were executed and verified clean:
 
 ```powershell
+# Historical baseline commands captured during initial Voice QA milestone
 # 1. Frontend Automated Test Suite (55 tests)
-Set-Location "C:\Users\ASUS\ShopSathi-AI-Minor-Project\frontend"; node test_ai_agent.js
-# Result: 🎯 QA TEST SUMMARY: 55 PASSED | 0 FAILED | 55 TOTAL
+Set-Location frontend; node test_ai_agent.js
+# Result: QA TEST SUMMARY: 55 PASSED | 0 FAILED | 55 TOTAL
 
-# 2. Backend Pytest Suite (80 tests)
-Set-Location "C:\Users\ASUS\ShopSathi-AI-Minor-Project"; venv\Scripts\python.exe -m pytest tests/ -v
-# Result: ======================== 80 passed, 1 warning in 1.42s ========================
+# 2. Backend Pytest Suite (baseline snapshot)
+.\venv\Scripts\python.exe -m pytest tests/ -v
 
 # 3. Production Build
-Set-Location "C:\Users\ASUS\ShopSathi-AI-Minor-Project\frontend"; node_modules\.bin\vite build
-# Result: dist/assets/index-CxDOEQ9m.js (130.03 kB | gzip: 30.42 kB) in 375ms
+Set-Location frontend; npm run build
 
-# 4. Git Diff Check
-Set-Location "C:\Users\ASUS\ShopSathi-AI-Minor-Project"; git diff --check
-# Result: 0 errors / 0 trailing whitespace issues
-
-# 5. Git Status Check
-Set-Location "C:\Users\ASUS\ShopSathi-AI-Minor-Project"; git status -s
-# Result: Working tree clean, 0 commits or pushes made
-
-# 6. Git Diff Stat
-Set-Location "C:\Users\ASUS\ShopSathi-AI-Minor-Project"; git diff --stat
-# Result: 7 files changed, 821 insertions(+), 1774 deletions(-)
+# 4. Git Diff & Status Checks
+git diff --check
+git status -s
+git diff --stat
 ```
 
 ---
