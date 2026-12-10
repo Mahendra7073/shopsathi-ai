@@ -1,13 +1,114 @@
 import os
+import secrets
+import uuid
+from datetime import datetime, timedelta, timezone
 from typing import Optional
+
+import bcrypt
+import jwt
+from dotenv import load_dotenv
 from fastapi import Security, HTTPException, status, Header, Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.security.api_key import APIKeyHeader
 from sqlalchemy.orm import Session
+
 from app.core.database import get_db
-from app.models import Customer
+from app.models import Customer, RevokedToken
+
+load_dotenv()
 
 API_KEY_NAME = "X-API-Key"
 api_key_header = APIKeyHeader(name=API_KEY_NAME, auto_error=False)
+bearer_scheme = HTTPBearer(auto_error=False)
+
+JWT_ALGORITHM = "HS256"
+_EPHEMERAL_DEV_SECRET: Optional[str] = None
+
+
+def _get_jwt_secret() -> str:
+    """
+    Returns JWT signing secret from environment variables.
+    Generates a process-local random secret in dev/test when unset so no hardcoded secret exists in source.
+    """
+    global _EPHEMERAL_DEV_SECRET
+    env_secret = os.getenv("JWT_SECRET_KEY", "").strip()
+    if env_secret:
+        return env_secret
+    if os.getenv("ENVIRONMENT", "").lower() == "production":
+        raise RuntimeError("JWT_SECRET_KEY environment variable must be set in production.")
+    if _EPHEMERAL_DEV_SECRET is None:
+        _EPHEMERAL_DEV_SECRET = secrets.token_urlsafe(48)
+    return _EPHEMERAL_DEV_SECRET
+
+
+def get_token_expire_minutes() -> int:
+    raw = os.getenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", "1440").strip()
+    try:
+        mins = int(raw)
+        return max(5, mins)
+    except ValueError:
+        return 1440
+
+
+def hash_password(password: str) -> str:
+    """Hash a plaintext password using bcrypt."""
+    pw_bytes = password.encode("utf-8")[:72]
+    salt = bcrypt.gensalt(rounds=10)
+    return bcrypt.hashpw(pw_bytes, salt).decode("utf-8")
+
+
+def verify_password(plain_password: str, password_hash: Optional[str]) -> bool:
+    """Verify plaintext password against stored bcrypt hash."""
+    if not plain_password or not password_hash:
+        return False
+    try:
+        return bcrypt.checkpw(
+            plain_password.encode("utf-8")[:72],
+            password_hash.encode("utf-8"),
+        )
+    except Exception:
+        return False
+
+
+def create_access_token(customer: Customer, expires_minutes: Optional[int] = None) -> tuple[str, str, datetime]:
+    """Create signed JWT access token for an active customer."""
+    now = datetime.now(timezone.utc)
+    ttl = expires_minutes if expires_minutes is not None else get_token_expire_minutes()
+    exp = now + timedelta(minutes=ttl)
+    jti = uuid.uuid4().hex
+    payload = {
+        "sub": customer.customer_id,
+        "role": customer.role,
+        "jti": jti,
+        "type": "access",
+        "iat": int(now.timestamp()),
+        "exp": int(exp.timestamp()),
+    }
+    token = jwt.encode(payload, _get_jwt_secret(), algorithm=JWT_ALGORITHM)
+    return token, jti, exp
+
+
+def decode_access_token(token: str) -> dict:
+    """Decode and validate a JWT access token."""
+    try:
+        payload = jwt.decode(token, _get_jwt_secret(), algorithms=[JWT_ALGORITHM])
+        if payload.get("type") != "access" or not payload.get("sub") or not payload.get("jti"):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid authentication token.",
+            )
+        return payload
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session expired. Please log in again.",
+        )
+    except jwt.PyJWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authentication token.",
+        )
+
 
 def verify_api_key(api_key_header: str = Security(api_key_header)):
     """
@@ -15,49 +116,117 @@ def verify_api_key(api_key_header: str = Security(api_key_header)):
     If SHOP_SATHI_API_KEY is not configured or empty, authentication is bypassed for local dev ease.
     """
     expected_api_key = os.getenv("SHOP_SATHI_API_KEY")
-    
-    # If API key authentication is enabled via environment variable
+
     if expected_api_key:
         if not api_key_header or api_key_header != expected_api_key:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid or missing X-API-Key header."
+                detail="Invalid or missing X-API-Key header.",
             )
     return api_key_header
 
 
+def _resolve_customer_from_bearer(
+    credentials: Optional[HTTPAuthorizationCredentials],
+    db: Session,
+) -> Optional[Customer]:
+    if not credentials or not credentials.credentials:
+        return None
+    if credentials.scheme.lower() != "bearer":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Unsupported authorization scheme.",
+        )
+
+    payload = decode_access_token(credentials.credentials)
+    jti = payload.get("jti")
+    if jti and db.query(RevokedToken).filter(RevokedToken.jti == jti).first():
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token has been revoked. Please log in again.",
+        )
+
+    cid = str(payload["sub"]).strip().upper()
+    customer = db.query(Customer).filter(Customer.customer_id == cid).first()
+    if not customer:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Account not found.",
+        )
+    if not customer.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account has been deactivated. Contact customer support.",
+        )
+    return customer
+
+
 def get_current_customer(
+    credentials: Optional[HTTPAuthorizationCredentials] = Security(bearer_scheme),
     x_customer_id: Optional[str] = Header(None, alias="X-Customer-ID"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ) -> Optional[Customer]:
     """
-    Extracts authenticated customer identity from X-Customer-ID header.
-    Guest (CUST105) or missing header is treated as unauthenticated (None).
+    Extracts authenticated customer identity:
+    1. Prefers Authorization: Bearer <JWT> when provided.
+    2. Preserves X-Customer-ID fallback for existing Kipps/legacy integration tests.
+    Guest (CUST105) or deactivated accounts are rejected.
     """
+    if credentials is not None:
+        return _resolve_customer_from_bearer(credentials, db)
+
     if not x_customer_id or not x_customer_id.strip():
         return None
-    
+
     cid = x_customer_id.strip().upper()
-    
-    # Guest profile (CUST105) MUST NOT be treated as an authenticated customer
-    if cid == "CUST105" or cid == "GUEST":
+    if cid in ("CUST105", "GUEST"):
         return None
-    
+
     customer = db.query(Customer).filter(Customer.customer_id == cid).first()
+    if not customer or not customer.is_active:
+        return None
     return customer
 
 
 def require_current_customer(
-    current_customer: Optional[Customer] = Depends(get_current_customer)
+    current_customer: Optional[Customer] = Depends(get_current_customer),
 ) -> Customer:
     """
-    Requires an authenticated customer identity.
+    Requires an authenticated customer identity (via JWT Bearer or legacy X-Customer-ID).
     Raises 401 Unauthorized if request is unauthenticated or Guest.
     """
     if not current_customer:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentication required. Please log in to access your account data."
+            detail="Authentication required. Please log in to access your account data.",
         )
     return current_customer
 
+
+def require_jwt_customer(
+    credentials: Optional[HTTPAuthorizationCredentials] = Security(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> Customer:
+    """Requires a valid signed JWT Bearer token (never trusts X-Customer-ID or frontend roles)."""
+    customer = _resolve_customer_from_bearer(credentials, db)
+    if not customer:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Bearer authentication token required.",
+        )
+    return customer
+
+
+def require_admin(
+    current_customer: Customer = Depends(require_jwt_customer),
+) -> Customer:
+    """
+    Requires a JWT-authenticated active user whose database role is 'admin'.
+    Never trusts any role claim supplied by the client; reads DB Customer.role directly.
+    """
+    if (current_customer.role or "").lower() != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator privileges required to access this resource.",
+        )
+    return current_customer

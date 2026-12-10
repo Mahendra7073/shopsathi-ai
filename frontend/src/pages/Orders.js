@@ -43,6 +43,7 @@ export async function renderOrders(container) {
               <span class="text-secondary text-sm">Filter:</span>
               <select id="status-filter" class="form-input" style="padding:0.4rem 0.8rem;font-size:var(--font-size-sm);width:auto;">
                 <option value="ALL">All Statuses</option>
+                <option value="Pending">Pending</option>
                 <option value="Processing">Processing</option>
                 <option value="Confirmed">Confirmed</option>
                 <option value="Packed">Packed</option>
@@ -264,6 +265,7 @@ function renderOrderCard(order) {
 
 function getStatusConfig(status) {
   const configs = {
+    'Pending': { badge: 'badge-neutral', icon: '⏳' },
     'Processing': { badge: 'badge-primary', icon: '🔄' },
     'Order Placed': { badge: 'badge-primary', icon: '📋' },
     'Confirmed': { badge: 'badge-primary', icon: '✅' },

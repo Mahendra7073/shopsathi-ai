@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="g_PRD114" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" rx="24" fill="url(#g_PRD114)"/>
+  <circle cx="200" cy="200" r="136" fill="#FFFFFF" opacity="0.55"/>
+  
+        <path d="M115 215 C115 120, 285 120, 285 215" stroke="#0F172A" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <path d="M130 210 C130 138, 270 138, 270 210" stroke="#334155" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <rect x="92" y="198" width="42" height="76" rx="18" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+        <rect x="266" y="198" width="42" height="76" rx="18" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+        <rect x="122" y="208" width="16" height="56" rx="8" fill="#0F172A"/>
+        <rect x="262" y="208" width="16" height="56" rx="8" fill="#0F172A"/>
+        <circle cx="113" cy="236" r="6" fill="#3B82F6"/>
+        <circle cx="287" cy="236" r="6" fill="#3B82F6"/>
+  <text x="200" y="366" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#0F172A" opacity="0.65">HEADPHONES</text>
+</svg>

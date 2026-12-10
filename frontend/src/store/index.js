@@ -1,21 +1,38 @@
 /**
- * ShopSathi Simple State Store
- * Manages cart, user session, and app-wide state via localStorage
- * Category: State Management
+ * ShopSathi Client State Store
+ * Manages JWT session, user profile, cart (synced with backend when logged in), and wishlist.
  */
 
 const CART_KEY = 'shopsathi_cart';
+const WISHLIST_KEY = 'shopsathi_wishlist';
 const USER_KEY = 'shopsathi_current_customer';
+const TOKEN_KEY = 'shopsathi_auth_token';
 const OLD_USER_KEY = 'shopsathi_user';
 const listeners = new Set();
 
-const VALID_DEMO_PROFILES = {
-  'CUST101': { customer_id: 'CUST101', name: 'Mahendra Gurjar', role: 'Customer / Owner Demo', email: 'mahendra.gurjar@shopsathi.ai' },
-  'CUST102': { customer_id: 'CUST102', name: 'ShopSathi Admin', role: 'Administrator', email: 'admin@shopsathi.ai' },
-  'CUST103': { customer_id: 'CUST103', name: 'ShopSathi HR', role: 'HR / Operations', email: 'hr@shopsathi.ai' },
-  'CUST104': { customer_id: 'CUST104', name: 'Kailash', role: 'Team Member (24UCSE4014)', email: 'kailash@shopsathi.ai' },
-  'CUST105': { customer_id: 'CUST105', name: 'Guest', role: 'Guest User', email: 'guest@shopsathi.ai', isGuest: true }
-};
+function storageGet(key) {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function storageSet(key, val) {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(key, val);
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function storageRemove(key) {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+}
 
 // ---- Event System ----
 export function subscribe(fn) {
@@ -28,26 +45,25 @@ function notify(event, data) {
 }
 
 // ---- User / Auth ----
+export function getAuthToken() {
+  return storageGet(TOKEN_KEY) || null;
+}
+
 export function getCurrentUser() {
   try {
-    const raw = localStorage.getItem(USER_KEY) || localStorage.getItem(OLD_USER_KEY);
+    const raw = storageGet(USER_KEY) || storageGet(OLD_USER_KEY);
     if (!raw) return null;
     const user = JSON.parse(raw);
     if (!user || !user.customer_id) {
-      localStorage.removeItem(USER_KEY);
-      localStorage.removeItem(OLD_USER_KEY);
+      storageRemove(USER_KEY);
+      storageRemove(OLD_USER_KEY);
       return null;
     }
-    const cid = user.customer_id.toUpperCase();
-    if (!VALID_DEMO_PROFILES[cid]) {
-      localStorage.removeItem(USER_KEY);
-      localStorage.removeItem(OLD_USER_KEY);
-      return null;
-    }
-    return { ...VALID_DEMO_PROFILES[cid], ...user, customer_id: cid };
+    const cid = String(user.customer_id).trim().toUpperCase();
+    return { ...user, customer_id: cid };
   } catch {
-    localStorage.removeItem(USER_KEY);
-    localStorage.removeItem(OLD_USER_KEY);
+    storageRemove(USER_KEY);
+    storageRemove(OLD_USER_KEY);
     return null;
   }
 }
@@ -59,48 +75,117 @@ export function isAuthenticated() {
   return true;
 }
 
-export function setCurrentUser(user) {
-  localStorage.removeItem(OLD_USER_KEY);
-  if (user) {
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+export function isAdmin() {
+  const user = getCurrentUser();
+  if (!isAuthenticated() || !user) return false;
+  return (user.role || '').toLowerCase() === 'admin' && Boolean(getAuthToken());
+}
+
+export function setAuthSession(token, customer) {
+  storageRemove(OLD_USER_KEY);
+  if (token) {
+    storageSet(TOKEN_KEY, token);
   } else {
-    localStorage.removeItem(USER_KEY);
+    storageRemove(TOKEN_KEY);
+  }
+  if (customer) {
+    storageSet(USER_KEY, JSON.stringify(customer));
+  } else {
+    storageRemove(USER_KEY);
+  }
+  notify('user-changed', customer);
+}
+
+export function setCurrentUser(user) {
+  storageRemove(OLD_USER_KEY);
+  if (user) {
+    storageSet(USER_KEY, JSON.stringify(user));
+  } else {
+    storageRemove(USER_KEY);
+    storageRemove(TOKEN_KEY);
   }
   notify('user-changed', user);
 }
 
+export function updateStoredUser(customer) {
+  if (!customer) return;
+  const existing = getCurrentUser() || {};
+  const merged = { ...existing, ...customer };
+  storageSet(USER_KEY, JSON.stringify(merged));
+  notify('user-changed', merged);
+}
+
 export function logout() {
-  setCurrentUser(null);
+  storageRemove(TOKEN_KEY);
+  storageRemove(USER_KEY);
+  storageRemove(OLD_USER_KEY);
+  notify('user-changed', null);
 }
 
 // ---- Cart ----
 export function getCart() {
   try {
-    return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    return JSON.parse(storageGet(CART_KEY)) || [];
   } catch {
     return [];
   }
 }
 
 function saveCart(cart) {
-  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  storageSet(CART_KEY, JSON.stringify(cart));
   notify('cart-changed', cart);
+}
+
+export function replaceCartFromBackend(serverCart) {
+  const items = Array.isArray(serverCart?.items) ? serverCart.items : [];
+  const mapped = items.map(item => ({
+    product_id: item.product_id,
+    name: item.name,
+    price: item.unit_price,
+    mrp: item.mrp || item.unit_price,
+    brand: item.brand || 'ShopSathi',
+    category: item.category,
+    image_url: item.image_url || null,
+    stock: typeof item.available_stock === 'number' ? item.available_stock : 99,
+    quantity: item.quantity,
+  }));
+  saveCart(mapped);
+  return mapped;
+}
+
+export function getCartItemQuantity(productId) {
+  const item = getCart().find(i => i.product_id === productId);
+  return item ? item.quantity : 0;
 }
 
 export function addToCart(product, quantity = 1) {
   const cart = getCart();
   const existing = cart.find(item => item.product_id === product.product_id);
+  const maxStock = typeof product.stock === 'number' ? product.stock : Infinity;
+
+  if (maxStock <= 0) {
+    return cart;
+  }
 
   if (existing) {
-    existing.quantity += quantity;
+    const nextQty = Math.min(existing.quantity + quantity, maxStock);
+    existing.quantity = nextQty;
+    existing.stock = typeof product.stock === 'number' ? product.stock : existing.stock;
+    existing.image_url = product.image_url || existing.image_url;
+    existing.brand = product.brand || existing.brand;
+    existing.mrp = product.mrp || existing.mrp;
   } else {
     cart.push({
       product_id: product.product_id,
       name: product.name,
       price: product.price,
+      mrp: product.mrp || product.price,
+      brand: product.brand || 'ShopSathi',
       category: product.category,
       description: product.description,
-      quantity,
+      image_url: product.image_url || null,
+      stock: typeof product.stock === 'number' ? product.stock : 99,
+      quantity: Math.min(quantity, maxStock),
     });
   }
 
@@ -114,7 +199,10 @@ export function updateCartQuantity(productId, quantity) {
     cart = cart.filter(item => item.product_id !== productId);
   } else {
     const item = cart.find(item => item.product_id === productId);
-    if (item) item.quantity = quantity;
+    if (item) {
+      const maxStock = typeof item.stock === 'number' ? item.stock : Infinity;
+      item.quantity = Math.min(quantity, maxStock);
+    }
   }
   saveCart(cart);
   return cart;
@@ -136,4 +224,58 @@ export function getCartCount() {
 
 export function getCartTotal() {
   return getCart().reduce((sum, item) => sum + (item.price * item.quantity), 0);
+}
+
+// ---- Wishlist ----
+export function getWishlist() {
+  try {
+    return JSON.parse(storageGet(WISHLIST_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveWishlist(items) {
+  storageSet(WISHLIST_KEY, JSON.stringify(items));
+  notify('wishlist-changed', items);
+}
+
+export function isInWishlist(productId) {
+  return getWishlist().some(item => item.product_id === productId);
+}
+
+export function toggleWishlist(product) {
+  const list = getWishlist();
+  const idx = list.findIndex(item => item.product_id === product.product_id);
+  let added = false;
+  if (idx >= 0) {
+    list.splice(idx, 1);
+  } else {
+    list.push({
+      product_id: product.product_id,
+      name: product.name,
+      price: product.price,
+      mrp: product.mrp || product.price,
+      brand: product.brand || 'ShopSathi',
+      category: product.category,
+      rating: product.rating || 4.4,
+      review_count: product.review_count || 0,
+      stock: typeof product.stock === 'number' ? product.stock : 0,
+      returnable: product.returnable !== false,
+      image_url: product.image_url || null,
+    });
+    added = true;
+  }
+  saveWishlist(list);
+  return { added, wishlist: list };
+}
+
+export function removeFromWishlist(productId) {
+  const list = getWishlist().filter(item => item.product_id !== productId);
+  saveWishlist(list);
+  return list;
+}
+
+export function getWishlistCount() {
+  return getWishlist().length;
 }

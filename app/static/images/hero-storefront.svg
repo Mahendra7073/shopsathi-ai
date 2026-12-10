@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#0891B2"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" rx="28" fill="url(#heroBg)"/>
+  <circle cx="520" cy="95" r="140" fill="#06B6D4" opacity="0.16"/>
+  <circle cx="140" cy="360" r="120" fill="#2563EB" opacity="0.24"/>
+  <!-- Shopping Bag Showcase -->
+  <rect x="210" y="110" width="220" height="225" rx="26" fill="#FFFFFF" opacity="0.96"/>
+  <path d="M272 110 C272 58, 368 58, 368 110" stroke="#06B6D4" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <circle cx="320" cy="212" r="48" fill="#EFF6FF"/>
+  <path d="M320 178 L328 204 L354 212 L328 220 L320 246 L312 220 L286 212 L312 204 Z" fill="#2563EB"/>
+  <!-- Floating Product Mini Cards -->
+  <rect x="64" y="88" width="168" height="74" rx="16" fill="#FFFFFF"/>
+  <circle cx="98" cy="125" r="20" fill="#DBEAFE"/>
+  <text x="98" y="131" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="800" fill="#2563EB">100</text>
+  <text x="128" y="120" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#0F172A">Curated Picks</text>
+  <text x="128" y="138" font-family="Inter,sans-serif" font-size="11" fill="#64748B">6 Top Categories</text>
+
+  <rect x="412" y="246" width="174" height="76" rx="16" fill="#FFFFFF"/>
+  <circle cx="446" cy="284" r="20" fill="#CFFAFE"/>
+  <text x="446" y="290" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="800" fill="#0891B2">AI</text>
+  <text x="476" y="279" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#0F172A">Smart Search</text>
+  <text x="476" y="297" font-family="Inter,sans-serif" font-size="11" fill="#64748B">English &amp; Hinglish</text>
+</svg>

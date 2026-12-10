@@ -2,8 +2,9 @@
 
 > **B.Tech Computer Science and Engineering Minor Project — MBM University, Jodhpur**
 
-[![Backend Tests](https://img.shields.io/badge/Backend%20Pytest-80%2F80%20Passed-16a34a?style=flat-square&logo=pytest)](https://github.com/Mahendra7073/shopsathi-ai)
+[![Backend Tests](https://img.shields.io/badge/Backend%20Pytest-93%2F93%20Passed-16a34a?style=flat-square&logo=pytest)](https://github.com/Mahendra7073/shopsathi-ai)
 [![Frontend AI Tests](https://img.shields.io/badge/Frontend%20AI-55%2F55%20Passed-2563eb?style=flat-square&logo=node.js)](https://github.com/Mahendra7073/shopsathi-ai)
+[![Playwright E2E](https://img.shields.io/badge/Playwright%20E2E-18%2F18%20Passed-0ea5e9?style=flat-square&logo=playwright)](https://github.com/Mahendra7073/shopsathi-ai)
 [![Smoke Tests](https://img.shields.io/badge/API%20Smoke-10%2F10%20Passed-06b6d4?style=flat-square)](https://github.com/Mahendra7073/shopsathi-ai)
 [![Production Live](https://img.shields.io/badge/Production-Live%20on%20Render-8b5cf6?style=flat-square&logo=render)](https://shopsathi-ai.onrender.com/app/)
 
@@ -59,8 +60,8 @@ The key engineering objectives of ShopSathi AI are:
 
 ## 3. Key Features
 
-* 🛍️ **Complete Retail Experience**: 6 pre-seeded catalog products with category filtering (Electronics, Footwear, Fashion, Home) and dynamic budget sliders.
-* 📦 **52-Order Pre-Seeded Dataset**: Comprehensive order histories with live milestones (`Processing`, `Packed`, `Shipped`, `Out for Delivery`, `Delivered`, `Cancelled`).
+* 🛍️ **100-Product Indian Storefront Catalog**: 100 pre-seeded products (`PRD101`–`PRD200`) across 6 categories (**Electronics**, **Fashion**, **Footwear**, **Home & Kitchen**, **Beauty & Personal Care**, **Sports & Fitness**) with bespoke local SVG illustrations, MRP/discount pricing, paginated discovery, multi-facet filters, and sorting.
+* 📦 **52-Order Pre-Seeded Dataset**: Comprehensive order histories with live milestones (`Processing`, `Confirmed`, `Packed`, `Shipped`, `Out for Delivery`, `Delivered`, `Cancelled`).
 * 🤖 **Autonomous Multilingual Chatbot**: Slide-out chat drawer understanding English, Hindi, and Hinglish queries with live backend tool calling.
 * 🎙️ **Real-Time Browser Voice Assistant**: Hands-free voice conversations using browser-native speech recognition and speech synthesis with spoken ID formatting (`ORD1001` ➔ `O R D 1 0 0 1`).
 * 🛡️ **Zero Cross-Customer Data Leakage**: Authenticated `X-Customer-ID` headers verified on every request; cross-account access returns HTTP 403 Forbidden.
@@ -68,7 +69,7 @@ The key engineering objectives of ShopSathi AI are:
 * 💸 **Real-Time Refund Tracking**: Look up payout states, amounts, and estimated bank credit dates.
 * 🎫 **Automated Support Escalation**: Generates structured tickets with priority assignment and assigns complex disputes to Tier-2 human agents.
 * 📊 **Operations & Observability Dashboard**: Interactive dark dashboard (`/static/index.html`) displaying real-time metrics and audit logs.
-* 🧪 **145 Automated Tests**: 80 backend Pytest tests, 55 frontend AI agent tests, and 10 API smoke tests with 100% pass rate.
+* 🧪 **160 Automated Checks**: 87 backend Pytest tests, 55 frontend AI agent tests, 10 API smoke tests, and 8 Playwright browser E2E checks.
 
 ---
 
@@ -151,17 +152,18 @@ sequenceDiagram
 
 The frontend is a modular Single Page Application featuring client-side hash routing:
 
-1. **Home (`#/`)**: Hero banner, quick-action navigation cards, value pillars, and floating AI launcher.
-2. **Products (`#/products`)**: Real-time debounced catalog search, category buttons, budget price slider, and in-stock badges.
-3. **Product Detail (`#/products/:id`)**: High-resolution gallery, specifications, return policy indicator, and "Add to Cart" action.
-4. **Cart (`#/cart`)**: Persistent `localStorage` item store, item removal, live total computation, and checkout trigger.
-5. **Checkout (`#/checkout`)**: Delivery address input, order summary, and simulated payment modes (COD, UPI, Card).
+1. **Home (`#/`)**: Promotional storefront hero, 6 category cards, Deal of the Day, Trending Products, Best Sellers (demo picks), Department tabs, AI Shopping Assistant promo banner, and Trust pillars.
+2. **Products (`#/products`)**: 4-column desktop / 2-column mobile grid across 100 products with sidebar filters (category, subcategory, brand, min/max price, rating, in-stock, returnable), sorting, active filter chips, and pagination.
+3. **Product Detail (`#/products/:id`)**: Product image gallery, brand/rating badges, MRP & discount savings, technical specifications table, demo pincode delivery estimator, wishlist & stock-capped Add to Cart, related products, and Ask ShopSathi AI CTA.
+4. **Cart (`#/cart`) & Wishlist (`#/wishlist`)**: Persistent `localStorage` stores with product thumbnails, stock-capped quantities, and Move-to-Cart support.
+5. **Checkout (`#/checkout`)**: Contact & shipping address form, order summary, payment method selector, and honest Phase 1 demo checkout preview notice (backend `POST /orders` persistence planned for Phase 2).
 6. **My Orders (`#/orders`)**: Real-time order list filtered by authenticated customer, with status badges across 52 orders.
 7. **Order Detail (`#/orders/:id`)**: 6-step visual delivery timeline (`Order Placed` ➔ `Confirmed` ➔ `Packed` ➔ `Shipped` ➔ `Out for Delivery` ➔ `Delivered`) with cancellation guards.
-8. **Returns & Refunds (`#/returns`)**: Return submission wizard (eligibility check, reason selector, submission) and live refund payout tracker.
+8. **Returns & Refunds (`#/returns`)**: Return submission wizard (eligibility check, reason input, submission) and live refund payout tracker.
 9. **Support Center (`#/support`)**: Ticket generation form, category selector, priority level, and human escalation trigger.
-10. **Customer Profile (`#/profile`)**: Profile identity, customer ID, email, phone, role badge, and active order count.
-11. **Login Switcher (`#/login`)**: Fast demo profile switcher (`CUST101` Mahendra Gurjar, `CUST102` Admin, `CUST103` HR, `CUST104` Team, `CUST105` Guest).
+10. **Customer Profile (`#/profile`)**: Profile identity, customer ID, email, phone, and role badge.
+11. **Login Switcher (`#/login`)**: Fast demo profile switcher (`CUST101` Mahendra Gurjar, `CUST102` Admin, `CUST103` HR, `CUST104` Kailash, `CUST105` Guest).
+12. **Info & Policy Pages (`#/info/:slug`)**: About, Contact, Privacy Policy, Terms of Service, and Return Policy pages.
 
 ---
 
@@ -354,7 +356,7 @@ cp .env.example .env
 ```bash
 python -m uvicorn app.main:app --reload --port 8000
 ```
-On startup, `seed_db()` automatically creates `shopsathi.db` with 52 orders, 5 customer profiles, 6 products, 3 refunds, and 6 tickets.
+On startup, `seed_db()` automatically creates `shopsathi.db` with 100 catalog products (`PRD101`–`PRD200`), 52 orders, 5 customer profiles, 3 refunds, 3 returns, and 3 support tickets.
 
 ### Step 5: (Optional) Run Frontend in Dev Mode
 ```bash
@@ -369,57 +371,58 @@ The production built SPA is also served directly by FastAPI at `http://localhost
 
 ## 12. Testing & Verified Results
 
-The repository features a multi-tiered automated testing suite with **145 total tests (100% pass rate)**:
+The repository features a multi-tiered automated testing suite with **176 total checks**:
 
 ```text
 ======================================================================
-1. BACKEND PYTEST SUITE (80 Tests)
-   Command: pytest tests/ -v
-   Result:  80 passed, 1 warning in 1.82s (100% Pass)
+1. BACKEND PYTEST SUITE (93 Tests — Catalog, Security, Cart, Checkout, Admin)
+   Command: python -m pytest tests/ -v
+   Result:  93 passed, 1 warning (100% Pass)
 ======================================================================
 2. FRONTEND AI AGENT QA SUITE (55 Tests)
-   Command: cd frontend && node test_ai_agent.js
-   Result:  🎯 QA TEST SUMMARY: 55 PASSED | 0 FAILED | 55 TOTAL
+   Command: cd frontend && npm test
+   Result:  QA TEST SUMMARY: 55 PASSED | 0 FAILED | 55 TOTAL
 ======================================================================
 3. BACKEND API SMOKE TESTS (10 Scenarios)
    Command: python scripts/smoke_test.py
-   Result:  🎯 All 10 Smoke Tests PASSED successfully!
+   Result:  All 10 Smoke Tests PASSED successfully!
 ======================================================================
-4. LIVE BACKEND PERFORMANCE BENCHMARK (100 Requests)
-   Command: python scripts/benchmark_backend.py
-   Result:  100 / 100 HTTP 200 OK
-            Average Roundtrip Latency: 20.32 ms
-            Median Roundtrip Latency:  22.09 ms
-            p95 Roundtrip Latency:     34.77 ms
-            Target: 100% UNDER 500 ms (PASS)
+4. PLAYWRIGHT STOREFRONT & RESPONSIVE SUITE (8 Checks)
+   Command: node frontend/tests/e2e_storefront.mjs
+   Result:  8 PASSED | 0 FAILED (1440px, 1280px, 768px, 375px, 320px)
 ======================================================================
-5. FRONTEND VITE PRODUCTION BUILD
+5. PLAYWRIGHT PHASE 2 FULL-STACK E2E SUITE (10 Checks)
+   Command: node frontend/tests/e2e_phase2.mjs
+   Result:  10 PASSED | 0 FAILED (Auth, Cart, Checkout, Confirmation, Admin)
+======================================================================
+6. FRONTEND VITE PRODUCTION BUILD
    Command: cd frontend && npm run build
-   Result:  ✓ built in 460ms (130.03 kB JS bundle, 0 errors)
+   Result:  built with 0 errors
 ======================================================================
-TOTAL AUTOMATED TESTS: 145 / 145 PASSED (100% GREEN)
+TOTAL AUTOMATED CHECKS: 176 / 176 PASSED
 ======================================================================
 ```
 
 ---
 
-## 13. Live Deployment Links
+## 13. Live Deployment & Demo Credentials
 
-* 🛍️ **Production Web Application**: [https://shopsathi-ai.onrender.com/app/](https://shopsathi-ai.onrender.com/app/)
-* 📊 **Operations & Admin Dashboard**: [https://shopsathi-ai.onrender.com/static/index.html](https://shopsathi-ai.onrender.com/static/index.html)
-* 📖 **Interactive Swagger API Documentation**: [https://shopsathi-ai.onrender.com/docs](https://shopsathi-ai.onrender.com/docs)
-* 🩺 **Uptime Health Check API**: [https://shopsathi-ai.onrender.com/health](https://shopsathi-ai.onrender.com/health)
-* 🐙 **GitHub Repository**: [https://github.com/Mahendra7073/shopsathi-ai](https://github.com/Mahendra7073/shopsathi-ai)
+* **Production Web Application**: [https://shopsathi-ai.onrender.com/app/](https://shopsathi-ai.onrender.com/app/)
+* **Admin Control Center (Frontend SPA)**: `#/admin` (Requires Administrator JWT)
+* **Interactive Swagger API Documentation**: `/docs`
+* **Uptime Health Check API**: `/health`
 
-### Pre-Seeded Demo Login Personas
+### Pre-Seeded Demo Accounts (JWT Authenticated via `/auth/login`)
 
-| Customer ID | Name | Role | Purpose |
-|---|---|---|---|
-| `CUST101` | **Mahendra Gurjar** | Customer / Owner Demo | Primary demo profile (`ORD1001` Out for Delivery) |
-| `CUST102` | **ShopSathi Admin** | Administrator | Orders `ORD1002` (Delivered) & `ORD1005` (Processing) |
-| `CUST103` | **ShopSathi HR** | HR / Operations | Return testing profile (`ORD1003` Delivered within 7 days) |
-| `CUST104` | **ShopSathi Team** | Support Team | Order testing profile (`ORD1020` Packed, `ORD1050` Cancelled) |
-| `CUST105` | **Guest** | Guest Session | View-only storefront browsing (Account access blocked) |
+| Customer ID | Identifier / Email | Password (Local Demo Default) | Role | Purpose |
+|---|---|---|---|---|
+| `CUST101` | `mahendra.gurjar@shopsathi.ai` | `ShopSathi@123` (env: `DEMO_CUSTOMER_PASSWORD`) | `customer` | Primary shopper demo (`ORD1001`, saved address `ADDR101`) |
+| `CUST102` | `admin@shopsathi.ai` | `Admin@123` (env: `ADMIN_DEMO_PASSWORD`) | `admin` | Administrator access to `#/admin` & `/admin/*` endpoints |
+| `CUST103` | `hr@shopsathi.ai` | `ShopSathi@123` | `customer` | Return eligibility & support testing (`ORD1003`) |
+| `CUST104` | `kailash@shopsathi.ai` | `ShopSathi@123` | `customer` | Customer order history demo |
+| `CUST105` | Guest Browse | — | `guest` | View-only catalog browsing (account/checkout/admin blocked) |
+
+> **Security Note**: Never deploy with default demo passwords or an unset `JWT_SECRET_KEY`. Always generate a random `JWT_SECRET_KEY` and configure `ADMIN_DEMO_PASSWORD` in `.env` before production deployment. See [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) and [`docs/DATABASE.md`](docs/DATABASE.md) for complete Phase 2 API and schema specifications.
 
 ---
 
@@ -430,8 +433,9 @@ Genuine screenshots captured from the running application:
 | View | Screenshot | Route / Interface |
 |---|---|---|
 | **Home Page** | ![Home](docs/screenshots/latest/01-home.png) | `#/` |
+| **Category View** | ![Category](docs/screenshots/latest/19-category-electronics.png) | `#/products?category=Electronics` |
 | **Product Catalog** | ![Products](docs/screenshots/latest/02-products.png) | `#/products` |
-| **Product Detail** | ![Product Detail](docs/screenshots/latest/03-product-detail.png) | `#/products/PROD001` |
+| **Product Detail** | ![Product Detail](docs/screenshots/latest/03-product-detail.png) | `#/products/PRD101` |
 | **Shopping Cart** | ![Cart](docs/screenshots/latest/04-cart.png) | `#/cart` |
 | **Checkout Flow** | ![Checkout](docs/screenshots/latest/05-checkout.png) | `#/checkout` |
 | **Order History** | ![Orders](docs/screenshots/latest/06-orders.png) | `#/orders` |
@@ -446,6 +450,7 @@ Genuine screenshots captured from the running application:
 | **Admin Dashboard** | ![Admin](docs/screenshots/latest/15-admin-dashboard.png) | `/static/index.html` |
 | **Swagger API Docs** | ![Swagger](docs/screenshots/latest/16-swagger-docs.png) | `/docs` |
 | **Mobile Home** | ![Mobile Home](docs/screenshots/latest/17-mobile-home.png) | Mobile viewport (375×812) |
+| **Mobile Products** | ![Mobile Products](docs/screenshots/latest/20-mobile-products.png) | Mobile viewport (375×812) |
 | **Mobile Orders** | ![Mobile Orders](docs/screenshots/latest/18-mobile-orders.png) | Mobile viewport (375×812) |
 
 ---

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="g_PRD113" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" rx="24" fill="url(#g_PRD113)"/>
+  <circle cx="200" cy="200" r="136" fill="#FFFFFF" opacity="0.55"/>
+  
+        <rect x="135" y="155" width="130" height="125" rx="34" fill="#2563EB" stroke="#0F172A" stroke-width="4"/>
+        <line x1="135" y1="205" x2="265" y2="205" stroke="#38BDF8" stroke-width="3"/>
+        <rect x="155" y="120" width="28" height="65" rx="14" fill="#0F172A"/>
+        <rect x="217" y="120" width="28" height="65" rx="14" fill="#0F172A"/>
+        <circle cx="169" cy="135" r="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="4"/>
+        <circle cx="231" cy="135" r="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="4"/>
+        <circle cx="200" cy="242" r="5" fill="#38BDF8"/>
+  <text x="200" y="366" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#2563EB" opacity="0.65">EARBUDS</text>
+</svg>

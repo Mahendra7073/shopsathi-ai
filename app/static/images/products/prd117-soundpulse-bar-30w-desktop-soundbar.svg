@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="g_PRD117" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" rx="24" fill="url(#g_PRD117)"/>
+  <circle cx="200" cy="200" r="136" fill="#FFFFFF" opacity="0.55"/>
+  
+            <rect x="70" y="175" width="260" height="58" rx="16" fill="#0F172A" stroke="#0369A1" stroke-width="4"/>
+            <circle cx="115" cy="204" r="18" fill="#0369A1" stroke="#06B6D4" stroke-width="3"/>
+            <circle cx="200" cy="204" r="18" fill="#0369A1" stroke="#06B6D4" stroke-width="3"/>
+            <circle cx="285" cy="204" r="18" fill="#0369A1" stroke="#06B6D4" stroke-width="3"/>
+  <text x="200" y="366" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#0F172A" opacity="0.65">BLUETOOTH SPEAKERS</text>
+</svg>

@@ -45,7 +45,7 @@ const REGEX_POLICY = /\b(policy|rule|rules|shartein|terms|return\s*policy|refund
 
 const REGEX_PRICE = /(?:under|below|less\s*than|within|₹|rs\.?)\s*(\d+)/i;
 const REGEX_PRICE_ALT = /(\d+)\s*(?:rs|rupees|tak|se\s*kam)/i;
-const REGEX_CATALOG_FILTER = /\b(shoe|shoes|sneaker|footwear|running|headphone|headphones|earphone|earphones|shirt|shirts|cloth|clothes|fashion|watch|smartwatch|bottle|bottles|pillow|pillows|product|products|item|items|find|search|under|below|budget|sasta|dikh|dikhao|batao|chahiye|joote|joota|kapde|kapda|botal|takiya|phone|phones|mobile|mobiles|best|available|popular)\b/i;
+const REGEX_CATALOG_FILTER = /\b(shoe|shoes|sneaker|footwear|running|headphone|headphones|earphone|earphones|shirt|shirts|cloth|clothes|fashion|watch|smartwatch|bottle|bottles|pillow|pillows|kettle|fryer|trimmer|serum|sunscreen|skincare|beauty|yoga|dumbbell|dumbbells|cricket|badminton|sports|fitness|keyboard|mouse|speaker|backpack|sunglasses|kurta|hoodie|jeans|product|products|item|items|find|search|under|below|budget|sasta|dikh|dikhao|batao|chahiye|joote|joota|kapde|kapda|botal|takiya|phone|phones|mobile|mobiles|best|available|popular)\b/i;
 const REGEX_CATALOG_UNICODE = /(जूते|कपड़े|कपड़े|बोतल|तकिया)/u;
 const REGEX_SEARCH_STRIP = /(?:show|me|find|search|please|give|under|below|less than|within|rs\.?|₹|\d+|tak|se kam|kuch|achha|achhe|ache|batao|dikhao|chahiye|product|saman|best|available|top|popular)/gi;
 
@@ -389,8 +389,12 @@ export async function processAgentQuery(queryText) {
       cat = 'Electronics';
     } else if (lower.includes('shirt') || lower.includes('cloth') || lower.includes('clothes') || lower.includes('fashion') || lower.includes('apparel') || lower.includes('casual') || lower.includes('kapde') || lower.includes('tshirt') || lower.includes('kurta') || lower.includes('कपड़े') || lower.includes('कपड़े')) {
       cat = 'Fashion';
-    } else if (lower.includes('bottle') || lower.includes('pillow') || lower.includes('foam') || lower.includes('botal') || lower.includes('takiya') || lower.includes('home') || lower.includes('बोतल') || lower.includes('तकिया')) {
+    } else if (lower.includes('bottle') || lower.includes('pillow') || lower.includes('foam') || lower.includes('botal') || lower.includes('takiya') || lower.includes('home') || lower.includes('बोतल') || lower.includes('तकिया') || lower.includes('kettle') || lower.includes('fryer') || lower.includes('lamp') || lower.includes('kitchen')) {
       cat = 'Home';
+    } else if (lower.includes('serum') || lower.includes('sunscreen') || lower.includes('face wash') || lower.includes('trimmer') || lower.includes('dryer') || lower.includes('skincare') || lower.includes('beauty') || lower.includes('perfume') || lower.includes('moisturizer')) {
+      cat = 'Beauty & Personal Care';
+    } else if (lower.includes('yoga') || lower.includes('dumbbell') || lower.includes('cricket') || lower.includes('badminton') || lower.includes('gym') || lower.includes('fitness') || lower.includes('sports') || lower.includes('football') || lower.includes('skipping')) {
+      cat = 'Sports & Fitness';
     }
 
     const searchTerms = raw.replace(REGEX_SEARCH_STRIP, '').trim();
@@ -571,10 +575,12 @@ export function renderAiLauncher() {
       </div>
       <div class="ai-panel-chips">
         <button class="ai-chip" data-msg="Where is my order ORD1001?">📦 Track ORD1001</button>
+        <button class="ai-chip" data-msg="Show me running shoes under 2000">👟 Shoes under ₹2000</button>
+        <button class="ai-chip" data-msg="Show wireless headphones">🎧 Headphones</button>
+        <button class="ai-chip" data-msg="Show skincare serum under 700">✨ Skincare</button>
+        <button class="ai-chip" data-msg="Show yoga or fitness gear under 1500">🏋️ Fitness Gear</button>
         <button class="ai-chip" data-msg="ORD1003 return karna hai, size small hai">↩️ Return ORD1003</button>
         <button class="ai-chip" data-msg="Check refund status for ORD1004">💰 Refund ORD1004</button>
-        <button class="ai-chip" data-msg="Show me running shoes under 2000">👟 Shoes under ₹2000</button>
-        <button class="ai-chip" data-msg="Check ticket status TKT9001">🎫 Ticket TKT9001</button>
       </div>
       <div class="ai-panel-input">
         <input type="text" id="ai-chat-input" class="form-input" placeholder="Type in English, Hindi, or Hinglish..." aria-label="Chat message">
@@ -1196,7 +1202,20 @@ export function renderAiLauncher() {
   });
 
   // Listen for global open requests
-  window.addEventListener('open-ai-panel', () => {
+  window.addEventListener('open-ai-panel', (e) => {
+    const detail = e?.detail || {};
+    if (detail.mode === 'voice') {
+      openVoice();
+      return;
+    }
+    if (detail.mode === 'chat') {
+      openChat();
+      if (detail.prefill && chatInput) {
+        chatInput.value = `Tell me about ${detail.prefill}`;
+        chatInput.focus();
+      }
+      return;
+    }
     if (chatOpen || voiceOpen) return;
     openMenu();
   });

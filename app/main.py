@@ -8,6 +8,8 @@ from fastapi.staticfiles import StaticFiles
 from app.services.seed_data import seed_db
 from app.routers import (
     health,
+    auth,
+    cart,
     orders,
     customers,
     products,
@@ -15,6 +17,7 @@ from app.routers import (
     refunds,
     support,
     analytics,
+    admin,
 )
 
 # Initialize database and seed demo data on startup
@@ -64,6 +67,8 @@ async def global_exception_handler(request: Request, exc: Exception):
 # Include Routers (Direct + /api prefix alias)
 routers = [
     health.router,
+    auth.router,
+    cart.router,
     orders.router,
     customers.router,
     products.router,
@@ -71,6 +76,7 @@ routers = [
     refunds.router,
     support.router,
     analytics.router,
+    admin.router,
 ]
 
 for r in routers:

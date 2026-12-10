@@ -2,20 +2,21 @@
  * ShopSathi SVG Logo & Icons
  */
 
-export function logoFull(size = 140) {
-  return `<svg width="${size}" height="${Math.round(size * 0.3)}" viewBox="0 0 480 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ShopSathi logo">
+export function logoFull(size = 140, variant = 'dark') {
+  const shopFill = variant === 'light' ? '#FFFFFF' : '#0F172A';
+  const bagStroke = variant === 'light' ? '#60A5FA' : '#2563EB';
+  const sathiFill = variant === 'light' ? '#60A5FA' : '#2563EB';
+  return `<svg width="${size}" height="${Math.round(size * 0.3)}" viewBox="0 0 480 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ShopSathi AI logo">
     <g>
-      <!-- Shopping bag icon -->
-      <rect x="10" y="35" width="50" height="55" rx="8" stroke="#2563EB" stroke-width="4" fill="none"/>
-      <path d="M22 35 C22 20, 48 20, 48 35" stroke="#2563EB" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <!-- AI spark -->
+      <rect x="10" y="35" width="50" height="55" rx="8" stroke="${bagStroke}" stroke-width="4" fill="none"/>
+      <path d="M22 35 C22 20, 48 20, 48 35" stroke="${bagStroke}" stroke-width="4" fill="none" stroke-linecap="round"/>
       <circle cx="35" cy="58" r="6" fill="#06B6D4"/>
       <path d="M35 48 L35 44" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round"/>
       <path d="M35 72 L35 68" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round"/>
       <path d="M25 58 L21 58" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round"/>
       <path d="M49 58 L45 58" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round"/>
     </g>
-    <text x="75" y="82" font-family="Inter, sans-serif" font-weight="800" font-size="46" fill="#0F172A">Shop<tspan fill="#2563EB">Sathi</tspan> <tspan fill="#06B6D4">AI</tspan></text>
+    <text x="75" y="82" font-family="Inter, sans-serif" font-weight="800" font-size="46" fill="${shopFill}">Shop<tspan fill="${sathiFill}">Sathi</tspan> <tspan fill="#06B6D4">AI</tspan></text>
   </svg>`;
 }
 

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="g_PRD124" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#ECFEFF"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" rx="24" fill="url(#g_PRD124)"/>
+  <circle cx="200" cy="200" r="136" fill="#FFFFFF" opacity="0.55"/>
+  
+        <path d="M155 110 C155 82, 245 82, 245 110 L295 138 L322 212 L282 226 L266 174 L266 294 L134 294 L134 174 L118 226 L78 212 L105 138 Z" fill="#0E7490" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M168 112 C180 142, 220 142, 232 112" fill="#1E293B"/>
+        <rect x="160" y="220" width="80" height="44" rx="10" fill="#1E293B" opacity="0.25"/>
+        <line x1="200" y1="138" x2="200" y2="294" stroke="#10B981" stroke-width="3"/>
+  <text x="200" y="366" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#1E293B" opacity="0.65">HOODIES</text>
+</svg>

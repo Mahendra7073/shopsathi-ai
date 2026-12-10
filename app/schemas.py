@@ -1,6 +1,7 @@
 from datetime import datetime
-from typing import Optional, List
-from pydantic import BaseModel, Field, ConfigDict
+from typing import Optional, List, Dict, Any
+from pydantic import BaseModel, Field, ConfigDict, field_validator
+
 
 # --- Product Schemas ---
 class ProductBase(BaseModel):
@@ -11,29 +12,264 @@ class ProductBase(BaseModel):
     description: Optional[str] = None
     stock: int
     returnable: bool
+    subcategory: Optional[str] = None
+    brand: Optional[str] = None
+    mrp: Optional[float] = None
+    rating: Optional[float] = 4.4
+    review_count: Optional[int] = 0
+    image_url: Optional[str] = None
+    specifications: Optional[str] = None
+    tags: Optional[str] = None
+    is_featured: Optional[bool] = False
+    is_active: Optional[bool] = True
+
 
 class ProductResponse(ProductBase):
     model_config = ConfigDict(from_attributes=True)
 
 
+class CategorySummary(BaseModel):
+    name: str
+    display_name: str
+    slug: str
+    count: int
+    image_url: str
+    subcategories: List[str] = []
+
+
+class ProductCatalogResponse(BaseModel):
+    items: List[ProductResponse]
+    total: int
+    page: int
+    limit: int
+    total_pages: int
+    categories: List[str] = []
+    subcategories: List[str] = []
+    brands: List[str] = []
+    min_available_price: float = 0.0
+    max_available_price: float = 0.0
+
+
 class ProductSearchRequest(BaseModel):
     query: str = Field(..., description="Search query string e.g. wireless headphones, shirts")
     max_price: Optional[float] = Field(None, description="Optional maximum price budget")
+    min_price: Optional[float] = Field(None, description="Optional minimum price budget")
     category: Optional[str] = Field(None, description="Optional product category filter")
+    subcategory: Optional[str] = Field(None, description="Optional subcategory filter")
+    brand: Optional[str] = Field(None, description="Optional brand filter")
 
 
-# --- Customer Schemas ---
+# --- Customer & Auth Schemas ---
 class CustomerBase(BaseModel):
     customer_id: str
     name: str
     phone: str
     email: str
 
+
 class CustomerResponse(CustomerBase):
+    role: str = "customer"
+    is_active: bool = True
+    created_at: Optional[datetime] = None
+
     model_config = ConfigDict(from_attributes=True)
 
 
-# --- Order Schemas ---
+class RegisterRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=100)
+    email: str = Field(..., min_length=5, max_length=150)
+    phone: str = Field(..., min_length=10, max_length=15)
+    password: str = Field(..., min_length=6, max_length=72)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, v: str) -> str:
+        clean = v.strip().lower()
+        if "@" not in clean or "." not in clean.split("@")[-1]:
+            raise ValueError("Please provide a valid email address.")
+        return clean
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v: str) -> str:
+        digits = "".join(ch for ch in v if ch.isdigit())
+        if len(digits) < 10:
+            raise ValueError("Phone number must contain at least 10 digits.")
+        return digits[-10:]
+
+
+class LoginRequest(BaseModel):
+    identifier: str = Field(..., min_length=3, description="Email address or Customer ID (e.g. CUST101)")
+    password: str = Field(..., min_length=1, max_length=72)
+
+
+class AuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in_seconds: int
+    customer: CustomerResponse
+
+
+class ProfileUpdateRequest(BaseModel):
+    name: Optional[str] = Field(None, min_length=2, max_length=100)
+    phone: Optional[str] = Field(None, min_length=10, max_length=15)
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone_optional(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        digits = "".join(ch for ch in v if ch.isdigit())
+        if len(digits) < 10:
+            raise ValueError("Phone number must contain at least 10 digits.")
+        return digits[-10:]
+
+
+# --- Address Schemas ---
+class AddressCreateRequest(BaseModel):
+    label: str = Field("Home", max_length=30)
+    full_name: str = Field(..., min_length=2, max_length=100)
+    phone: str = Field(..., min_length=10, max_length=15)
+    address_line1: str = Field(..., min_length=5, max_length=250)
+    address_line2: Optional[str] = Field(None, max_length=250)
+    city: str = Field(..., min_length=2, max_length=80)
+    state: str = Field("Rajasthan", min_length=2, max_length=80)
+    pincode: str = Field(..., min_length=6, max_length=6)
+    is_default: bool = False
+
+    @field_validator("pincode")
+    @classmethod
+    def validate_pincode(cls, v: str) -> str:
+        clean = v.strip()
+        if not clean.isdigit() or len(clean) != 6:
+            raise ValueError("PIN code must be a valid 6-digit Indian postal code.")
+        return clean
+
+
+class AddressUpdateRequest(BaseModel):
+    label: Optional[str] = Field(None, max_length=30)
+    full_name: Optional[str] = Field(None, min_length=2, max_length=100)
+    phone: Optional[str] = Field(None, min_length=10, max_length=15)
+    address_line1: Optional[str] = Field(None, min_length=5, max_length=250)
+    address_line2: Optional[str] = Field(None, max_length=250)
+    city: Optional[str] = Field(None, min_length=2, max_length=80)
+    state: Optional[str] = Field(None, min_length=2, max_length=80)
+    pincode: Optional[str] = Field(None, min_length=6, max_length=6)
+    is_default: Optional[bool] = None
+
+    @field_validator("pincode")
+    @classmethod
+    def validate_pincode_optional(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        clean = v.strip()
+        if not clean.isdigit() or len(clean) != 6:
+            raise ValueError("PIN code must be a valid 6-digit Indian postal code.")
+        return clean
+
+
+class AddressResponse(BaseModel):
+    address_id: str
+    customer_id: str
+    label: str
+    full_name: str
+    phone: str
+    address_line1: str
+    address_line2: Optional[str] = None
+    city: str
+    state: str
+    pincode: str
+    is_default: bool
+    created_at: Optional[datetime] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# --- Cart Schemas ---
+class CartItemAddRequest(BaseModel):
+    product_id: str
+    quantity: int = Field(1, ge=1, le=50)
+
+
+class CartItemUpdateRequest(BaseModel):
+    quantity: int = Field(..., ge=0, le=50)
+
+
+class CartSyncRequest(BaseModel):
+    items: List[CartItemAddRequest] = []
+
+
+class CartItemResponse(BaseModel):
+    product_id: str
+    name: str
+    brand: Optional[str] = None
+    category: str
+    image_url: Optional[str] = None
+    unit_price: float
+    mrp: Optional[float] = None
+    quantity: int
+    available_stock: int
+    line_total: float
+    returnable: bool = True
+
+
+class CartResponse(BaseModel):
+    items: List[CartItemResponse]
+    item_count: int
+    total_units: int
+    subtotal: float
+    discount_savings: float
+    delivery_fee: float
+    total: float
+    free_delivery_threshold: float = 499.0
+
+
+# --- Order & Checkout Schemas ---
+class CheckoutAddressInput(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=100)
+    phone: str = Field(..., min_length=10, max_length=15)
+    email: Optional[str] = None
+    address_line1: str = Field(..., min_length=5, max_length=250)
+    address_line2: Optional[str] = None
+    city: str = Field(..., min_length=2, max_length=80)
+    state: str = Field("Rajasthan", min_length=2, max_length=80)
+    pincode: str = Field(..., min_length=6, max_length=6)
+
+    @field_validator("pincode")
+    @classmethod
+    def validate_pin(cls, v: str) -> str:
+        clean = v.strip()
+        if not clean.isdigit() or len(clean) != 6:
+            raise ValueError("PIN code must be a valid 6-digit postal code.")
+        return clean
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone_num(cls, v: str) -> str:
+        digits = "".join(ch for ch in v if ch.isdigit())
+        if len(digits) < 10:
+            raise ValueError("Phone number must contain at least 10 digits.")
+        return digits[-10:]
+
+
+class CheckoutRequest(BaseModel):
+    address_id: Optional[str] = None
+    shipping_address: Optional[CheckoutAddressInput] = None
+    payment_method: str = Field("cod", description="cod | razorpay | upi | card")
+    idempotency_key: Optional[str] = Field(None, min_length=6, max_length=100)
+    items: Optional[List[CartItemAddRequest]] = None
+
+
+class OrderItemResponse(BaseModel):
+    product_id: str
+    product_name: str
+    unit_price: float
+    quantity: int
+    line_total: float
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class OrderResponse(BaseModel):
     order_id: str
     status: str
@@ -41,9 +277,19 @@ class OrderResponse(BaseModel):
     tracking_available: bool = True
     product_name: str
     product_id: str
-    customer_id: str
     quantity: int
+    customer_id: str
+    subtotal: Optional[float] = None
+    discount_amount: Optional[float] = 0.0
+    delivery_fee: Optional[float] = 0.0
     amount: float
+    payment_method: Optional[str] = "cod"
+    payment_status: Optional[str] = "Pending"
+    payment_reference: Optional[str] = None
+    shipping_address: Optional[Dict[str, Any]] = None
+    tracking_number: Optional[str] = None
+    courier_name: Optional[str] = None
+    items: List[OrderItemResponse] = []
     order_date: datetime
     delivered_date: Optional[datetime] = None
 
@@ -65,6 +311,14 @@ class OrderCancelResponse(BaseModel):
     message: str
 
 
+class PaymentVerifyRequest(BaseModel):
+    order_id: str
+    gateway_order_id: str
+    gateway_payment_id: str
+    gateway_signature: str
+
+
+# --- Returns & Refunds ---
 class ReturnEligibilityRequest(BaseModel):
     order_id: str = Field(..., description="Order ID to check return eligibility e.g. ORD1003")
 
@@ -94,7 +348,6 @@ class ReturnResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-# --- Refund Schemas ---
 class RefundStatusRequest(BaseModel):
     order_id: str = Field(..., description="Order ID to check refund status e.g. ORD1004")
 
@@ -163,3 +416,83 @@ class AnalyticsSummaryResponse(BaseModel):
     cancellations: int
     avg_response_time_ms: float
     recent_logs: List[dict]
+
+
+# --- Admin Schemas ---
+class AdminDashboardResponse(BaseModel):
+    total_products: int
+    active_products: int
+    total_customers: int
+    active_customers: int
+    total_orders: int
+    total_revenue: float
+    pending_orders: int
+    delivered_orders: int
+    cancelled_orders: int
+    low_stock_threshold: int
+    low_stock_count: int
+    low_stock_products: List[ProductResponse]
+    status_breakdown: Dict[str, int]
+    recent_orders: List[OrderResponse]
+
+
+class AdminProductCreateRequest(BaseModel):
+    product_id: Optional[str] = None
+    name: str = Field(..., min_length=2, max_length=200)
+    category: str = Field(..., min_length=2, max_length=80)
+    subcategory: Optional[str] = Field(None, max_length=80)
+    brand: Optional[str] = Field("ShopSathi", max_length=80)
+    price: float = Field(..., gt=0)
+    mrp: Optional[float] = Field(None, gt=0)
+    description: Optional[str] = ""
+    stock: int = Field(..., ge=0)
+    returnable: bool = True
+    image_url: Optional[str] = None
+    specifications: Optional[str] = None
+    tags: Optional[str] = None
+    is_featured: bool = False
+    is_active: bool = True
+
+
+class AdminProductUpdateRequest(BaseModel):
+    name: Optional[str] = Field(None, min_length=2, max_length=200)
+    category: Optional[str] = Field(None, min_length=2, max_length=80)
+    subcategory: Optional[str] = Field(None, max_length=80)
+    brand: Optional[str] = Field(None, max_length=80)
+    price: Optional[float] = Field(None, gt=0)
+    mrp: Optional[float] = Field(None, gt=0)
+    description: Optional[str] = None
+    stock: Optional[int] = Field(None, ge=0)
+    returnable: Optional[bool] = None
+    image_url: Optional[str] = None
+    specifications: Optional[str] = None
+    tags: Optional[str] = None
+    is_featured: Optional[bool] = None
+    is_active: Optional[bool] = None
+
+
+class AdminStockUpdateRequest(BaseModel):
+    stock: int = Field(..., ge=0)
+
+
+class AdminOrderStatusUpdateRequest(BaseModel):
+    status: str
+    tracking_number: Optional[str] = None
+    courier_name: Optional[str] = None
+    expected_delivery: Optional[str] = None
+
+
+class AdminCustomerSummary(BaseModel):
+    customer_id: str
+    name: str
+    email: str
+    phone: str
+    role: str
+    is_active: bool
+    order_count: int
+    total_spent: float
+    created_at: Optional[datetime] = None
+
+
+class AdminCustomerStatusRequest(BaseModel):
+    is_active: bool

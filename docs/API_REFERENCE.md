@@ -1,0 +1,60 @@
+# ShopSathi AI — REST API Reference (Phase 2)
+
+Interactive OpenAPI Swagger documentation is served live at `/docs` and `/redoc`. All routes are also exposed under `/api/*`.
+
+---
+
+## Authentication & Authorization
+- **JWT Bearer Token** (`Authorization: Bearer <token>`): Issued by `POST /auth/register` and `POST /auth/login`. Verified with HMAC-SHA256 (`JWT_SECRET_KEY`), expiry (`exp`), DB active check, and server-side revocation (`revoked_tokens`).
+- **Role Enforcement**: `Customer.role` is always read from SQLite on every admin request (`CUST102` admin demo account; newly registered users always receive `role="customer"`).
+- **Backward Compatibility**: Legacy `X-Customer-ID` header remains supported for existing customer/order/return/refund/support tests and AI assistant calls, while `/admin/*`, `/auth/me`, `/auth/addresses`, and `/auth/logout` strictly require JWT Bearer authentication.
+
+---
+
+## Endpoints Summary
+
+### 1. Auth, Profile & Addresses (`/auth`)
+- `POST /auth/register` — Register customer (`name`, `email`, `phone`, `password`), hashes with bcrypt, returns JWT.
+- `POST /auth/login` — Authenticate via `identifier` (email or `customer_id`) + `password`, returns JWT.
+- `POST /auth/logout` — Revoke current JWT `jti` server-side.
+- `GET /auth/me` — Fetch authenticated customer profile (no `password_hash`).
+- `PATCH /auth/me` — Update customer `name` / `phone`.
+- `GET /auth/addresses` — List saved delivery addresses.
+- `POST /auth/addresses` — Create address (validates 6-digit PIN & 10-digit phone).
+- `PUT /auth/addresses/{address_id}` — Update address or switch default.
+- `DELETE /auth/addresses/{address_id}` — Delete address.
+
+### 2. Catalog & Discovery (`/products`)
+- `GET /products` — List active catalog products.
+- `GET /products/categories` — 6 categories with active counts & subcategories.
+- `GET /products/catalog` — Paginated, faceted, sorted catalog search (`page`, `limit`, `query`, `category`, `subcategory`, `brand`, `min_price`, `max_price`, `min_rating`, `in_stock`, `returnable`, `sort`).
+- `GET /products/search` & `POST /products/search` — Multilingual tag/keyword search.
+- `GET /products/{product_id}` & `GET /products/{product_id}/related` — Product detail & same-category suggestions.
+
+### 3. Shopping Cart (`/cart`)
+- `GET /cart` — Server-calculated subtotal, MRP savings, delivery fee (`Free >= ₹499` else `₹49`), total.
+- `POST /cart/items` — Add item with stock validation.
+- `PUT /cart/items/{product_id}` — Set exact quantity (`0` deletes; `> stock` returns `400`).
+- `DELETE /cart/items/{product_id}` — Remove single item.
+- `DELETE /cart` — Clear entire cart.
+- `POST /cart/sync` — Merge guest `localStorage` cart into DB cart on login.
+
+### 4. Checkout, Orders & Payments (`/orders`)
+- `POST /orders/checkout` — Atomic stock validation & conditional decrement (`stock >= qty`), server-side total calculation, `idempotency_key` deduplication, creates `Order` + `OrderItem`s + `Payment` record, clears cart.
+- `POST /orders/payment/verify` — Verifies Razorpay HMAC-SHA256 signature against `RAZORPAY_KEY_SECRET` (never marks online payments Paid without verified signature).
+- `GET /orders`, `GET /orders/{order_id}`, `POST /orders/lookup` — Customer-isolated order history & tracking.
+- `POST /orders/{order_id}/cancel`, `POST /orders/cancel` — Cancels eligible orders and restores product stock atomically.
+
+### 5. Admin Management (`/admin` — Requires Admin JWT)
+- `GET /admin/dashboard` — Live DB revenue, product/customer/order counts, status breakdown, low-stock alerts.
+- `GET /admin/products`, `POST /admin/products`, `PUT /admin/products/{product_id}`, `PATCH /admin/products/{product_id}/stock`, `DELETE /admin/products/{product_id}`.
+- `GET /admin/categories` — Category summary counts.
+- `GET /admin/orders` — Search by ID/customer/tracking, filter by status and date range.
+- `PATCH /admin/orders/{order_id}/status` — Strict transition validation (`ALLOWED_STATUS_TRANSITIONS`), courier/tracking update, auto-restores stock on admin cancel, marks COD Paid on Delivered.
+- `GET /admin/customers`, `GET /admin/customers/{customer_id}/orders`, `PATCH /admin/customers/{customer_id}/status` (enable/disable accounts).
+
+### 6. Returns, Refunds, Support & Analytics
+- `GET /orders/{order_id}/return-eligibility`, `POST /orders/return-eligibility`, `POST /returns`
+- `GET /orders/{order_id}/refund`, `POST /orders/refund-status`
+- `POST /support/tickets`, `GET /support/tickets/{ticket_id}`, `POST /support/tickets/status`, `POST /support/tickets/{ticket_id}/escalate`, `POST /support/tickets/escalate`
+- `GET /analytics/summary`, `GET /health`

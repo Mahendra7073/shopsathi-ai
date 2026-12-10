@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" rx="28" fill="#E0F2FE"/>
+  <circle cx="200" cy="190" r="128" fill="#FFFFFF"/>
+  
+        <path d="M145 105 L100 135 L78 195 L118 210 L132 168 L132 308 L268 308 L268 168 L282 210 L322 195 L300 135 L255 105 L226 120 L174 120 Z" fill="#0369A1" stroke="#0F172A" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M174 120 L200 152 L226 120" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+        <line x1="200" y1="152" x2="200" y2="230" stroke="#06B6D4" stroke-width="3"/>
+        <circle cx="200" cy="170" r="3" fill="#FFFFFF"/><circle cx="200" cy="192" r="3" fill="#FFFFFF"/>
+  <text x="200" y="358" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#0F172A">Fashion</text>
+</svg>

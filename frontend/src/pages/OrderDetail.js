@@ -55,10 +55,14 @@ export async function renderOrderDetail(container, params) {
 
 function renderOrderPage(container, order) {
   const statusConfig = getStatusConfig(order.status);
-  const cancellable = ['Processing', 'Order Placed', 'Preparing to Ship'].includes(order.status);
+  const cancellable = ['Pending', 'Processing', 'Order Placed', 'Confirmed', 'Preparing to Ship', 'Packed'].includes(order.status);
   const returnable = order.status === 'Delivered';
   const date = new Date(order.order_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
   const currentStep = getTimelineStep(order.status);
+  const items = order.items && order.items.length > 0
+    ? order.items
+    : [{ product_id: order.product_id, product_name: order.product_name, quantity: order.quantity, unit_price: order.amount / Math.max(1, order.quantity), line_total: order.amount }];
+  const addr = order.shipping_address || null;
 
   container.innerHTML = `
     <div class="page-content">
@@ -114,24 +118,40 @@ function renderOrderPage(container, order) {
         <div class="order-detail-grid">
           <!-- Order Info -->
           <div class="card">
-            <h3 style="margin-bottom:var(--space-4);">Order Details</h3>
+            <h3 style="margin-bottom:var(--space-4);">Order Details &amp; Items</h3>
             <div class="detail-rows">
+              ${items.map(it => `
+                <div class="detail-row">
+                  <a href="#/products/${it.product_id}"><strong>${it.product_name}</strong> <span class="text-secondary text-sm">× ${it.quantity}</span></a>
+                  <strong>₹${Number(it.line_total).toLocaleString('en-IN')}</strong>
+                </div>
+              `).join('')}
               <div class="detail-row">
-                <span>Product</span>
-                <a href="#/products/${order.product_id}"><strong>${order.product_name}</strong></a>
+                <span>Subtotal</span>
+                <span>₹${Number(order.subtotal ?? order.amount).toLocaleString('en-IN')}</span>
               </div>
               <div class="detail-row">
-                <span>Quantity</span>
-                <span>${order.quantity}</span>
+                <span>Delivery Fee</span>
+                <span>${Number(order.delivery_fee || 0) === 0 ? 'Free' : `₹${Number(order.delivery_fee).toLocaleString('en-IN')}`}</span>
               </div>
               <div class="detail-row">
-                <span>Amount</span>
-                <strong>₹${order.amount.toLocaleString('en-IN')}</strong>
+                <span>Total Amount</span>
+                <strong>₹${Number(order.amount).toLocaleString('en-IN')}</strong>
               </div>
               <div class="detail-row">
-                <span>Customer</span>
-                <span>${order.customer_id}</span>
+                <span>Payment</span>
+                <span>${(order.payment_method || 'cod').toUpperCase()} • <span class="badge ${order.payment_status === 'Paid' ? 'badge-success' : 'badge-neutral'}">${order.payment_status || 'Pending'}</span></span>
               </div>
+              ${order.courier_name || order.tracking_number ? `
+                <div class="detail-row">
+                  <span>Tracking</span>
+                  <span>${order.courier_name || 'Courier'} ${order.tracking_number ? `• #${order.tracking_number}` : ''}</span>
+                </div>` : ''}
+              ${addr && addr.address_line1 ? `
+                <div class="detail-row" style="align-items:flex-start;">
+                  <span>Shipping To</span>
+                  <span style="text-align:right;max-width:260px;">${addr.full_name || ''}, ${addr.address_line1}, ${addr.city || ''}, ${addr.state || ''} ${addr.pincode || ''}</span>
+                </div>` : ''}
               <div class="detail-row">
                 <span>Expected Delivery</span>
                 <span>${order.expected_delivery || 'N/A'}</span>
@@ -204,6 +224,7 @@ function renderOrderPage(container, order) {
 
 function getStatusConfig(status) {
   const configs = {
+    'Pending': { badge: 'badge-neutral', icon: '⏳' },
     'Processing': { badge: 'badge-primary', icon: '🔄' },
     'Order Placed': { badge: 'badge-primary', icon: '📋' },
     'Confirmed': { badge: 'badge-primary', icon: '✅' },
@@ -220,7 +241,7 @@ function getStatusConfig(status) {
 
 function getTimelineStep(status) {
   const map = {
-    'Order Placed': 0, 'Processing': 0, 'Confirmed': 1, 'Packed': 2,
+    'Pending': 0, 'Order Placed': 0, 'Processing': 0, 'Confirmed': 1, 'Packed': 2,
     'Shipped': 3, 'Out for Delivery': 4, 'Delivered': 5,
   };
   return map[status] ?? -1;
