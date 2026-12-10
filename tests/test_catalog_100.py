@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 from app.models import Product
 from app.services.seed_data import seed_db

@@ -1,6 +1,5 @@
 import os
 import uuid
-import pytest
 
 
 def _register_and_get_headers(client, email_prefix="user", password="Password@123"):
@@ -266,8 +265,8 @@ def test_checkout_atomic_stock_idempotency_and_cancel_restores_inventory(client)
     assert cancel2.status_code == 200
     assert client.get(f"/products/{test_pid}").json()["stock"] == 5
 
-    # Razorpay verification refuses unverified/fake signature
-    co_rzp = client.post(
+    # Non-COD online checkout rejected & legacy /orders/payment/verify disabled (Online Payment is DEMO MODE only)
+    co_online = client.post(
         "/orders/checkout",
         json={
             "payment_method": "upi",
@@ -276,24 +275,37 @@ def test_checkout_atomic_stock_idempotency_and_cancel_restores_inventory(client)
         },
         headers=cust_headers,
     )
-    assert co_rzp.status_code == 201
-    rzp_oid = co_rzp.json()["order_id"]
-    assert co_rzp.json()["payment_status"] == "Pending"
-    assert co_rzp.json()["delivery_fee"] == 49.0  # 300 < 499 => +49 delivery
-    assert co_rzp.json()["amount"] == 349.0
+    assert co_online.status_code == 400
+    assert client.get(f"/products/{test_pid}").json()["stock"] == 5
+
+    # Small COD order (< 499) verifies delivery fee calculation and disabled /payment/verify protection
+    co_small_cod = client.post(
+        "/orders/checkout",
+        json={
+            "payment_method": "cod",
+            "items": [{"product_id": test_pid, "quantity": 1}],
+            "shipping_address": checkout_payload["shipping_address"],
+        },
+        headers=cust_headers,
+    )
+    assert co_small_cod.status_code == 201
+    small_oid = co_small_cod.json()["order_id"]
+    assert co_small_cod.json()["payment_status"] == "Pending"
+    assert co_small_cod.json()["delivery_fee"] == 49.0  # 300 < 499 => +49 delivery
+    assert co_small_cod.json()["amount"] == 349.0
 
     bad_verify = client.post(
         "/orders/payment/verify",
         json={
-            "order_id": rzp_oid,
-            "gateway_order_id": "rzp_order_1",
-            "gateway_payment_id": "pay_1",
+            "order_id": small_oid,
+            "gateway_order_id": "demo_order_1",
+            "gateway_payment_id": "demo_pay_1",
             "gateway_signature": "fake_sig",
         },
         headers=cust_headers,
     )
     assert bad_verify.status_code == 400
-    assert client.get(f"/orders/{rzp_oid}", headers=cust_headers).json()["payment_status"] == "Pending"
+    assert client.get(f"/orders/{small_oid}", headers=cust_headers).json()["payment_status"] == "Pending"
 
 
 def test_admin_dashboard_products_orders_transitions_and_customers(client):

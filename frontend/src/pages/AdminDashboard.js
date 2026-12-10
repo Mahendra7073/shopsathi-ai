@@ -12,7 +12,11 @@ import {
   getAdminCustomers,
   getAdminDashboard,
   getAdminOrders,
+  getAdminPaymentsOverview,
   getAdminProducts,
+  getAdminWhatsAppOverview,
+  retryAdminWhatsAppMessage,
+  updateAdminCodPayment,
   updateAdminCustomerStatus,
   updateAdminOrderStatus,
   updateAdminProduct,
@@ -20,6 +24,7 @@ import {
 } from '../services/api.js';
 import { isAdmin, isAuthenticated } from '../store/index.js';
 import { showToast } from '../components/common/Toast.js';
+import { escapeHtml, escapeAttr } from '../utils/html.js';
 
 const ORDER_STATUSES = [
   'Pending',
@@ -69,7 +74,7 @@ export async function renderAdminDashboard(container) {
 
   // Filter states
   const prodState = { query: '', category: '', lowStockOnly: false, page: 1 };
-  const orderState = { query: '', status: 'ALL', dateFrom: '', dateTo: '', page: 1 };
+  const orderState = { query: '', status: 'ALL', paymentMethod: 'ALL', paymentStatus: 'ALL', dateFrom: '', dateTo: '', page: 1 };
   let custQuery = '';
 
   let editingProduct = null;
@@ -154,6 +159,8 @@ export async function renderAdminDashboard(container) {
             <button type="button" class="admin-tab ${activeTab === 'overview' ? 'active' : ''}" data-tab="overview">Overview</button>
             <button type="button" class="admin-tab ${activeTab === 'products' ? 'active' : ''}" data-tab="products">Products &amp; Inventory</button>
             <button type="button" class="admin-tab ${activeTab === 'orders' ? 'active' : ''}" data-tab="orders">Orders (${dashboard.total_orders})</button>
+            <button type="button" class="admin-tab ${activeTab === 'payments' ? 'active' : ''}" data-tab="payments">Payments &amp; Demo</button>
+            <button type="button" class="admin-tab ${activeTab === 'whatsapp' ? 'active' : ''}" data-tab="whatsapp">WhatsApp Support</button>
             <button type="button" class="admin-tab ${activeTab === 'customers' ? 'active' : ''}" data-tab="customers">Customers (${dashboard.total_customers})</button>
             <button type="button" class="admin-tab ${activeTab === 'ai-insights' ? 'active' : ''}" data-tab="ai-insights">AI Insights</button>
           </div>
@@ -190,6 +197,10 @@ export async function renderAdminDashboard(container) {
       await renderProductsTab(body);
     } else if (activeTab === 'orders') {
       await renderOrdersTab(body);
+    } else if (activeTab === 'payments') {
+      await renderPaymentsTab(body);
+    } else if (activeTab === 'whatsapp') {
+      await renderWhatsAppTab(body);
     } else if (activeTab === 'customers') {
       await renderCustomersTab(body);
     } else if (activeTab === 'ai-insights') {
@@ -200,6 +211,24 @@ export async function renderAdminDashboard(container) {
   async function renderOverviewTab(body) {
     const statusEntries = Object.entries(dashboard.status_breakdown || {});
     body.innerHTML = `
+      <div class="admin-kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:var(--space-6);">
+        <div class="card admin-kpi-card">
+          <span class="kpi-label">COD Collected (Real)</span>
+          <strong class="kpi-value" style="color:#059669;">₹${Number(dashboard.cod_collected_amount || 0).toLocaleString('en-IN')}</strong>
+          <span class="kpi-sub">${dashboard.cod_collected_count || 0} COD order(s) marked Collected</span>
+        </div>
+        <div class="card admin-kpi-card">
+          <span class="kpi-label">COD Payment Pending</span>
+          <strong class="kpi-value" style="color:#D97706;">₹${Number(dashboard.cod_pending_amount || 0).toLocaleString('en-IN')}</strong>
+          <span class="kpi-sub">${dashboard.cod_pending_count || 0} active COD order(s) awaiting collection</span>
+        </div>
+        <div class="card admin-kpi-card">
+          <span class="kpi-label">Demo Online Attempts (Non-Revenue)</span>
+          <strong class="kpi-value">${dashboard.demo_attempts_total || 0}</strong>
+          <span class="kpi-sub">${dashboard.demo_success_count || 0} demo ok • ${dashboard.demo_failed_count || 0} demo failed (₹0 real revenue)</span>
+        </div>
+      </div>
+
       <div class="admin-overview-grid">
         <div class="card">
           <h3 style="margin-bottom:var(--space-4);">Order Status Breakdown</h3>
@@ -592,13 +621,24 @@ export async function renderAdminDashboard(container) {
       <div class="card">
         <div class="admin-toolbar">
           <div class="flex gap-2" style="flex:1;flex-wrap:wrap;">
-            <input type="search" id="admin-ord-search" class="form-input" value="${escapeAttr(orderState.query)}" placeholder="Search Order ID, customer, tracking..." style="max-width:260px;">
-            <select id="admin-ord-status" class="form-input" style="max-width:190px;">
+            <input type="search" id="admin-ord-search" class="form-input" value="${escapeAttr(orderState.query)}" placeholder="Search Order ID, customer, tracking..." style="max-width:240px;">
+            <select id="admin-ord-status" class="form-input" style="max-width:170px;">
               <option value="ALL">All Statuses</option>
               ${ORDER_STATUSES.map(s => `<option value="${s}" ${orderState.status === s ? 'selected' : ''}>${s}</option>`).join('')}
             </select>
-            <input type="date" id="admin-ord-from" class="form-input" value="${escapeAttr(orderState.dateFrom)}" title="From Date" style="max-width:150px;">
-            <input type="date" id="admin-ord-to" class="form-input" value="${escapeAttr(orderState.dateTo)}" title="To Date" style="max-width:150px;">
+            <select id="admin-ord-pay-method" class="form-input" style="max-width:150px;">
+              <option value="ALL" ${orderState.paymentMethod === 'ALL' ? 'selected' : ''}>All Methods</option>
+              <option value="cod" ${orderState.paymentMethod === 'cod' ? 'selected' : ''}>COD Only</option>
+            </select>
+            <select id="admin-ord-pay-status" class="form-input" style="max-width:175px;">
+              <option value="ALL" ${orderState.paymentStatus === 'ALL' ? 'selected' : ''}>All Pay States</option>
+              <option value="Pending" ${orderState.paymentStatus === 'Pending' ? 'selected' : ''}>Pending Collection</option>
+              <option value="Paid" ${orderState.paymentStatus === 'Paid' ? 'selected' : ''}>Collected (Paid)</option>
+              <option value="Cancelled" ${orderState.paymentStatus === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+              <option value="Refunded" ${orderState.paymentStatus === 'Refunded' ? 'selected' : ''}>Refunded</option>
+            </select>
+            <input type="date" id="admin-ord-from" class="form-input" value="${escapeAttr(orderState.dateFrom)}" title="From Date" style="max-width:145px;">
+            <input type="date" id="admin-ord-to" class="form-input" value="${escapeAttr(orderState.dateTo)}" title="To Date" style="max-width:145px;">
           </div>
           <button type="button" class="btn btn-ghost btn-sm" id="admin-ord-reset">Reset</button>
         </div>
@@ -611,13 +651,21 @@ export async function renderAdminDashboard(container) {
             </div>
             <div class="order-detail-grid">
               <div>
-                <p class="text-sm"><strong>Customer:</strong> ${escapeHtml(selectedOrder.customer_id)} • <strong>Total:</strong> ₹${Number(selectedOrder.amount).toLocaleString('en-IN')} (${escapeHtml((selectedOrder.payment_method || 'cod').toUpperCase())} / ${escapeHtml(selectedOrder.payment_status || 'Pending')})</p>
+                <p class="text-sm"><strong>Customer:</strong> ${escapeHtml(selectedOrder.customer_id)} • <strong>Total:</strong> ₹${Number(selectedOrder.amount).toLocaleString('en-IN')} (${escapeHtml((selectedOrder.payment_method || 'cod').toUpperCase())} / ${selectedOrder.payment_status === 'Paid' ? 'Collected' : escapeHtml(selectedOrder.payment_status || 'Pending')})</p>
                 ${selectedOrder.shipping_address ? `
                   <p class="text-secondary text-sm" style="margin-top:4px;">
                     <strong>Shipping:</strong> ${escapeHtml(selectedOrder.shipping_address.full_name || '')},
                     ${escapeHtml(selectedOrder.shipping_address.address_line1 || '')},
                     ${escapeHtml(selectedOrder.shipping_address.city || '')} ${escapeHtml(selectedOrder.shipping_address.pincode || '')}
                   </p>
+                ` : ''}
+                ${(selectedOrder.payment_method || 'cod').toLowerCase() === 'cod' && !['Cancelled', 'Returned', 'Return Requested'].includes(selectedOrder.status) ? `
+                  <div class="flex gap-2" style="margin-top:var(--space-3);flex-wrap:wrap;align-items:center;">
+                    <span class="text-xs text-secondary">COD Collection:</span>
+                    ${selectedOrder.payment_status !== 'Paid'
+                      ? `<button type="button" class="btn btn-primary btn-sm" id="ao-mark-cod-paid-btn">Mark COD Collected (Paid)</button>`
+                      : `<button type="button" class="btn btn-outline btn-sm" id="ao-mark-cod-pending-btn">Reset COD to Pending</button>`}
+                  </div>
                 ` : ''}
               </div>
               <form id="admin-update-order-form" class="flex gap-2" style="flex-wrap:wrap;align-items:flex-end;">
@@ -700,6 +748,16 @@ export async function renderAdminDashboard(container) {
       orderState.page = 1;
       await renderOrdersTab(body);
     });
+    body.querySelector('#admin-ord-pay-method')?.addEventListener('change', async (e) => {
+      orderState.paymentMethod = e.target.value;
+      orderState.page = 1;
+      await renderOrdersTab(body);
+    });
+    body.querySelector('#admin-ord-pay-status')?.addEventListener('change', async (e) => {
+      orderState.paymentStatus = e.target.value;
+      orderState.page = 1;
+      await renderOrdersTab(body);
+    });
     body.querySelector('#admin-ord-from')?.addEventListener('change', async (e) => {
       orderState.dateFrom = e.target.value;
       orderState.page = 1;
@@ -713,11 +771,39 @@ export async function renderAdminDashboard(container) {
     body.querySelector('#admin-ord-reset')?.addEventListener('click', async () => {
       orderState.query = '';
       orderState.status = 'ALL';
+      orderState.paymentMethod = 'ALL';
+      orderState.paymentStatus = 'ALL';
       orderState.dateFrom = '';
       orderState.dateTo = '';
       orderState.page = 1;
       selectedOrder = null;
       await renderOrdersTab(body);
+    });
+
+    body.querySelector('#ao-mark-cod-paid-btn')?.addEventListener('click', async () => {
+      if (!selectedOrder) return;
+      try {
+        const updated = await updateAdminCodPayment(selectedOrder.order_id, 'Paid', 'Marked collected in Admin Portal');
+        selectedOrder = updated;
+        dashboard = await getAdminDashboard(10);
+        showToast(`Order ${updated.order_id} COD marked Collected`, 'success');
+        await renderOrdersTab(body);
+      } catch (err) {
+        showToast(err.message || 'Unable to mark COD collected', 'error');
+      }
+    });
+
+    body.querySelector('#ao-mark-cod-pending-btn')?.addEventListener('click', async () => {
+      if (!selectedOrder) return;
+      try {
+        const updated = await updateAdminCodPayment(selectedOrder.order_id, 'Pending', 'Reset to Pending in Admin Portal');
+        selectedOrder = updated;
+        dashboard = await getAdminDashboard(10);
+        showToast(`Order ${updated.order_id} COD reset to Pending`, 'info');
+        await renderOrdersTab(body);
+      } catch (err) {
+        showToast(err.message || 'Unable to reset COD status', 'error');
+      }
     });
 
     body.querySelectorAll('.manage-ord-btn').forEach(btn => {
@@ -757,6 +843,148 @@ export async function renderAdminDashboard(container) {
     body.querySelector('#ao-next-page')?.addEventListener('click', async () => {
       orderState.page++;
       await renderOrdersTab(body);
+    });
+  }
+
+  async function renderPaymentsTab(body) {
+    let ov;
+    try {
+      ov = await getAdminPaymentsOverview();
+    } catch (err) {
+      body.innerHTML = `<div class="card"><p class="text-secondary">${escapeHtml(err.message || 'Unable to load payment overview')}</p></div>`;
+      return;
+    }
+
+    const cod = ov.real_cod || {};
+    const demo = ov.demo_online || {};
+    body.innerHTML = `
+      <div class="card" style="margin-bottom:var(--space-6);">
+        <div class="flex items-center justify-between gap-2" style="margin-bottom:var(--space-4);flex-wrap:wrap;">
+          <div>
+            <h3>Real Cash on Delivery (COD) Collections</h3>
+            <p class="text-secondary text-sm">Only active real payment method. Pending COD orders turn Collected (Paid) upon delivery or authorized collection.</p>
+          </div>
+          <span class="badge badge-success">Active Payment Method: COD</span>
+        </div>
+
+        <div class="admin-kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:var(--space-5);">
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">COD Orders Total</span>
+            <strong class="kpi-value">${cod.cod_orders_count || 0}</strong>
+            <span class="kpi-sub">${cod.cod_cancelled_returned_count || 0} cancelled / returned</span>
+          </div>
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">COD Pending</span>
+            <strong class="kpi-value" style="color:#D97706;">${cod.cod_pending_count || 0}</strong>
+            <span class="kpi-sub">₹${Number(cod.cod_pending_amount || 0).toLocaleString('en-IN')} awaiting collection</span>
+          </div>
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">COD Collected (Paid)</span>
+            <strong class="kpi-value" style="color:#059669;">${cod.cod_collected_count || 0}</strong>
+            <span class="kpi-sub">₹${Number(cod.cod_collected_amount || 0).toLocaleString('en-IN')} real collected revenue</span>
+          </div>
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">Gateway Integration</span>
+            <strong class="kpi-value" style="font-size:1.1rem;">Deferred</strong>
+            <span class="kpi-sub">No external payment gateway connected</span>
+          </div>
+        </div>
+
+        <h4 style="margin-bottom:var(--space-3);">Recent COD Orders</h4>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="admin-cod-table">
+            <thead>
+              <tr><th>Order ID</th><th>Customer</th><th>Order Status</th><th>Amount</th><th>COD Payment</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              ${(cod.recent_cod_orders || []).map(o => `
+                <tr>
+                  <td><strong>${escapeHtml(o.order_id)}</strong></td>
+                  <td>${escapeHtml(o.customer_id)}</td>
+                  <td><span class="badge badge-neutral">${escapeHtml(o.status)}</span></td>
+                  <td><strong>₹${Number(o.amount).toLocaleString('en-IN')}</strong></td>
+                  <td>
+                    <span class="badge ${o.payment_status === 'Paid' ? 'badge-success' : 'badge-warning'}">
+                      ${o.payment_status === 'Paid' ? 'Collected (Paid)' : escapeHtml(o.payment_status || 'Pending')}
+                    </span>
+                  </td>
+                  <td>
+                    ${o.payment_status !== 'Paid'
+                      ? `<button type="button" class="btn btn-primary btn-sm quick-collect-cod-btn" data-oid="${escapeAttr(o.order_id)}">Mark Collected</button>`
+                      : `<span class="text-secondary text-xs">Collected</span>`}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:#F59E0B;" id="admin-demo-telemetry-card">
+        <div class="flex items-center justify-between gap-2" style="margin-bottom:var(--space-4);flex-wrap:wrap;">
+          <div>
+            <div class="flex items-center gap-2" style="flex-wrap:wrap;">
+              <h3>Online Payment Simulation Telemetry</h3>
+              <span class="demo-mode-pill">DEMO MODE ONLY • EXCLUDED FROM REVENUE</span>
+            </div>
+            <p class="text-secondary text-sm" style="margin-top:4px;">Educational checkout simulations logged separately in <code>demo_payment_attempts</code>. Zero real money charged; never counted toward COD revenue.</p>
+          </div>
+        </div>
+
+        <div class="admin-kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:var(--space-5);">
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">Demo Online Attempts</span>
+            <strong class="kpi-value">${demo.total_attempts || 0}</strong>
+            <span class="kpi-sub">Isolated educational simulations</span>
+          </div>
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">Demo Simulated Success</span>
+            <strong class="kpi-value" style="color:#2563EB;">${demo.success_count || 0}</strong>
+            <span class="kpi-sub">₹0 real revenue credited</span>
+          </div>
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">Demo Simulated Failures</span>
+            <strong class="kpi-value" style="color:#DC2626;">${demo.failed_count || 0}</strong>
+            <span class="kpi-sub">UI error-handling demos</span>
+          </div>
+        </div>
+
+        <h4 style="margin-bottom:var(--space-3);">Recent Demo Simulation Attempts</h4>
+        ${(demo.recent_attempts || []).length === 0
+          ? `<p class="text-secondary text-sm">No demo payment simulations logged yet.</p>`
+          : `<div class="admin-table-wrap">
+              <table class="admin-table" id="admin-demo-table">
+                <thead>
+                  <tr><th>Attempt ID</th><th>Customer</th><th>Channel</th><th>Demo Outcome</th><th>Simulated Amount</th><th>Real Payment?</th></tr>
+                </thead>
+                <tbody>
+                  ${demo.recent_attempts.map(a => `
+                    <tr>
+                      <td><code>${escapeHtml(a.attempt_id)}</code></td>
+                      <td>${escapeHtml(a.customer_id)}</td>
+                      <td>${escapeHtml(a.channel)}</td>
+                      <td><span class="badge ${a.simulated_outcome === 'DEMO_SUCCESS' ? 'badge-primary' : 'badge-error'}">${escapeHtml(a.simulated_outcome)}</span></td>
+                      <td>₹${Number(a.amount).toLocaleString('en-IN')}</td>
+                      <td><span class="badge badge-neutral">No (Demo Only)</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>`}
+      </div>`;
+
+    body.querySelectorAll('.quick-collect-cod-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const oid = btn.dataset.oid;
+        try {
+          await updateAdminCodPayment(oid, 'Paid', 'Collected from Payments & Demo tab');
+          dashboard = await getAdminDashboard(10);
+          showToast(`COD payment marked Collected for ${oid}`, 'success');
+          await renderPaymentsTab(body);
+        } catch (err) {
+          showToast(err.message || 'Collection failed', 'error');
+        }
+      });
     });
   }
 
@@ -966,13 +1194,162 @@ export async function renderAdminDashboard(container) {
       </div>`;
   }
 
+  async function renderWhatsAppTab(body) {
+    let wa;
+    try {
+      wa = await getAdminWhatsAppOverview();
+    } catch (err) {
+      body.innerHTML = `<div class="card"><p class="text-secondary">${escapeHtml(err.message || 'Unable to load WhatsApp overview')}</p></div>`;
+      return;
+    }
+
+    const conn = wa.connection || {};
+    const m = wa.metrics || {};
+    const msgs = wa.recent_messages || [];
+    const notifs = wa.notifications || [];
+    const escalations = wa.escalations || [];
+    const convs = wa.conversations || [];
+    const templates = wa.approved_templates || [];
+
+    body.innerHTML = `
+      <div class="card" style="margin-bottom:var(--space-6);" id="admin-whatsapp-status-card">
+        <div class="flex items-center justify-between gap-2" style="margin-bottom:var(--space-3);flex-wrap:wrap;">
+          <div>
+            <h3>Kipps.AI &amp; WhatsApp Integration Status</h3>
+            <p class="text-secondary text-sm">${escapeHtml(conn.note || '')}</p>
+          </div>
+          <span class="badge ${conn.live_configured ? 'badge-success' : 'badge-warning'}">
+            ${conn.live_configured ? 'Live Kipps Connected' : 'Adapter Foundation (Credentials Pending)'}
+          </span>
+        </div>
+
+        <div class="admin-kpi-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:var(--space-4);">
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">Inbound Messages</span>
+            <strong class="kpi-value">${m.inbound_count || 0}</strong>
+            <span class="kpi-sub">${convs.length} phone thread(s)</span>
+          </div>
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">Outbound Messages</span>
+            <strong class="kpi-value">${m.outbound_count || 0}</strong>
+            <span class="kpi-sub">${m.sent_count || 0} delivered live</span>
+          </div>
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">Failed / Mocked Outbound</span>
+            <strong class="kpi-value" style="color:#D97706;">${m.failed_or_mocked_count || 0}</strong>
+            <span class="kpi-sub">Retryable from log below</span>
+          </div>
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">Human Escalations</span>
+            <strong class="kpi-value">${m.escalations_count || 0}</strong>
+            <span class="kpi-sub">WhatsApp support tickets</span>
+          </div>
+          <div class="card admin-kpi-card">
+            <span class="kpi-label">Order Notifications</span>
+            <strong class="kpi-value">${m.notifications_count || 0}</strong>
+            <span class="kpi-sub">${templates.length} approved templates</span>
+          </div>
+        </div>
+
+        ${(conn.missing_credentials || []).length > 0 ? `
+          <p class="text-xs text-secondary" style="margin-top:var(--space-3);">
+            <strong>Required env keys for live Kipps delivery:</strong> ${conn.missing_credentials.map(k => `<code>${escapeHtml(k)}</code>`).join(', ')}
+          </p>
+        ` : ''}
+      </div>
+
+      <div class="admin-overview-grid" style="margin-bottom:var(--space-6);">
+        <div class="card">
+          <h3 style="margin-bottom:var(--space-3);">Incoming &amp; Outgoing Message Logs</h3>
+          ${msgs.length === 0
+            ? `<p class="text-secondary text-sm">No WhatsApp webhook messages or outbound notifications recorded yet.</p>`
+            : `<div class="admin-table-wrap">
+                <table class="admin-table" id="admin-wa-messages-table">
+                  <thead>
+                    <tr><th>Dir</th><th>Phone / Customer</th><th>Intent / Event</th><th>Message</th><th>Delivery</th><th>Action</th></tr>
+                  </thead>
+                  <tbody>
+                    ${msgs.map(row => `
+                      <tr>
+                        <td><span class="badge ${row.direction === 'inbound' ? 'badge-primary' : 'badge-neutral'}">${escapeHtml(row.direction)}</span></td>
+                        <td>
+                          <div class="text-sm"><strong>${escapeHtml(row.phone_number)}</strong></div>
+                          <div class="text-xs text-secondary">${escapeHtml(row.customer_id || 'Unlinked')}</div>
+                        </td>
+                        <td class="text-xs">${escapeHtml(row.intent || row.event_type || '-')}</td>
+                        <td class="text-xs" style="max-width:240px;">${escapeHtml(String(row.body || '').slice(0, 120))}</td>
+                        <td>
+                          <span class="badge ${row.delivery_status === 'sent' ? 'badge-success' : row.delivery_status === 'failed' ? 'badge-error' : 'badge-neutral'}">
+                            ${escapeHtml(row.delivery_status)}
+                          </span>
+                          ${row.retry_count > 0 ? `<div class="text-xs text-secondary">Retries: ${row.retry_count}</div>` : ''}
+                        </td>
+                        <td>
+                          ${row.direction === 'outbound' && ['failed', 'mocked_not_configured'].includes(row.delivery_status)
+                            ? `<button type="button" class="btn btn-outline btn-sm wa-retry-btn" data-mid="${row.id}">Retry</button>`
+                            : `<span class="text-xs text-secondary">—</span>`}
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>`}
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:var(--space-3);">Support Conversations &amp; Escalations</h3>
+          ${escalations.length === 0
+            ? `<p class="text-secondary text-sm" style="margin-bottom:var(--space-4);">No WhatsApp human escalations open.</p>`
+            : `<div class="admin-table-wrap" style="margin-bottom:var(--space-4);">
+                <table class="admin-table">
+                  <thead><tr><th>Ticket</th><th>Customer</th><th>Order</th><th>Status</th></tr></thead>
+                  <tbody>
+                    ${escalations.map(t => `
+                      <tr>
+                        <td><strong>${escapeHtml(t.ticket_id)}</strong></td>
+                        <td>${escapeHtml(t.customer_id)}</td>
+                        <td>${escapeHtml(t.order_id || 'General')}</td>
+                        <td><span class="badge badge-warning">${escapeHtml(t.status)}</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>`}
+
+          <h4 style="margin-bottom:var(--space-2);">Notification Delivery Log &amp; Templates</h4>
+          ${notifs.length === 0
+            ? `<p class="text-secondary text-sm">No automated state notifications triggered yet.</p>`
+            : `<div class="admin-table-wrap">
+                <table class="admin-table" id="admin-wa-notifs-table">
+                  <thead><tr><th>Order</th><th>Event</th><th>Template</th><th>Status</th></tr></thead>
+                  <tbody>
+                    ${notifs.map(n => `
+                      <tr>
+                        <td><strong>${escapeHtml(n.order_id || '-')}</strong></td>
+                        <td>${escapeHtml(n.event_type)}</td>
+                        <td><code style="font-size:0.72rem;">${escapeHtml(n.template_name)}</code></td>
+                        <td><span class="badge badge-neutral">${escapeHtml(n.status)}</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>`}
+        </div>
+      </div>`;
+
+    body.querySelectorAll('.wa-retry-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const mid = parseInt(btn.dataset.mid, 10);
+        try {
+          const updated = await retryAdminWhatsAppMessage(mid);
+          showToast(`Retry #${updated.retry_count} completed (${updated.delivery_status})`, 'info');
+          await renderWhatsAppTab(body);
+        } catch (err) {
+          showToast(err.message || 'Retry failed', 'error');
+        }
+      });
+    });
+  }
+
   await renderShell();
-}
-
-function escapeHtml(str) {
-  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function escapeAttr(str) {
-  return String(str || '').replace(/"/g, '&quot;');
 }

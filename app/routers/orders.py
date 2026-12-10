@@ -7,7 +7,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Security
 from sqlalchemy import text
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
 from app.core.logging_config import log_api_call
@@ -30,11 +30,11 @@ from app.services.order_service import (
     utcnow_naive,
 )
 from app.services.payment_service import (
-    SUPPORTED_PAYMENT_METHODS,
+    SUPPORTED_REAL_PAYMENT_METHODS,
     build_payment_model,
     initiate_payment,
-    verify_razorpay_signature,
 )
+from app.services.whatsapp_service import notify_order_event
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
@@ -71,7 +71,11 @@ def list_orders(
         target_oid = order_id.strip().upper()
         query = query.filter(Order.order_id == target_oid)
 
-    orders = query.order_by(Order.order_date.desc()).all()
+    orders = (
+        query.options(joinedload(Order.items), joinedload(Order.product))
+        .order_by(Order.order_date.desc())
+        .all()
+    )
     return [serialize_order(o) for o in orders]
 
 
@@ -104,10 +108,14 @@ def checkout_order(
             return serialize_order(existing_order)
 
     method = (payload.payment_method or "cod").strip().lower()
-    if method not in SUPPORTED_PAYMENT_METHODS:
+    if method not in SUPPORTED_REAL_PAYMENT_METHODS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported payment method '{payload.payment_method}'. Use cod, upi, card, or razorpay.",
+            detail=(
+                f"Payment method '{payload.payment_method}' cannot create a real paid order. "
+                "Cash on Delivery ('cod') is the only currently functional payment method; "
+                "online payment is strictly DEMO MODE (/payments/demo/simulate)."
+            ),
         )
 
     address_dict = None
@@ -292,6 +300,11 @@ def checkout_order(
         db.commit()
         db.refresh(new_order)
 
+        try:
+            notify_order_event(db, new_order, "order_confirmed")
+        except Exception:
+            pass
+
         response_data = serialize_order(new_order)
         log_api_call(
             db=db,
@@ -324,49 +337,24 @@ def checkout_order(
         )
 
 
-@router.post("/payment/verify", summary="Verify Razorpay payment signature for a pending order")
+@router.post("/payment/verify", summary="Disabled online payment gateway verification (DEMO MODE notice)")
 def verify_payment(
     payload: PaymentVerifyRequest,
     db: Session = Depends(get_db),
     current_customer: Customer = Depends(require_current_customer),
 ):
     """
-    Gateway signature verification interface for Razorpay.
-    Never marks a payment 'Paid' without a valid HMAC-SHA256 signature verified against RAZORPAY_KEY_SECRET.
+    Online payment gateway verification is intentionally disabled at this stage.
+    Cash on Delivery (COD) is the only functional payment method; online payment
+    is strictly DEMO MODE and can never mark an actual order as Paid.
     """
-    order = db.query(Order).filter(Order.order_id == payload.order_id.strip().upper()).first()
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found.")
-    if order.customer_id != current_customer.customer_id:
-        raise HTTPException(status_code=403, detail="Access denied.")
-
-    if not verify_razorpay_signature(
-        payload.gateway_order_id,
-        payload.gateway_payment_id,
-        payload.gateway_signature,
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Payment verification failed: invalid gateway signature or RAZORPAY_KEY_SECRET not configured.",
-        )
-
-    now = utcnow_naive()
-    order.payment_status = "Paid"
-    order.payment_reference = payload.gateway_payment_id
-    if order.status == "Pending":
-        order.status = "Confirmed"
-    order.updated_at = now
-
-    payment = db.query(Payment).filter(Payment.order_id == order.order_id).first()
-    if payment:
-        payment.status = "Paid"
-        payment.gateway_order_id = payload.gateway_order_id
-        payment.gateway_payment_id = payload.gateway_payment_id
-        payment.transaction_ref = payload.gateway_payment_id
-        payment.updated_at = now
-
-    db.commit()
-    return {"success": True, "order_id": order.order_id, "payment_status": "Paid"}
+    raise HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail=(
+            "Online payment gateway verification is disabled. Cash on Delivery (COD) is the only "
+            "functional payment method, and online payment is strictly DEMO MODE."
+        ),
+    )
 
 
 @router.get("/{order_id}", response_model=OrderResponse, summary="Retrieve order status (check_order_status)")

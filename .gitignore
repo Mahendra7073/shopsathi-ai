@@ -7,6 +7,14 @@ __pycache__/
 *.pyd
 .pytest_cache/
 .coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.log
+
+# Playwright / Test artifacts
+playwright-report/
+test-results/
 
 # Database
 *.db

@@ -4,6 +4,7 @@
  */
 import { getOrderStatus } from '../services/api.js';
 import { isAuthenticated } from '../store/index.js';
+import { escapeHtml } from '../utils/html.js';
 
 export async function renderOrderConfirmation(container, params) {
   const orderId = (params.id || '').toUpperCase();
@@ -27,6 +28,18 @@ export async function renderOrderConfirmation(container, params) {
       ? order.items
       : [{ product_id: order.product_id, product_name: order.product_name, quantity: order.quantity, unit_price: order.amount / Math.max(1, order.quantity), line_total: order.amount }];
 
+    const payStatus = order.payment_status || 'Pending';
+    const payLabel = payStatus === 'Paid'
+      ? 'COD • Payment Collected'
+      : payStatus === 'Cancelled'
+        ? 'COD • Cancelled'
+        : 'COD • Payment Pending (Pay on Delivery)';
+    const payBadgeClass = payStatus === 'Paid'
+      ? 'badge-success'
+      : payStatus === 'Cancelled'
+        ? 'badge-error'
+        : 'badge-warning';
+
     container.innerHTML = `
       <div class="page-content">
         <div class="container" style="max-width:820px;">
@@ -37,7 +50,7 @@ export async function renderOrderConfirmation(container, params) {
             <div class="flex items-center justify-center gap-3" style="margin-top:var(--space-4);flex-wrap:wrap;">
               <span class="badge badge-primary" style="font-size:0.9rem;padding:6px 14px;" id="confirmed-order-id">Order ID: ${escapeHtml(order.order_id)}</span>
               <span class="badge badge-success" style="font-size:0.9rem;padding:6px 14px;">Status: ${escapeHtml(order.status)}</span>
-              <span class="badge badge-neutral" style="font-size:0.9rem;padding:6px 14px;">Payment: ${escapeHtml((order.payment_method || 'cod').toUpperCase())} (${escapeHtml(order.payment_status || 'Pending')})</span>
+              <span class="badge ${payBadgeClass}" style="font-size:0.9rem;padding:6px 14px;" id="confirmed-payment-badge">${escapeHtml(payLabel)}</span>
             </div>
           </div>
 
@@ -117,8 +130,4 @@ export async function renderOrderConfirmation(container, params) {
         </div>
       </div>`;
   }
-}
-
-function escapeHtml(str) {
-  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }

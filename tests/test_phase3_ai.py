@@ -1,7 +1,6 @@
 import os
 import uuid
 from types import SimpleNamespace
-import pytest
 
 from app.core.rate_limit import reset_rate_limits
 from app.services import gemini_service

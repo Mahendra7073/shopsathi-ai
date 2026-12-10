@@ -1,8 +1,8 @@
 import json
 from datetime import datetime, timezone
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Set
 from sqlalchemy.orm import Session
-from app.models import Order, OrderItem, Product, Payment
+from app.models import Order, Product, Payment
 
 
 FREE_DELIVERY_THRESHOLD = 499.0

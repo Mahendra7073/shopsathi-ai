@@ -5,12 +5,14 @@ from typing import Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
+from app.core.logging_config import log_api_call
 from app.core.security import require_admin
-from app.models import Customer, Order, OrderItem, Product
+from app.models import Customer, DemoPaymentAttempt, Order, OrderItem, Payment, Product
 from app.schemas import (
+    AdminCodPaymentUpdateRequest,
     AdminCustomerStatusRequest,
     AdminCustomerSummary,
     AdminDashboardResponse,
@@ -23,6 +25,7 @@ from app.schemas import (
 )
 from app.services.catalog_seed import CATEGORY_METADATA, normalize_category_name
 from app.services.ai_insights_service import get_admin_ai_insights
+from app.services.whatsapp_service import notify_order_event
 from app.services.order_service import (
     ALLOWED_STATUS_TRANSITIONS,
     restore_inventory_for_order,
@@ -47,6 +50,41 @@ def _generate_product_id(db: Session) -> str:
     if not db.query(Product).filter(Product.product_id == candidate).first():
         return candidate
     return f"PRD{uuid.uuid4().hex[:6].upper()}"
+
+
+def _compute_cod_and_demo_metrics(db: Session) -> Dict[str, object]:
+    """Compute separated real COD revenue/counts and non-revenue Demo simulation counts."""
+    cod_filter = or_(Order.payment_method == "cod", Order.payment_method.is_(None))
+    active_states = Order.status.notin_(["Cancelled", "Returned"])
+    cod_orders_count = db.query(Order).filter(cod_filter).count()
+    cod_pending_count, cod_pending_amount = (
+        db.query(func.count(Order.order_id), func.coalesce(func.sum(Order.amount), 0.0))
+        .filter(cod_filter, Order.payment_status == "Pending", active_states)
+        .first()
+    )
+    cod_collected_count, cod_collected_amount = (
+        db.query(func.count(Order.order_id), func.coalesce(func.sum(Order.amount), 0.0))
+        .filter(cod_filter, Order.payment_status == "Paid", active_states)
+        .first()
+    )
+    demo_attempts_total = db.query(DemoPaymentAttempt).count()
+    demo_success_count = db.query(DemoPaymentAttempt).filter(
+        DemoPaymentAttempt.simulated_outcome == "DEMO_SUCCESS"
+    ).count()
+    demo_failed_count = db.query(DemoPaymentAttempt).filter(
+        DemoPaymentAttempt.simulated_outcome == "DEMO_FAILED"
+    ).count()
+    return {
+        "cod_filter": cod_filter,
+        "cod_orders_count": int(cod_orders_count or 0),
+        "cod_pending_count": int(cod_pending_count or 0),
+        "cod_pending_amount": round(float(cod_pending_amount or 0.0), 2),
+        "cod_collected_count": int(cod_collected_count or 0),
+        "cod_collected_amount": round(float(cod_collected_amount or 0.0), 2),
+        "demo_attempts_total": int(demo_attempts_total or 0),
+        "demo_success_count": int(demo_success_count or 0),
+        "demo_failed_count": int(demo_failed_count or 0),
+    }
 
 
 @router.get("/dashboard", response_model=AdminDashboardResponse, summary="Live Admin Dashboard Metrics")
@@ -83,8 +121,15 @@ def get_admin_dashboard(
     status_rows = db.query(Order.status, func.count(Order.order_id)).group_by(Order.status).all()
     status_breakdown: Dict[str, int] = {str(st): int(cnt) for st, cnt in status_rows}
 
-    recent_orders_rows = db.query(Order).order_by(Order.order_date.desc()).limit(8).all()
+    recent_orders_rows = (
+        db.query(Order)
+        .options(joinedload(Order.items), joinedload(Order.product))
+        .order_by(Order.order_date.desc())
+        .limit(8)
+        .all()
+    )
     recent_orders = [serialize_order(o) for o in recent_orders_rows]
+    pay_metrics = _compute_cod_and_demo_metrics(db)
 
     return {
         "total_products": total_products,
@@ -93,6 +138,14 @@ def get_admin_dashboard(
         "active_customers": active_customers,
         "total_orders": total_orders,
         "total_revenue": round(float(revenue_val), 2),
+        "cod_orders_count": pay_metrics["cod_orders_count"],
+        "cod_pending_count": pay_metrics["cod_pending_count"],
+        "cod_pending_amount": pay_metrics["cod_pending_amount"],
+        "cod_collected_count": pay_metrics["cod_collected_count"],
+        "cod_collected_amount": pay_metrics["cod_collected_amount"],
+        "demo_attempts_total": pay_metrics["demo_attempts_total"],
+        "demo_success_count": pay_metrics["demo_success_count"],
+        "demo_failed_count": pay_metrics["demo_failed_count"],
         "pending_orders": pending_orders,
         "delivered_orders": delivered_orders,
         "cancelled_orders": cancelled_orders,
@@ -295,10 +348,12 @@ def admin_delete_or_deactivate_product(
     }
 
 
-@router.get("/orders", summary="Admin order listing with search, status & date filters")
+@router.get("/orders", summary="Admin order listing with search, status, payment & date filters")
 def admin_list_orders(
     query: Optional[str] = Query(None),
     status_filter: Optional[str] = Query(None, alias="status"),
+    payment_method: Optional[str] = Query(None),
+    payment_status: Optional[str] = Query(None),
     date_from: Optional[str] = Query(None, description="YYYY-MM-DD"),
     date_to: Optional[str] = Query(None, description="YYYY-MM-DD"),
     page: int = Query(1, ge=1),
@@ -309,6 +364,16 @@ def admin_list_orders(
 
     if status_filter and status_filter.strip() and status_filter.strip().upper() != "ALL":
         q = q.filter(Order.status == status_filter.strip())
+
+    if payment_method and payment_method.strip() and payment_method.strip().upper() != "ALL":
+        pm = payment_method.strip().lower()
+        if pm == "cod":
+            q = q.filter(or_(Order.payment_method == "cod", Order.payment_method.is_(None)))
+        else:
+            q = q.filter(Order.payment_method == pm)
+
+    if payment_status and payment_status.strip() and payment_status.strip().upper() != "ALL":
+        q = q.filter(Order.payment_status == payment_status.strip())
 
     if date_from and date_from.strip():
         try:
@@ -340,7 +405,12 @@ def admin_list_orders(
     total = q.count()
     total_pages = max(1, math.ceil(total / limit))
     safe_page = min(page, total_pages)
-    orders = q.offset((safe_page - 1) * limit).limit(limit).all()
+    orders = (
+        q.options(joinedload(Order.items), joinedload(Order.product))
+        .offset((safe_page - 1) * limit)
+        .limit(limit)
+        .all()
+    )
 
     return {
         "items": [serialize_order(o) for o in orders],
@@ -400,6 +470,20 @@ def admin_update_order_status(
     order.updated_at = utcnow_naive()
     db.commit()
     db.refresh(order)
+
+    try:
+        if target_status != current_status:
+            if target_status == "Confirmed":
+                notify_order_event(db, order, "order_confirmed")
+            elif target_status == "Shipped":
+                notify_order_event(db, order, "order_shipped")
+            elif target_status == "Delivered":
+                notify_order_event(db, order, "order_delivered")
+                if (order.payment_method or "cod") == "cod":
+                    notify_order_event(db, order, "cod_collected")
+    except Exception:
+        pass
+
     return serialize_order(order)
 
 
@@ -420,7 +504,7 @@ def admin_list_customers(
             )
         )
 
-    customers = q.order_by(Customer.customer_id.asc()).all()
+    customers = q.options(joinedload(Customer.orders)).order_by(Customer.customer_id.asc()).all()
     summaries = []
     for cust in customers:
         orders = cust.orders or []
@@ -472,6 +556,159 @@ def admin_toggle_customer_status(
         "customer_id": cust.customer_id,
         "is_active": cust.is_active,
         "message": f"Account {cust.customer_id} is now {'active' if cust.is_active else 'disabled'}.",
+    }
+
+
+@router.patch("/orders/{order_id}/payment", response_model=OrderResponse, summary="Mark COD payment Pending or Collected (Paid)")
+def admin_update_cod_payment(
+    order_id: str,
+    payload: AdminCodPaymentUpdateRequest,
+    current_admin: Customer = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """
+    Authorized admin COD collection workflow.
+    Only Cash on Delivery ('cod') non-cancelled/non-returned orders can be marked Paid (Collected).
+    """
+    oid = order_id.strip().upper()
+    order = db.query(Order).filter(Order.order_id == oid).first()
+    if not order:
+        raise HTTPException(status_code=404, detail=f"Order {oid} not found.")
+
+    if (order.payment_method or "cod").lower() != "cod":
+        raise HTTPException(
+            status_code=400,
+            detail="Only Cash on Delivery (COD) orders can be collected via this workflow.",
+        )
+
+    if order.status in ("Cancelled", "Returned", "Return Requested"):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot update COD collection status while order is in state '{order.status}'.",
+        )
+
+    target_pay = payload.payment_status.strip().capitalize()
+    if target_pay not in ("Pending", "Paid"):
+        raise HTTPException(
+            status_code=400,
+            detail="Allowed COD payment statuses are 'Pending' or 'Paid' (Collected).",
+        )
+
+    now = utcnow_naive()
+    order.payment_status = target_pay
+    if not order.payment_reference:
+        order.payment_reference = f"COD-{order.order_id}"
+    order.updated_at = now
+
+    payment = db.query(Payment).filter(Payment.order_id == order.order_id).first()
+    if payment:
+        payment.status = target_pay
+        payment.updated_at = now
+    else:
+        db.add(
+            Payment(
+                payment_id=f"PAY{uuid.uuid4().hex[:8].upper()}",
+                order_id=order.order_id,
+                customer_id=order.customer_id,
+                provider="cod",
+                method="cod",
+                amount=float(order.amount),
+                currency="INR",
+                status=target_pay,
+                transaction_ref=order.payment_reference,
+                created_at=now,
+                updated_at=now,
+            )
+        )
+
+    db.commit()
+    db.refresh(order)
+
+    if target_pay == "Paid":
+        try:
+            notify_order_event(db, order, "cod_collected")
+        except Exception:
+            pass
+
+    log_api_call(
+        db=db,
+        function_called="admin_update_cod_payment",
+        customer_id=current_admin.customer_id,
+        intent="Admin COD Collection",
+        api_result={
+            "order_id": order.order_id,
+            "payment_status": target_pay,
+            "note": payload.note,
+        },
+        success=True,
+        response_time_ms=0.0,
+    )
+    return serialize_order(order)
+
+
+@router.get("/payments/overview", summary="Separated Real COD Payments vs Demo Online Attempts Telemetry")
+def admin_payments_overview(db: Session = Depends(get_db)):
+    pay_metrics = _compute_cod_and_demo_metrics(db)
+    cod_filter = pay_metrics["cod_filter"]
+    cod_pending_orders = (
+        db.query(Order)
+        .options(joinedload(Order.items), joinedload(Order.product))
+        .filter(cod_filter, Order.payment_status == "Pending", Order.status.notin_(["Cancelled", "Returned"]))
+        .order_by(Order.order_date.desc())
+        .limit(10)
+        .all()
+    )
+    cod_collected_orders = (
+        db.query(Order)
+        .options(joinedload(Order.items), joinedload(Order.product))
+        .filter(cod_filter, Order.payment_status == "Paid", Order.status.notin_(["Cancelled", "Returned"]))
+        .order_by(Order.order_date.desc())
+        .limit(10)
+        .all()
+    )
+    cod_cancelled_count = db.query(Order).filter(
+        cod_filter, Order.status.in_(["Cancelled", "Returned"])
+    ).count()
+
+    demo_rows = (
+        db.query(DemoPaymentAttempt)
+        .order_by(DemoPaymentAttempt.created_at.desc())
+        .limit(25)
+        .all()
+    )
+
+    return {
+        "real_cod": {
+            "active_payment_method": "cod",
+            "cod_orders_count": pay_metrics["cod_orders_count"],
+            "cod_pending_count": pay_metrics["cod_pending_count"],
+            "cod_pending_amount": pay_metrics["cod_pending_amount"],
+            "cod_collected_count": pay_metrics["cod_collected_count"],
+            "cod_collected_amount": pay_metrics["cod_collected_amount"],
+            "cod_cancelled_returned_count": cod_cancelled_count,
+            "recent_cod_orders": [serialize_order(o) for o in (cod_pending_orders + cod_collected_orders)[:12]],
+        },
+        "demo_online": {
+            "mode": "DEMO_ONLY",
+            "excluded_from_revenue": True,
+            "external_gateway_connected": False,
+            "total_attempts": pay_metrics["demo_attempts_total"],
+            "success_count": pay_metrics["demo_success_count"],
+            "failed_count": pay_metrics["demo_failed_count"],
+            "recent_attempts": [
+                {
+                    "attempt_id": r.attempt_id,
+                    "customer_id": r.customer_id,
+                    "channel": r.channel,
+                    "simulated_outcome": r.simulated_outcome,
+                    "amount": float(r.amount),
+                    "is_real_payment": False,
+                    "disclaimer": r.disclaimer,
+                    "created_at": r.created_at,
+                }
+                for r in demo_rows
+            ],
+        },
     }
 
 

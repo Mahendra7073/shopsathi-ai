@@ -4,6 +4,7 @@
 import { getWishlist, removeFromWishlist, addToCart, getCartItemQuantity } from '../store/index.js';
 import { resolveImageUrl, FALLBACK_PRODUCT_IMAGE, formatCategoryDisplay } from '../services/api.js';
 import { showToast } from '../components/common/Toast.js';
+import { escapeHtml } from '../utils/html.js';
 
 export async function renderWishlist(container) {
   function render() {
@@ -95,9 +96,4 @@ export async function renderWishlist(container) {
   }
 
   render();
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }

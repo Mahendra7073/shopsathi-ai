@@ -255,7 +255,7 @@ class CheckoutAddressInput(BaseModel):
 class CheckoutRequest(BaseModel):
     address_id: Optional[str] = None
     shipping_address: Optional[CheckoutAddressInput] = None
-    payment_method: str = Field("cod", description="cod | razorpay | upi | card")
+    payment_method: str = Field("cod", description="cod (only functional real checkout method)")
     idempotency_key: Optional[str] = Field(None, min_length=6, max_length=100)
     items: Optional[List[CartItemAddRequest]] = None
 
@@ -418,6 +418,35 @@ class AnalyticsSummaryResponse(BaseModel):
     recent_logs: List[dict]
 
 
+class DemoPaymentSimulateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    channel: str = Field("demo_upi", description="demo_upi | demo_card | demo_netbanking")
+    outcome: str = Field("success", description="success | failed")
+    amount: float = Field(..., gt=0, le=500000)
+
+
+class DemoPaymentAttemptResponse(BaseModel):
+    attempt_id: str
+    mode: str = "DEMO_MODE"
+    is_real_payment: bool = False
+    order_marked_paid: bool = False
+    customer_id: str
+    channel: str
+    simulated_outcome: str
+    amount: float
+    currency: str = "INR"
+    disclaimer: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AdminCodPaymentUpdateRequest(BaseModel):
+    payment_status: str = Field(..., description="Pending | Paid")
+    note: Optional[str] = Field(None, max_length=200)
+
+
 # --- Admin Schemas ---
 class AdminDashboardResponse(BaseModel):
     total_products: int
@@ -426,6 +455,14 @@ class AdminDashboardResponse(BaseModel):
     active_customers: int
     total_orders: int
     total_revenue: float
+    cod_orders_count: int = 0
+    cod_pending_count: int = 0
+    cod_pending_amount: float = 0.0
+    cod_collected_count: int = 0
+    cod_collected_amount: float = 0.0
+    demo_attempts_total: int = 0
+    demo_success_count: int = 0
+    demo_failed_count: int = 0
     pending_orders: int
     delivered_orders: int
     cancelled_orders: int

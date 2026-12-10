@@ -35,10 +35,10 @@ This catalog presents genuine, high-resolution screenshots of the **ShopSathi AI
 * **Route**: `#/cart`
 * **Features**: Persistent `localStorage` cart state, live item count updates, subtotal and estimated total calculation, and proceed to checkout action.
 
-### 5. Checkout Experience
+### 5. Checkout Experience (COD + Online Payment DEMO MODE)
 ![05-checkout.png](screenshots/latest/05-checkout.png)
 * **Route**: `#/checkout`
-* **Features**: Customer delivery shipping form, order summary breakdown, and simulated payment methods (UPI, Cash on Delivery, Card).
+* **Features**: Saved/new delivery shipping address, order summary breakdown, **Cash on Delivery (COD)** as the sole real functional method, and clearly badged **Online Payment (`DEMO MODE`)** interactive educational simulation panel.
 
 ### 6. Order History (Customer CUST101)
 ![06-orders.png](screenshots/latest/06-orders.png)
@@ -112,6 +112,16 @@ This catalog presents genuine, high-resolution screenshots of the **ShopSathi AI
 ![23-admin-ai-insights.png](screenshots/latest/23-admin-ai-insights.png)
 * **Route**: `#/admin` (AI Insights Tab)
 * **Features**: Real-time Most Purchased products, Most Viewed products, Category Demand revenue table, 7d/30d sales trends, and grounded Executive AI Summary.
+
+### 16c. Admin Payments & Demo Telemetry
+![25-admin-payments-demo.png](screenshots/latest/25-admin-payments-demo.png)
+* **Route**: `#/admin` (Payments & Demo Tab)
+* **Features**: Strictly separated **Real Cash on Delivery (COD)** collections (`COD Pending`, `COD Collected`, one-click collection controls) vs. **Online Payment (`DEMO MODE ONLY` — Excluded from Revenue)** telemetry log.
+
+### 16d. Admin WhatsApp Support & Kipps.AI Adapter Status
+![26-admin-whatsapp.png](screenshots/latest/26-admin-whatsapp.png)
+* **Route**: `#/admin` (WhatsApp Support Tab)
+* **Features**: Kipps.AI adapter connection readiness, inbound/outbound message delivery logs, retry triggers, escalated support tickets, and automated notification template ledger.
 
 ### 17. Legacy Operations & API Tester
 ![15-admin-dashboard.png](screenshots/latest/15-admin-dashboard.png)

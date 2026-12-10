@@ -16,6 +16,7 @@ import {
   toggleWishlist,
 } from '../../store/index.js';
 import { showToast } from './Toast.js';
+import { escapeHtml } from '../../utils/html.js';
 
 export function computeDiscountPercent(price, mrp) {
   if (!mrp || mrp <= price) return 0;
@@ -160,13 +161,4 @@ export function attachProductCardListeners(rootEl) {
       showToast(added ? `Saved ${product.name} to wishlist` : `Removed from wishlist`, 'info');
     });
   });
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }

@@ -11,6 +11,7 @@ from app.routers import (
     auth,
     cart,
     orders,
+    payments,
     customers,
     products,
     returns,
@@ -19,6 +20,7 @@ from app.routers import (
     analytics,
     admin,
     ai,
+    whatsapp,
 )
 
 # Initialize database and seed demo data on startup
@@ -71,6 +73,7 @@ routers = [
     auth.router,
     cart.router,
     orders.router,
+    payments.router,
     customers.router,
     products.router,
     returns.router,
@@ -79,6 +82,7 @@ routers = [
     analytics.router,
     admin.router,
     ai.router,
+    whatsapp.router,
 ]
 
 for r in routers:

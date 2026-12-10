@@ -23,27 +23,24 @@ def get_ai_rate_limit_per_minute() -> int:
         return 30
 
 
+def get_whatsapp_rate_limit_per_minute() -> int:
+    raw = os.getenv("WHATSAPP_RATE_LIMIT_PER_MINUTE", "30").strip()
+    try:
+        val = int(raw)
+        return max(1, val)
+    except ValueError:
+        return 30
+
+
 def reset_rate_limits() -> None:
     """Test helper to clear accumulated in-memory rate-limit counters."""
     with _lock:
         _request_windows.clear()
 
 
-def enforce_ai_rate_limit(
-    request: Request,
-    current_customer: Customer = Depends(get_current_customer),
-) -> None:
-    """
-    Lightweight sliding-window rate limiter (60s window) protecting AI endpoints against abuse.
-    Keyed by authenticated customer_id when logged in, otherwise by client host IP.
-    """
-    limit = get_ai_rate_limit_per_minute()
-    client_ip = request.client.host if request.client else "unknown"
-    bucket_key = f"cust:{current_customer.customer_id}" if current_customer else f"ip:{client_ip}"
-
+def _check_sliding_window(bucket_key: str, limit: int, detail: str) -> None:
     now = time.monotonic()
     cutoff = now - 60.0
-
     with _lock:
         q = _request_windows[bucket_key]
         while q and q[0] < cutoff:
@@ -51,6 +48,31 @@ def enforce_ai_rate_limit(
         if len(q) >= limit:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail=f"Too many AI requests. Limit is {limit} requests per minute. Please wait briefly and try again.",
+                detail=detail,
             )
         q.append(now)
+
+
+def enforce_ai_rate_limit(
+    request: Request,
+    current_customer: Customer = Depends(get_current_customer),
+) -> None:
+    """Sliding-window rate limiter protecting AI endpoints."""
+    limit = get_ai_rate_limit_per_minute()
+    client_ip = request.client.host if request.client else "unknown"
+    bucket_key = f"ai:cust:{current_customer.customer_id}" if current_customer else f"ai:ip:{client_ip}"
+    _check_sliding_window(
+        bucket_key,
+        limit,
+        f"Too many AI requests. Limit is {limit} requests per minute. Please wait briefly and try again.",
+    )
+
+
+def enforce_whatsapp_rate_limit(phone_key: str) -> None:
+    """Sliding-window rate limiter protecting WhatsApp webhook endpoints per sender/IP."""
+    limit = get_whatsapp_rate_limit_per_minute()
+    _check_sliding_window(
+        f"wa:{phone_key}",
+        limit,
+        f"WhatsApp rate limit exceeded ({limit}/min). Please wait before sending more messages.",
+    )

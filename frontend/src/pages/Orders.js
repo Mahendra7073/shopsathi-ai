@@ -257,7 +257,7 @@ function renderOrderCard(order) {
         </div>
       </div>
       <div class="order-card-footer">
-        <span class="text-secondary text-sm">${order.expected_delivery || ''}</span>
+        <span class="text-secondary text-sm">${order.expected_delivery || ''} • <strong>${(order.payment_method || 'cod').toUpperCase()} (${order.payment_status === 'Paid' ? 'Collected' : (order.payment_status || 'Pending')})</strong></span>
         <span class="btn btn-ghost btn-sm">View Details →</span>
       </div>
     </div>`;

@@ -15,14 +15,14 @@ Copy `.env.example` to `.env` and set your credentials locally (never commit `.e
 
 ```dotenv
 GEMINI_API_KEY=your_real_google_ai_studio_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 AI_ENABLED=true
 AI_TIMEOUT_SECONDS=12
 AI_RATE_LIMIT_PER_MINUTE=30
 ```
 
 - **Official SDK**: Uses `google-genai` (`from google import genai`), **not** the deprecated `google-generativeai` library.
-- **Supported Model**: Defaults to `gemini-2.5-flash` and can be changed via `GEMINI_MODEL`.
+- **Supported Model**: Defaults to `gemini-3.5-flash-lite` and can be changed via `GEMINI_MODEL`.
 
 ---
 

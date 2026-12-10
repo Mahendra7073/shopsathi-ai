@@ -63,6 +63,17 @@ def _ensure_column_migrations(target_engine) -> None:
                 for col_name, col_type in columns.items():
                     if col_name not in existing_cols:
                         conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_type}"))
+            for idx_sql in (
+                "CREATE INDEX IF NOT EXISTS ix_orders_payment ON orders (payment_method, payment_status)",
+                "CREATE INDEX IF NOT EXISTS ix_orders_date ON orders (order_date)",
+                "CREATE INDEX IF NOT EXISTS ix_tickets_cust_status ON support_tickets (customer_id, status)",
+                "CREATE INDEX IF NOT EXISTS ix_tickets_category ON support_tickets (category)",
+                "CREATE INDEX IF NOT EXISTS ix_wa_msg_dir_created ON whatsapp_messages (direction, created_at)",
+            ):
+                try:
+                    conn.execute(text(idx_sql))
+                except Exception:
+                    pass
             conn.commit()
     except Exception:
         pass

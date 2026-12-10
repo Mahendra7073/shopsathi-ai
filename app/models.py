@@ -104,6 +104,8 @@ class Order(Base):
     __table_args__ = (
         Index("ix_orders_customer_date", "customer_id", "order_date"),
         Index("ix_orders_status", "status"),
+        Index("ix_orders_payment", "payment_method", "payment_status"),
+        Index("ix_orders_date", "order_date"),
     )
 
     order_id = Column(String, primary_key=True, index=True)
@@ -157,11 +159,11 @@ class Payment(Base):
     payment_id = Column(String, primary_key=True, index=True)
     order_id = Column(String, ForeignKey("orders.order_id", ondelete="CASCADE"), nullable=False, unique=True)
     customer_id = Column(String, ForeignKey("customers.customer_id"), nullable=False, index=True)
-    provider = Column(String, nullable=False, default="cod")  # cod, razorpay
-    method = Column(String, nullable=False, default="cod")  # cod, upi, card
+    provider = Column(String, nullable=False, default="cod")  # cod only for real orders
+    method = Column(String, nullable=False, default="cod")  # cod
     amount = Column(Float, nullable=False)
     currency = Column(String, nullable=False, default="INR")
-    status = Column(String, nullable=False, default="Pending")  # Pending, Authorized, Paid, Failed, Refunded, Cancelled
+    status = Column(String, nullable=False, default="Pending")  # Pending, Paid, Refunded, Cancelled
     transaction_ref = Column(String, nullable=True)
     gateway_order_id = Column(String, nullable=True)
     gateway_payment_id = Column(String, nullable=True)
@@ -170,6 +172,24 @@ class Payment(Base):
 
     order = relationship("Order", back_populates="payment")
     customer = relationship("Customer", back_populates="payments")
+
+
+class DemoPaymentAttempt(Base):
+    """
+    Isolated demonstration log for Online Payment DEMO MODE simulations.
+    Never linked as a real Payment record and never marks any Order as Paid.
+    Stores zero card numbers, CVVs, UPI PINs, or bank credentials.
+    """
+    __tablename__ = "demo_payment_attempts"
+
+    attempt_id = Column(String, primary_key=True, index=True)
+    customer_id = Column(String, ForeignKey("customers.customer_id", ondelete="CASCADE"), nullable=False, index=True)
+    channel = Column(String, nullable=False, default="demo_upi")  # demo_upi, demo_card, demo_netbanking
+    simulated_outcome = Column(String, nullable=False, index=True)  # DEMO_SUCCESS | DEMO_FAILED
+    amount = Column(Float, nullable=False)
+    currency = Column(String, nullable=False, default="INR")
+    disclaimer = Column(String, nullable=False, default="DEMO MODE ONLY — No real money charged; no order marked Paid.")
+    created_at = Column(DateTime, default=_utcnow_naive, index=True)
 
 
 class RevokedToken(Base):
@@ -207,14 +227,18 @@ class Refund(Base):
 
 class SupportTicket(Base):
     __tablename__ = "support_tickets"
+    __table_args__ = (
+        Index("ix_tickets_cust_status", "customer_id", "status"),
+        Index("ix_tickets_category", "category"),
+    )
 
     ticket_id = Column(String, primary_key=True, index=True)
-    customer_id = Column(String, ForeignKey("customers.customer_id"), nullable=False)
+    customer_id = Column(String, ForeignKey("customers.customer_id"), nullable=False, index=True)
     order_id = Column(String, ForeignKey("orders.order_id"), nullable=True)
     category = Column(String, nullable=False)  # Payment Issue, Return Dispute, Shipping Delay, Cancellation, General
     priority = Column(String, nullable=False, default="Medium")  # Low, Medium, High, Critical
     description = Column(Text, nullable=False)
-    status = Column(String, nullable=False, default="Open")  # Open, Escalated, In Progress, Resolved
+    status = Column(String, nullable=False, default="Open", index=True)  # Open, Escalated, In Progress, Resolved
     assigned_to = Column(String, default="AI Agent")
     reason_for_escalation = Column(Text, nullable=True)
     escalated_at = Column(DateTime, nullable=True)
@@ -276,3 +300,59 @@ class ProductView(Base):
     product_id = Column(String, ForeignKey("products.product_id", ondelete="CASCADE"), nullable=False, index=True)
     customer_id = Column(String, nullable=True, index=True)
     viewed_at = Column(DateTime, default=_utcnow_naive, index=True)
+
+
+class WhatsAppPreference(Base):
+    """Stores per-phone WhatsApp opt-in status, verified identity link, and pending confirmation challenge."""
+    __tablename__ = "whatsapp_preferences"
+
+    phone_number = Column(String, primary_key=True, index=True)
+    customer_id = Column(String, ForeignKey("customers.customer_id", ondelete="CASCADE"), nullable=True, index=True)
+    opted_in = Column(Boolean, nullable=False, default=True)
+    verified_identity = Column(Boolean, nullable=False, default=False)
+    pending_action_json = Column(Text, nullable=True)
+    updated_at = Column(DateTime, default=_utcnow_naive, onupdate=_utcnow_naive)
+
+
+class WhatsAppMessage(Base):
+    """Stores all inbound and outbound WhatsApp messages, intents, delivery status, retries, and escalations."""
+    __tablename__ = "whatsapp_messages"
+    __table_args__ = (
+        Index("ix_wa_msg_dir_created", "direction", "created_at"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    external_message_id = Column(String, unique=True, nullable=True, index=True)
+    direction = Column(String, nullable=False, index=True)  # "inbound" | "outbound"
+    phone_number = Column(String, nullable=False, index=True)
+    customer_id = Column(String, ForeignKey("customers.customer_id", ondelete="SET NULL"), nullable=True, index=True)
+    provider = Column(String, nullable=False, default="kipps_ai")
+    message_type = Column(String, nullable=False, default="text")  # "text" | "template"
+    template_name = Column(String, nullable=True)
+    event_type = Column(String, nullable=True)
+    body = Column(Text, nullable=False)
+    intent = Column(String, nullable=True)
+    language = Column(String, nullable=True, default="en")
+    delivery_status = Column(String, nullable=False, default="received")  # received | sent | failed | mocked_not_configured | skipped_opt_out
+    retry_count = Column(Integer, nullable=False, default=0)
+    error_message = Column(Text, nullable=True)
+    escalated_ticket_id = Column(String, nullable=True)
+    created_at = Column(DateTime, default=_utcnow_naive, index=True)
+    updated_at = Column(DateTime, default=_utcnow_naive, onupdate=_utcnow_naive)
+
+
+class WhatsAppNotificationLog(Base):
+    """Idempotent audit ledger for state-transition WhatsApp notifications."""
+    __tablename__ = "whatsapp_notification_logs"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    idempotency_key = Column(String, unique=True, nullable=False, index=True)
+    order_id = Column(String, nullable=True, index=True)
+    customer_id = Column(String, nullable=True, index=True)
+    phone_number = Column(String, nullable=True)
+    event_type = Column(String, nullable=False, index=True)
+    template_name = Column(String, nullable=False)
+    status = Column(String, nullable=False)  # sent | mocked_not_configured | failed | skipped_no_opt_in
+    message_id = Column(Integer, ForeignKey("whatsapp_messages.id", ondelete="SET NULL"), nullable=True)
+    detail = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=_utcnow_naive, index=True)

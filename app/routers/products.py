@@ -2,7 +2,7 @@ import math
 import time
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Security
-from sqlalchemy import or_, func, case
+from sqlalchemy import or_, case
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import get_current_customer, verify_api_key

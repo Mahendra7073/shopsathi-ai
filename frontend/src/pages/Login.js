@@ -14,6 +14,7 @@ import {
 } from '../services/api.js';
 import { showToast } from '../components/common/Toast.js';
 import { logoFull } from '../components/common/Logo.js';
+import { escapeAttr } from '../utils/html.js';
 
 const DEMO_ACCOUNTS = [
   {
@@ -243,8 +244,4 @@ export async function renderLogin(container) {
     showToast('Browsing as Guest', 'info');
     window.location.hash = '/products';
   });
-}
-
-function escapeAttr(str) {
-  return String(str || '').replace(/"/g, '&quot;');
 }

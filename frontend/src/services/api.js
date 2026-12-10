@@ -407,6 +407,8 @@ export async function getAdminOrders(params = {}) {
   const sp = new URLSearchParams();
   if (params.query) sp.set('query', params.query);
   if (params.status && params.status !== 'ALL') sp.set('status', params.status);
+  if (params.paymentMethod && params.paymentMethod !== 'ALL') sp.set('payment_method', params.paymentMethod);
+  if (params.paymentStatus && params.paymentStatus !== 'ALL') sp.set('payment_status', params.paymentStatus);
   if (params.dateFrom) sp.set('date_from', params.dateFrom);
   if (params.dateTo) sp.set('date_to', params.dateTo);
   sp.set('page', String(params.page || 1));
@@ -419,6 +421,32 @@ export async function updateAdminOrderStatus(orderId, payload) {
     method: 'PATCH',
     body: JSON.stringify(payload),
   });
+}
+
+export async function updateAdminCodPayment(orderId, paymentStatus, note = '') {
+  return request(`/admin/orders/${orderId}/payment`, {
+    method: 'PATCH',
+    body: JSON.stringify({ payment_status: paymentStatus, note: note || undefined }),
+  });
+}
+
+export async function getAdminPaymentsOverview() {
+  return request('/admin/payments/overview');
+}
+
+export async function getPaymentModeInfo() {
+  return request('/payments/mode');
+}
+
+export async function simulateDemoOnlinePayment({ channel = 'demo_upi', outcome = 'success', amount }) {
+  return request('/payments/demo/simulate', {
+    method: 'POST',
+    body: JSON.stringify({ channel, outcome, amount }),
+  });
+}
+
+export async function getDemoPaymentAttempts(limit = 15) {
+  return request(`/payments/demo/attempts?limit=${limit}`);
 }
 
 export async function getAdminCustomers(query = '') {
@@ -539,4 +567,30 @@ export async function recordProductView(productId) {
 
 export async function getAdminAiInsights(useGemini = true) {
   return request(`/admin/ai/insights?use_gemini=${useGemini}`);
+}
+
+// ============================================
+// Phase 4B: WhatsApp & Kipps.AI Integration
+// ============================================
+export async function getWhatsAppPreferences() {
+  return request('/whatsapp/preferences');
+}
+
+export async function updateWhatsAppPreferences(payload) {
+  return request('/whatsapp/preferences', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function verifyWhatsAppIdentity() {
+  return request('/whatsapp/verify-identity', { method: 'POST' });
+}
+
+export async function getAdminWhatsAppOverview() {
+  return request('/whatsapp/admin/overview');
+}
+
+export async function retryAdminWhatsAppMessage(messageId) {
+  return request(`/whatsapp/admin/messages/${messageId}/retry`, { method: 'POST' });
 }

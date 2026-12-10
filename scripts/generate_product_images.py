@@ -3,7 +3,6 @@ Generates crisp, locally-hosted SVG product illustrations for all 100 catalog pr
 6 category cards, hero storefront banner, AI banner, and fallback placeholder.
 """
 import hashlib
-import os
 import sys
 from pathlib import Path
 

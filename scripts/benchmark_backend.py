@@ -10,7 +10,6 @@ import time
 import subprocess
 import urllib.request
 import urllib.error
-import json
 import statistics
 
 SERVER_HOST = "127.0.0.1"

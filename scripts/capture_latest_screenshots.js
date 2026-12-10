@@ -132,6 +132,13 @@ async function capture() {
       console.log(`[+] Capturing ${s.name}...`);
       await page.goto(s.url, { waitUntil: 'networkidle' });
       await sleep(s.delay);
+      if (s.name === '05-checkout.png') {
+        await page.evaluate(() => {
+          const demoRadio = document.querySelector('input[name="payment"][value="demo_online"]');
+          if (demoRadio) demoRadio.click();
+        });
+        await sleep(300);
+      }
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, s.name), fullPage: false });
     }
 
@@ -228,6 +235,16 @@ async function capture() {
       await sleep(800);
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, '22-admin-orders.png'), fullPage: false });
 
+      await page.click('.admin-tab[data-tab="payments"]');
+      await page.waitForSelector('#admin-demo-telemetry-card');
+      await sleep(700);
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, '25-admin-payments-demo.png'), fullPage: false });
+
+      await page.click('.admin-tab[data-tab="whatsapp"]');
+      await page.waitForSelector('#admin-whatsapp-status-card');
+      await sleep(700);
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, '26-admin-whatsapp.png'), fullPage: false });
+
       await page.click('.admin-tab[data-tab="ai-insights"]');
       await page.waitForSelector('#admin-ai-summary-card');
       await sleep(700);
@@ -256,7 +273,7 @@ async function capture() {
     await mobilePage.screenshot({ path: path.join(SCREENSHOT_DIR, '18-mobile-orders.png'), fullPage: false });
 
     await browser.close();
-    console.log(`\n[✓] All 22 latest screenshots captured successfully in ${SCREENSHOT_DIR}!`);
+    console.log(`\n[✓] All 24 latest screenshots captured successfully in ${SCREENSHOT_DIR}!`);
   } finally {
     server.kill();
     console.log('[*] Background server terminated cleanly.');

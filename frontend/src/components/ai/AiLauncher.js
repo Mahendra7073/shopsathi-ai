@@ -18,11 +18,11 @@ import {
   getAiConversations,
   getAiConversationDetail,
   deleteAiConversation,
-  compareProductsAi,
   resolveImageUrl,
   FALLBACK_PRODUCT_IMAGE,
 } from '../../services/api.js';
 import { getCurrentUser, isAuthenticated, subscribe } from '../../store/index.js';
+import { escapeHtml } from '../../utils/html.js';
 import { addToCartSynced } from '../common/ProductCard.js';
 import { showToast } from '../common/Toast.js';
 
@@ -1531,13 +1531,6 @@ export function renderAiLauncher() {
   });
 
   return wrapper;
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
 }
 
 function markdownToHtml(md) {

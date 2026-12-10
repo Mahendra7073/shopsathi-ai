@@ -20,6 +20,7 @@ import {
   addToCartSynced,
 } from '../components/common/ProductCard.js';
 import { showToast } from '../components/common/Toast.js';
+import { escapeHtml } from '../utils/html.js';
 
 export async function renderProductDetail(container, params) {
   const productId = (params.id || '').toUpperCase();
@@ -391,9 +392,4 @@ export async function renderProductDetail(container, params) {
         </div>
       </div>`;
   }
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }

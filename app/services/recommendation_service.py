@@ -1,4 +1,3 @@
-import json
 import re
 from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
@@ -7,7 +6,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models import CartItem, Customer, Order, OrderItem, Product, ProductView
-from app.services.catalog_seed import CATEGORY_METADATA, normalize_category_name
+from app.services.catalog_seed import normalize_category_name
 
 
 # Maps common natural-language shopping intents (English/Hindi/Hinglish) to real ShopSathi catalog categories/keywords

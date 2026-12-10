@@ -39,17 +39,22 @@ Interactive OpenAPI Swagger documentation is served live at `/docs` and `/redoc`
 - `DELETE /cart` — Clear entire cart.
 - `POST /cart/sync` — Merge guest `localStorage` cart into DB cart on login.
 
-### 4. Checkout, Orders & Payments (`/orders`)
-- `POST /orders/checkout` — Atomic stock validation & conditional decrement (`stock >= qty`), server-side total calculation, `idempotency_key` deduplication, creates `Order` + `OrderItem`s + `Payment` record, clears cart.
-- `POST /orders/payment/verify` — Verifies Razorpay HMAC-SHA256 signature against `RAZORPAY_KEY_SECRET` (never marks online payments Paid without verified signature).
+### 4. Checkout, Orders & Payments (`/orders` & `/payments`)
+- `POST /orders/checkout` — COD-only atomic checkout: validates stock (`stock >= qty`), computes totals on backend, enforces `idempotency_key`, creates `Order` (`status="Confirmed"`, `payment_status="Pending"`) + `OrderItem`s + COD `Payment` row, clears cart. Rejects non-COD real checkouts (`400`).
+- `POST /orders/payment/verify` — Disabled (`400 Bad Request`); online payment gateway verification is not active and cannot mark any real order `Paid`.
+- `GET /payments/mode` — Reports `functional_methods: ["cod"]`, `online_payment_mode: "DEMO_ONLY"`, and `external_gateway_connected: false`.
+- `POST /payments/demo/simulate` — Authenticated educational `DEMO MODE` simulation (`demo_upi`, `demo_card`, `demo_netbanking`; `success` / `failed`). Stores solely in `demo_payment_attempts`, rejects credential fields (`422`), and never modifies real orders/payments.
+- `GET /payments/demo/attempts` — Lists authenticated customer's own demo simulation attempts.
 - `GET /orders`, `GET /orders/{order_id}`, `POST /orders/lookup` — Customer-isolated order history & tracking.
 - `POST /orders/{order_id}/cancel`, `POST /orders/cancel` — Cancels eligible orders and restores product stock atomically.
 
 ### 5. Admin Management (`/admin` — Requires Admin JWT)
-- `GET /admin/dashboard` — Live DB revenue, product/customer/order counts, status breakdown, low-stock alerts.
+- `GET /admin/dashboard` — Live DB revenue, COD Pending vs COD Collected counts/amounts, isolated Demo telemetry counts (`demo_attempts_total`, `demo_success_count`, `demo_failed_count`), product/customer/order counts, and low-stock alerts.
+- `GET /admin/payments/overview` — Dedicated separated reconciliation view for Real COD vs Demo Online Simulation telemetry.
+- `PATCH /admin/orders/{order_id}/payment` — Authorized admin COD collection control (`Pending` or `Paid` Collected; blocked on cancelled/returned orders).
 - `GET /admin/products`, `POST /admin/products`, `PUT /admin/products/{product_id}`, `PATCH /admin/products/{product_id}/stock`, `DELETE /admin/products/{product_id}`.
 - `GET /admin/categories` — Category summary counts.
-- `GET /admin/orders` — Search by ID/customer/tracking, filter by status and date range.
+- `GET /admin/orders` — Search by ID/customer/tracking, filter by order status, `payment_method`, `payment_status`, and date range.
 - `PATCH /admin/orders/{order_id}/status` — Strict transition validation (`ALLOWED_STATUS_TRANSITIONS`), courier/tracking update, auto-restores stock on admin cancel, marks COD Paid on Delivered.
 - `GET /admin/customers`, `GET /admin/customers/{customer_id}/orders`, `PATCH /admin/customers/{customer_id}/status` (enable/disable accounts).
 
@@ -69,3 +74,10 @@ Interactive OpenAPI Swagger documentation is served live at `/docs` and `/redoc`
 - `GET /ai/conversations`, `GET /ai/conversations/{conversation_id}`, `DELETE /ai/conversations/{conversation_id}` — Isolated user sessions (`403` cross-user protection).
 - `POST /products/{product_id}/view` — Records genuine product view events.
 - `GET /admin/ai/insights` — Admin-only (`require_admin`) real order/view/category/trend analytics + optional Gemini summary.
+
+### 8. Phase 4B WhatsApp & Kipps.AI Integration Foundation (`/whatsapp`)
+*(Disabled / mocked by default via `KIPPS_WHATSAPP_ENABLED=false`; see [WHATSAPP_API_REFERENCE.md](./WHATSAPP_API_REFERENCE.md) for payloads & templates)*
+- `GET /whatsapp/status` — Safe adapter status (`enabled`, `live_configured`, `mode`).
+- `GET /whatsapp/webhook` & `POST /whatsapp/webhook` — Hub verification challenge & HMAC-SHA256 signed inbound receiver with replay deduplication and rate limiting.
+- `GET /whatsapp/preferences`, `PATCH /whatsapp/preferences`, `POST /whatsapp/verify-identity` — Authenticated customer opt-in/opt-out & ownership verification.
+- `GET /whatsapp/admin/overview`, `POST /whatsapp/admin/messages/{message_id}/retry`, `POST /whatsapp/admin/notifications/dispatch` — Admin-only monitoring, retry, and verified notification dispatch.

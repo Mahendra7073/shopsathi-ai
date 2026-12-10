@@ -16,11 +16,15 @@ import {
   getAddresses,
   getMe,
   getOrders,
+  getWhatsAppPreferences,
   logoutAccount,
   updateAddress,
   updateProfile,
+  updateWhatsAppPreferences,
+  verifyWhatsAppIdentity,
 } from '../services/api.js';
 import { showToast } from '../components/common/Toast.js';
+import { escapeHtml, escapeAttr } from '../utils/html.js';
 
 export async function renderProfile(container) {
   const user = getCurrentUser();
@@ -44,6 +48,7 @@ export async function renderProfile(container) {
   let profileData = user;
   let addresses = [];
   let orderCount = 0;
+  let waPref = null;
 
   container.innerHTML = `
     <div class="page-content">
@@ -54,15 +59,17 @@ export async function renderProfile(container) {
 
   if (hasJwt) {
     try {
-      const [me, addrList, myOrders] = await Promise.all([
+      const [me, addrList, myOrders, waData] = await Promise.all([
         getMe(),
         getAddresses().catch(() => []),
         getOrders().catch(() => []),
+        getWhatsAppPreferences().catch(() => null),
       ]);
       profileData = me;
       updateStoredUser(me);
       addresses = addrList || [];
       orderCount = Array.isArray(myOrders) ? myOrders.length : 0;
+      waPref = waData;
     } catch {
       // Fall back cleanly if legacy session without JWT
     }
@@ -213,6 +220,29 @@ export async function renderProfile(container) {
             </section>
           </div>
 
+          ${hasJwt && waPref ? `
+            <section class="card" style="margin-top:var(--space-6);" id="profile-whatsapp-card">
+              <div class="flex items-center justify-between gap-2" style="flex-wrap:wrap;">
+                <div>
+                  <h3>WhatsApp Order Alerts &amp; Support Verification</h3>
+                  <p class="text-secondary text-sm">Registered Mobile: <strong>${escapeHtml(waPref.phone_number)}</strong> — Manage verified WhatsApp order updates &amp; opt-out preferences.</p>
+                </div>
+                <span class="badge ${waPref.verified_identity ? 'badge-success' : 'badge-neutral'}">
+                  ${waPref.verified_identity ? 'Phone Verified' : 'Unverified for Orders'}
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-3" style="margin-top:var(--space-4);flex-wrap:wrap;">
+                <label class="flex items-center gap-2 text-sm" style="cursor:pointer;">
+                  <input type="checkbox" id="wa-optin-toggle" ${waPref.opted_in ? 'checked' : ''}>
+                  Receive automated order, COD collection, return &amp; refund updates on WhatsApp
+                </label>
+                ${!waPref.verified_identity
+                  ? `<button type="button" class="btn btn-outline btn-sm" id="wa-verify-phone-btn">Verify My Phone for WhatsApp Support</button>`
+                  : `<span class="text-success text-xs" style="font-weight:600;">✓ Linked securely to ${escapeHtml(profileData.customer_id)}</span>`}
+              </div>
+            </section>
+          ` : ''}
+
           <!-- Quick Links -->
           <div class="profile-links-grid" style="margin-top:var(--space-6);">
             <a href="#/orders" class="card card-hover profile-link">
@@ -303,6 +333,25 @@ export async function renderProfile(container) {
       });
     });
 
+    container.querySelector('#wa-optin-toggle')?.addEventListener('change', async (e) => {
+      try {
+        waPref = await updateWhatsAppPreferences({ opted_in: e.target.checked });
+        showToast(waPref.opted_in ? 'WhatsApp notifications enabled' : 'Opted out of WhatsApp notifications', 'info');
+      } catch (err) {
+        showToast(err.message || 'Could not update WhatsApp preference', 'error');
+      }
+    });
+
+    container.querySelector('#wa-verify-phone-btn')?.addEventListener('click', async () => {
+      try {
+        waPref = await verifyWhatsAppIdentity();
+        showToast('WhatsApp phone verified for your orders', 'success');
+        renderView();
+      } catch (err) {
+        showToast(err.message || 'Verification failed', 'error');
+      }
+    });
+
     container.querySelectorAll('.delete-addr-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
         try {
@@ -332,12 +381,4 @@ export async function renderProfile(container) {
   }
 
   renderView();
-}
-
-function escapeHtml(str) {
-  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function escapeAttr(str) {
-  return String(str || '').replace(/"/g, '&quot;');
 }

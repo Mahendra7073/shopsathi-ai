@@ -140,7 +140,12 @@ function renderOrderPage(container, order) {
               </div>
               <div class="detail-row">
                 <span>Payment</span>
-                <span>${(order.payment_method || 'cod').toUpperCase()} • <span class="badge ${order.payment_status === 'Paid' ? 'badge-success' : 'badge-neutral'}">${order.payment_status || 'Pending'}</span></span>
+                <span>
+                  ${(order.payment_method || 'cod').toUpperCase()} •
+                  <span class="badge ${order.payment_status === 'Paid' ? 'badge-success' : order.payment_status === 'Cancelled' ? 'badge-error' : 'badge-warning'}" id="order-detail-payment-badge">
+                    ${order.payment_status === 'Paid' ? 'Collected (Paid)' : (order.payment_status || 'Pending (Pay on Delivery)')}
+                  </span>
+                </span>
               </div>
               ${order.courier_name || order.tracking_number ? `
                 <div class="detail-row">

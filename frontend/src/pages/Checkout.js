@@ -17,9 +17,11 @@ import {
   createAddress,
   getAddresses,
   getServerCart,
+  simulateDemoOnlinePayment,
   syncServerCart,
 } from '../services/api.js';
 import { showToast } from '../components/common/Toast.js';
+import { escapeHtml, escapeAttr } from '../utils/html.js';
 
 function createIdempotencyKey() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -177,38 +179,55 @@ export async function renderCheckout(container) {
 
             <!-- Payment Selection -->
             <div class="card">
-              <h3 style="margin-bottom:var(--space-4);">Payment Method</h3>
+              <div class="flex items-center justify-between gap-2" style="margin-bottom:var(--space-4);flex-wrap:wrap;">
+                <h3>Payment Method</h3>
+                <span class="badge badge-success">COD Active</span>
+              </div>
               <div class="payment-options">
                 <label class="payment-option">
                   <input type="radio" name="payment" value="cod" checked>
                   <div class="payment-card">
                     <span>💵</span>
-                    <div>
-                      <strong>Cash on Delivery (COD)</strong>
-                      <span class="text-secondary text-sm">Instant order confirmation — pay ₹${finalTotal.toLocaleString('en-IN')} at delivery</span>
+                    <div style="flex:1;">
+                      <strong>Cash on Delivery (COD) — Functional</strong>
+                      <span class="text-secondary text-sm">Only active real payment method. Order is confirmed now; payment starts <strong>Pending</strong> until collected at delivery — ₹${finalTotal.toLocaleString('en-IN')}.</span>
                     </div>
                   </div>
                 </label>
                 <label class="payment-option">
-                  <input type="radio" name="payment" value="upi">
+                  <input type="radio" name="payment" value="demo_online">
                   <div class="payment-card">
-                    <span>📱</span>
-                    <div>
-                      <strong>UPI / Razorpay Gateway (Pending Verification Mode)</strong>
-                      <span class="text-secondary text-sm">Creates a Pending payment intent ready for Razorpay webhook/signature verification</span>
+                    <span>🧪</span>
+                    <div style="flex:1;">
+                      <div class="flex items-center gap-2" style="flex-wrap:wrap;">
+                        <strong>Online Payment</strong>
+                        <span class="demo-mode-pill">DEMO MODE</span>
+                      </div>
+                      <span class="text-secondary text-sm">Educational UI simulation only — <strong>no real money charged</strong>, no Razorpay/gateway connected, and never marks a real order Paid.</span>
                     </div>
                   </div>
                 </label>
-                <label class="payment-option">
-                  <input type="radio" name="payment" value="card">
-                  <div class="payment-card">
-                    <span>💳</span>
-                    <div>
-                      <strong>Card via Razorpay (Pending Verification Mode)</strong>
-                      <span class="text-secondary text-sm">Card credentials are never stored on ShopSathi servers</span>
-                    </div>
-                  </div>
-                </label>
+              </div>
+
+              <div class="demo-payment-panel" id="demo-payment-panel" style="display:none;">
+                <div class="flex items-center justify-between gap-2" style="flex-wrap:wrap;">
+                  <strong>Online Payment Simulation</strong>
+                  <span class="demo-mode-pill">DEMO MODE ONLY • ₹0 CHARGED</span>
+                </div>
+                <p class="text-secondary text-sm" style="margin-top:6px;">
+                  For project demonstration only. Card numbers, CVV, UPI PINs, and bank credentials are <strong>never requested or stored</strong>. Simulating success or failure logs an isolated demo attempt and never marks an actual order Paid.
+                </p>
+                <div class="demo-channel-row" role="group" aria-label="Demo payment channel">
+                  <button type="button" class="demo-channel-btn active" data-channel="demo_upi">UPI (Demo)</button>
+                  <button type="button" class="demo-channel-btn" data-channel="demo_card">Card (Demo)</button>
+                  <button type="button" class="demo-channel-btn" data-channel="demo_netbanking">NetBanking (Demo)</button>
+                </div>
+                <div class="flex gap-2" style="flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="demo-sim-success-btn">Simulate Success (Demo)</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="demo-sim-fail-btn" style="border-color:#EF4444;color:#DC2626;">Simulate Failure (Demo)</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="switch-to-cod-btn">Switch to COD to Place Real Order</button>
+                </div>
+                <div id="demo-outcome-box" style="display:none;"></div>
               </div>
             </div>
           </div>
@@ -260,12 +279,82 @@ export async function renderCheckout(container) {
 
   const placeBtn = container.querySelector('#place-order-btn');
   const errBox = container.querySelector('#checkout-error');
+  const demoPanel = container.querySelector('#demo-payment-panel');
+  const demoOutcomeBox = container.querySelector('#demo-outcome-box');
+  let selectedDemoChannel = 'demo_upi';
+
+  function syncPaymentUi() {
+    const selectedMethod = container.querySelector('input[name="payment"]:checked')?.value || 'cod';
+    const isDemo = selectedMethod === 'demo_online';
+    if (demoPanel) demoPanel.style.display = isDemo ? 'block' : 'none';
+    if (placeBtn) {
+      placeBtn.textContent = isDemo
+        ? 'Select COD Above to Place Real Order'
+        : `Place COD Order — ₹${finalTotal.toLocaleString('en-IN')}`;
+    }
+    errBox.style.display = 'none';
+  }
+
+  container.querySelectorAll('input[name="payment"]').forEach(radio => {
+    radio.addEventListener('change', syncPaymentUi);
+  });
+  syncPaymentUi();
+
+  container.querySelectorAll('.demo-channel-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedDemoChannel = btn.dataset.channel || 'demo_upi';
+      container.querySelectorAll('.demo-channel-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  container.querySelector('#switch-to-cod-btn')?.addEventListener('click', () => {
+    const codRadio = container.querySelector('input[name="payment"][value="cod"]');
+    if (codRadio) {
+      codRadio.checked = true;
+      syncPaymentUi();
+      showToast('Switched to Cash on Delivery (COD)', 'info');
+    }
+  });
+
+  async function runDemoSimulation(outcome) {
+    if (!demoOutcomeBox) return;
+    demoOutcomeBox.style.display = 'block';
+    demoOutcomeBox.className = 'demo-outcome-banner';
+    demoOutcomeBox.innerHTML = 'Running DEMO MODE simulation...';
+    try {
+      const res = await simulateDemoOnlinePayment({
+        channel: selectedDemoChannel,
+        outcome,
+        amount: finalTotal,
+      });
+      const isSuccess = res.simulated_outcome === 'DEMO_SUCCESS';
+      demoOutcomeBox.className = `demo-outcome-banner ${isSuccess ? 'success' : 'failed'}`;
+      demoOutcomeBox.innerHTML = `
+        <strong>${isSuccess ? '✓ Simulated Payment Success (DEMO MODE)' : '✕ Simulated Payment Failure (DEMO MODE)'}</strong>
+        <div style="margin-top:4px;">Attempt ID: <code>${escapeHtml(res.attempt_id)}</code> • Channel: <strong>${escapeHtml(res.channel)}</strong> • Amount: ₹${Number(res.amount).toLocaleString('en-IN')}</div>
+        <div style="margin-top:4px;font-weight:600;">${escapeHtml(res.disclaimer)} Real order payment status was NOT marked Paid.</div>
+      `;
+    } catch (err) {
+      demoOutcomeBox.className = 'demo-outcome-banner failed';
+      demoOutcomeBox.textContent = err.message || 'Demo simulation failed.';
+    }
+  }
+
+  container.querySelector('#demo-sim-success-btn')?.addEventListener('click', () => runDemoSimulation('success'));
+  container.querySelector('#demo-sim-fail-btn')?.addEventListener('click', () => runDemoSimulation('failed'));
 
   placeBtn?.addEventListener('click', async () => {
     errBox.style.display = 'none';
     const selectedAddrRadio = container.querySelector('input[name="selected_address"]:checked');
     const selectedAddressId = selectedAddrRadio ? selectedAddrRadio.value : '__NEW__';
     const paymentMethod = container.querySelector('input[name="payment"]:checked')?.value || 'cod';
+
+    if (paymentMethod !== 'cod') {
+      errBox.textContent = 'Online Payment is in DEMO MODE only and cannot submit a real paid order. Use the simulation buttons above or select Cash on Delivery (COD).';
+      errBox.style.display = 'block';
+      showToast('Select Cash on Delivery (COD) to place a real order', 'info');
+      return;
+    }
 
     const payload = {
       payment_method: paymentMethod,
@@ -322,15 +411,7 @@ export async function renderCheckout(container) {
       errBox.style.display = 'block';
       showToast(err.message || 'Checkout failed', 'error');
       placeBtn.disabled = false;
-      placeBtn.textContent = `Place Order — ₹${finalTotal.toLocaleString('en-IN')}`;
+      placeBtn.textContent = `Place COD Order — ₹${finalTotal.toLocaleString('en-IN')}`;
     }
   });
-}
-
-function escapeHtml(str) {
-  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function escapeAttr(str) {
-  return String(str || '').replace(/"/g, '&quot;');
 }

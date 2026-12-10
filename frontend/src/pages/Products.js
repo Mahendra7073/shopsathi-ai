@@ -3,6 +3,7 @@
  */
 import { browseCatalog, formatCategoryDisplay } from '../services/api.js';
 import { renderProductCard, attachProductCardListeners } from '../components/common/ProductCard.js';
+import { escapeHtml, escapeAttr } from '../utils/html.js';
 
 let searchTimer = null;
 
@@ -456,14 +457,4 @@ function renderSkeletons(count) {
       <div class="skeleton skeleton-text" style="width:80%;"></div>
       <div class="skeleton skeleton-text" style="width:45%;margin-top:10px;"></div>
     </div>`).join('');
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function escapeAttr(str) {
-  if (!str) return '';
-  return String(str).replace(/"/g, '&quot;').replace(/</g, '&lt;');
 }

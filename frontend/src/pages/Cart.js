@@ -22,6 +22,7 @@ import {
 } from '../services/api.js';
 import { showToast } from '../components/common/Toast.js';
 import { showModal } from '../components/common/Modal.js';
+import { escapeHtml } from '../utils/html.js';
 
 export async function renderCart(container) {
   const hasJwt = Boolean(getAuthToken());
@@ -227,9 +228,4 @@ export async function renderCart(container) {
   }
 
   render();
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }

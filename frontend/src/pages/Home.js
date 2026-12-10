@@ -4,7 +4,6 @@
 import {
   getCategories,
   browseCatalog,
-  formatCategoryDisplay,
   FALLBACK_PRODUCT_IMAGE,
 } from '../services/api.js';
 import { renderProductCard, attachProductCardListeners } from '../components/common/ProductCard.js';
