@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from typing import Dict, List, Optional, Set
 from sqlalchemy.orm import Session
 
+from app.core.security import hash_password
 from app.models import (
     Customer,
     Department,
@@ -208,6 +209,235 @@ DEFAULT_DEPARTMENTS: List[Dict[str, str]] = [
     {"department_id": "DEPT_TECH", "name": "Platform & Security", "code": "TECH", "description": "RBAC governance, security audits & engineering"},
 ]
 
+# 15 Predefined DEMO Employee Identities (strictly fixed demo credentials; passwords hashed at seed time)
+DEMO_EMPLOYEE_IDENTITIES: List[Dict[str, str]] = [
+    {
+        "employee_id": "SA101",
+        "customer_id": "CUST_SA101",
+        "staff_id": "STF_SA101",
+        "name": "Aarav Mehta",
+        "username": "superadmin101",
+        "email": "superadmin101@employees.shopsathi.ai",
+        "phone": "9900000101",
+        "position": "Super Admin",
+        "job_title": "Super Admin",
+        "role_id": "role_super_admin",
+        "department_id": "DEPT_TECH",
+        "customer_role": "admin",
+        "demo_password": "SuperAdmin@SA101",
+    },
+    {
+        "employee_id": "ADM102",
+        "customer_id": "CUST_ADM102",
+        "staff_id": "STF_ADM102",
+        "name": "Neha Kapoor",
+        "username": "admin102",
+        "email": "admin102@employees.shopsathi.ai",
+        "phone": "9900000102",
+        "position": "Admin",
+        "job_title": "Operations Admin",
+        "role_id": "role_admin",
+        "department_id": "DEPT_OPS",
+        "customer_role": "staff",
+        "demo_password": "Admin@ADM102",
+    },
+    {
+        "employee_id": "GM103",
+        "customer_id": "CUST_GM103",
+        "staff_id": "STF_GM103",
+        "name": "Rohan Malhotra",
+        "username": "generalmanager103",
+        "email": "generalmanager103@employees.shopsathi.ai",
+        "phone": "9900000103",
+        "position": "General Manager",
+        "job_title": "General Manager",
+        "role_id": "role_store_manager",
+        "department_id": "DEPT_OPS",
+        "customer_role": "staff",
+        "demo_password": "GeneralManager@GM103",
+    },
+    {
+        "employee_id": "SM104",
+        "customer_id": "CUST_SM104",
+        "staff_id": "STF_SM104",
+        "name": "Priya Nair",
+        "username": "salesmanager104",
+        "email": "salesmanager104@employees.shopsathi.ai",
+        "phone": "9900000104",
+        "position": "Sales Manager",
+        "job_title": "Sales Manager",
+        "role_id": "role_order_manager",
+        "department_id": "DEPT_OPS",
+        "customer_role": "staff",
+        "demo_password": "SalesManager@SM104",
+    },
+    {
+        "employee_id": "SE105",
+        "customer_id": "CUST_SE105",
+        "staff_id": "STF_SE105",
+        "name": "Vikram Joshi",
+        "username": "salesexecutive105",
+        "email": "salesexecutive105@employees.shopsathi.ai",
+        "phone": "9900000105",
+        "position": "Sales Executive",
+        "job_title": "Sales Executive",
+        "role_id": "role_sales_executive",
+        "department_id": "DEPT_OPS",
+        "customer_role": "staff",
+        "demo_password": "SalesExecutive@SE105",
+    },
+    {
+        "employee_id": "IM106",
+        "customer_id": "CUST_IM106",
+        "staff_id": "STF_IM106",
+        "name": "Sandeep Verma",
+        "username": "inventorymanager106",
+        "email": "inventorymanager106@employees.shopsathi.ai",
+        "phone": "9900000106",
+        "position": "Inventory Manager",
+        "job_title": "Inventory Manager",
+        "role_id": "role_inventory_manager",
+        "department_id": "DEPT_INV",
+        "customer_role": "staff",
+        "demo_password": "InventoryManager@IM106",
+    },
+    {
+        "employee_id": "IE107",
+        "customer_id": "CUST_IE107",
+        "staff_id": "STF_IE107",
+        "name": "Deepak Yadav",
+        "username": "inventoryexecutive107",
+        "email": "inventoryexecutive107@employees.shopsathi.ai",
+        "phone": "9900000107",
+        "position": "Inventory Executive",
+        "job_title": "Inventory Executive",
+        "role_id": "role_warehouse_associate",
+        "department_id": "DEPT_INV",
+        "customer_role": "staff",
+        "demo_password": "InventoryExecutive@IE107",
+    },
+    {
+        "employee_id": "CSM108",
+        "customer_id": "CUST_CSM108",
+        "staff_id": "STF_CSM108",
+        "name": "Ananya Iyer",
+        "username": "supportmanager108",
+        "email": "supportmanager108@employees.shopsathi.ai",
+        "phone": "9900000108",
+        "position": "Customer Support Manager",
+        "job_title": "Customer Support Manager",
+        "role_id": "role_support_lead",
+        "department_id": "DEPT_SUP",
+        "customer_role": "staff",
+        "demo_password": "SupportManager@CSM108",
+    },
+    {
+        "employee_id": "CSA109",
+        "customer_id": "CUST_CSA109",
+        "staff_id": "STF_CSA109",
+        "name": "Karan Kulkarni",
+        "username": "supportagent109",
+        "email": "supportagent109@employees.shopsathi.ai",
+        "phone": "9900000109",
+        "position": "Customer Support Agent",
+        "job_title": "Customer Support Agent",
+        "role_id": "role_support_agent",
+        "department_id": "DEPT_SUP",
+        "customer_role": "staff",
+        "demo_password": "SupportAgent@CSA109",
+    },
+    {
+        "employee_id": "FM110",
+        "customer_id": "CUST_FM110",
+        "staff_id": "STF_FM110",
+        "name": "Meera Deshmukh",
+        "username": "financemanager110",
+        "email": "financemanager110@employees.shopsathi.ai",
+        "phone": "9900000110",
+        "position": "Finance Manager",
+        "job_title": "Finance Manager",
+        "role_id": "role_finance_manager",
+        "department_id": "DEPT_FIN",
+        "customer_role": "staff",
+        "demo_password": "FinanceManager@FM110",
+    },
+    {
+        "employee_id": "FE111",
+        "customer_id": "CUST_FE111",
+        "staff_id": "STF_FE111",
+        "name": "Siddharth Rao",
+        "username": "financeexecutive111",
+        "email": "financeexecutive111@employees.shopsathi.ai",
+        "phone": "9900000111",
+        "position": "Finance Executive",
+        "job_title": "Finance Executive",
+        "role_id": "role_finance_executive",
+        "department_id": "DEPT_FIN",
+        "customer_role": "staff",
+        "demo_password": "FinanceExecutive@FE111",
+    },
+    {
+        "employee_id": "HRM112",
+        "customer_id": "CUST_HRM112",
+        "staff_id": "STF_HRM112",
+        "name": "Divya Chatterjee",
+        "username": "hrmanager112",
+        "email": "hrmanager112@employees.shopsathi.ai",
+        "phone": "9900000112",
+        "position": "HR Manager",
+        "job_title": "HR Manager",
+        "role_id": "role_hr_manager",
+        "department_id": "DEPT_HR",
+        "customer_role": "staff",
+        "demo_password": "HRManager@HRM112",
+    },
+    {
+        "employee_id": "HRE113",
+        "customer_id": "CUST_HRE113",
+        "staff_id": "STF_HRE113",
+        "name": "Pooja Tiwari",
+        "username": "hrexecutive113",
+        "email": "hrexecutive113@employees.shopsathi.ai",
+        "phone": "9900000113",
+        "position": "HR Executive",
+        "job_title": "HR Executive",
+        "role_id": "role_hr_executive",
+        "department_id": "DEPT_HR",
+        "customer_role": "staff",
+        "demo_password": "HRExecutive@HRE113",
+    },
+    {
+        "employee_id": "MKT114",
+        "customer_id": "CUST_MKT114",
+        "staff_id": "STF_MKT114",
+        "name": "Arjun Malhotra",
+        "username": "marketingmanager114",
+        "email": "marketingmanager114@employees.shopsathi.ai",
+        "phone": "9900000114",
+        "position": "Marketing Manager",
+        "job_title": "Marketing Manager",
+        "role_id": "role_marketing_manager",
+        "department_id": "DEPT_OPS",
+        "customer_role": "staff",
+        "demo_password": "MarketingManager@MKT114",
+    },
+    {
+        "employee_id": "BA115",
+        "customer_id": "CUST_BA115",
+        "staff_id": "STF_BA115",
+        "name": "Nisha Agarwal",
+        "username": "businessanalyst115",
+        "email": "businessanalyst115@employees.shopsathi.ai",
+        "phone": "9900000115",
+        "position": "Business Analyst / Auditor",
+        "job_title": "Business Analyst / Auditor",
+        "role_id": "role_analyst",
+        "department_id": "DEPT_TECH",
+        "customer_role": "staff",
+        "demo_password": "BusinessAnalyst@BA115",
+    },
+]
+
 
 def ensure_rbac_seed(db: Session) -> None:
     """
@@ -285,6 +515,72 @@ def ensure_rbac_seed(db: Session) -> None:
             db.add(Department(**dept, created_at=utcnow_naive()))
     db.flush()
 
+    # Idempotently create the 15 predefined Enterprise Employee accounts (never overwrite existing passwords)
+    for emp in DEMO_EMPLOYEE_IDENTITIES:
+        existing_staff = (
+            db.query(StaffMember)
+            .filter(
+                (StaffMember.username == emp["username"])
+                | (StaffMember.employee_code == emp["employee_id"])
+                | (StaffMember.staff_id == emp["staff_id"])
+            )
+            .first()
+        )
+        cust = None
+        if existing_staff:
+            cust = db.query(Customer).filter(Customer.customer_id == existing_staff.customer_id).first()
+        if not cust:
+            cust = (
+                db.query(Customer)
+                .filter(
+                    (Customer.customer_id == emp["customer_id"])
+                    | (Customer.email.ilike(emp["email"]))
+                )
+                .first()
+            )
+        if not cust:
+            cust = Customer(
+                customer_id=emp["customer_id"],
+                name=emp["name"],
+                email=emp["email"],
+                phone=emp["phone"],
+                password_hash=hash_password(emp["demo_password"]),
+                role=emp["customer_role"],
+                is_active=True,
+                created_at=utcnow_naive(),
+            )
+            db.add(cust)
+            db.flush()
+        elif not cust.password_hash:
+            cust.password_hash = hash_password(emp["demo_password"])
+
+        if not existing_staff:
+            existing_by_cust = db.query(StaffMember).filter(StaffMember.customer_id == cust.customer_id).first()
+            if existing_by_cust:
+                existing_staff = existing_by_cust
+            else:
+                db.add(
+                    StaffMember(
+                        staff_id=emp["staff_id"],
+                        customer_id=cust.customer_id,
+                        role_id=emp["role_id"],
+                        department_id=emp["department_id"],
+                        employee_code=emp["employee_id"],
+                        username=emp["username"],
+                        position=emp["position"],
+                        job_title=emp["job_title"],
+                        status="active" if cust.is_active else "inactive",
+                        joined_at=cust.created_at or utcnow_naive(),
+                        notes="Predefined DEMO EMPLOYEE ACCOUNT",
+                    )
+                )
+                db.flush()
+        if existing_staff:
+            if not existing_staff.username:
+                existing_staff.username = emp["username"]
+            if not existing_staff.position:
+                existing_staff.position = emp["position"]
+
     # Link any active role=='admin' user (e.g. CUST102) to StaffMember if missing
     admin_customers = db.query(Customer).filter(Customer.role == "admin").all()
     for idx, cust in enumerate(admin_customers, start=1):
@@ -300,11 +596,14 @@ def ensure_rbac_seed(db: Session) -> None:
                     role_id="role_super_admin",
                     department_id="DEPT_TECH",
                     employee_code=code,
+                    position="Super Admin",
                     job_title="Platform Super Admin",
                     status="active" if cust.is_active else "inactive",
                     joined_at=cust.created_at or utcnow_naive(),
                 )
             )
+        elif not existing_staff.position and existing_staff.role:
+            existing_staff.position = existing_staff.role.name
     db.commit()
 
 
@@ -314,54 +613,59 @@ def resolve_staff_access(
     staff_obj: Optional[StaffMember] = None,
 ) -> Dict[str, object]:
     """Resolve effective RBAC permissions from DB Role + StaffPermissionOverride."""
+    empty_access: Dict[str, object] = {
+        "has_admin_access": False,
+        "is_super_admin": False,
+        "staff_id": None,
+        "username": None,
+        "employee_id": None,
+        "position": None,
+        "last_login_at": None,
+        "role_id": None,
+        "role_slug": None,
+        "role_name": None,
+        "permissions": [],
+    }
     if not customer or not customer.is_active:
-        return {
-            "has_admin_access": False,
-            "is_super_admin": False,
-            "staff_id": None,
-            "role_id": None,
-            "role_slug": None,
-            "role_name": None,
-            "permissions": [],
-        }
+        return empty_access
 
     role_raw = (customer.role or "customer").strip().lower()
     staff = staff_obj if staff_obj is not None else db.query(StaffMember).filter(StaffMember.customer_id == customer.customer_id).first()
 
-    # Legacy/bootstrap super admin account always keeps full access while active
-    if role_raw == "admin":
+    # If a linked StaffMember has been deactivated, block administrative access immediately
+    if staff and staff.status == "inactive":
+        return empty_access
+
+    # Legacy/bootstrap super admin account (or SA101) keeps full access while Super Admin role is held
+    staff_slug = staff.role.slug if (staff and staff.role) else None
+    if role_raw == "admin" and (staff is None or staff_slug == "super_admin"):
         return {
             "has_admin_access": True,
             "is_super_admin": True,
             "staff_id": staff.staff_id if staff else None,
+            "username": staff.username if staff else None,
+            "employee_id": staff.employee_code if staff else None,
+            "position": (staff.position or "Super Admin") if staff else "Super Admin",
+            "last_login_at": staff.last_login_at if staff else None,
             "role_id": staff.role_id if staff else "role_super_admin",
-            "role_slug": staff.role.slug if staff and staff.role else "super_admin",
+            "role_slug": staff_slug or "super_admin",
             "role_name": staff.role.name if staff and staff.role else "Super Admin",
             "permissions": list(ALL_PERMISSION_CODES),
         }
 
     # Staff accounts (Customer.role != 'customer' OR active StaffMember)
-    if not staff or staff.status == "inactive" or role_raw == "customer":
-        return {
-            "has_admin_access": False,
-            "is_super_admin": False,
-            "staff_id": None,
-            "role_id": None,
-            "role_slug": None,
-            "role_name": None,
-            "permissions": [],
-        }
+    if not staff or role_raw == "customer":
+        return empty_access
 
     role_obj = staff.role
     if not role_obj:
         return {
-            "has_admin_access": False,
-            "is_super_admin": False,
+            **empty_access,
             "staff_id": staff.staff_id,
-            "role_id": None,
-            "role_slug": None,
-            "role_name": None,
-            "permissions": [],
+            "username": staff.username,
+            "employee_id": staff.employee_code,
+            "position": staff.position or staff.job_title,
+            "last_login_at": staff.last_login_at,
         }
 
     perm_set: Set[str] = {rp.permission_code for rp in role_obj.permissions}
@@ -377,6 +681,10 @@ def resolve_staff_access(
         "has_admin_access": len(ordered_perms) > 0,
         "is_super_admin": is_super,
         "staff_id": staff.staff_id,
+        "username": staff.username,
+        "employee_id": staff.employee_code,
+        "position": staff.position or role_obj.name,
+        "last_login_at": staff.last_login_at,
         "role_id": role_obj.role_id,
         "role_slug": role_obj.slug,
         "role_name": role_obj.name,

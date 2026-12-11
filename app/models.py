@@ -431,10 +431,13 @@ class StaffMember(Base):
     role_id = Column(String, ForeignKey("roles.role_id"), nullable=False, index=True)
     department_id = Column(String, ForeignKey("departments.department_id", ondelete="SET NULL"), nullable=True, index=True)
     employee_code = Column(String, unique=True, nullable=False)
+    username = Column(String, unique=True, nullable=True, index=True)
+    position = Column(String, nullable=True)
     job_title = Column(String, nullable=False, default="Operations Staff")
     status = Column(String, nullable=False, default="active")  # active | inactive | on_leave
     joined_at = Column(DateTime, default=_utcnow_naive)
     last_active_at = Column(DateTime, nullable=True)
+    last_login_at = Column(DateTime, nullable=True)
     notes = Column(Text, nullable=True)
 
     customer = relationship("Customer")

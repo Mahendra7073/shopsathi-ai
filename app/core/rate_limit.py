@@ -76,3 +76,24 @@ def enforce_whatsapp_rate_limit(phone_key: str) -> None:
         limit,
         f"WhatsApp rate limit exceeded ({limit}/min). Please wait before sending more messages.",
     )
+
+
+def get_login_rate_limit_per_minute() -> int:
+    raw = os.getenv("LOGIN_RATE_LIMIT_PER_MINUTE", "15").strip()
+    try:
+        val = int(raw)
+        return max(1, val)
+    except ValueError:
+        return 15
+
+
+def enforce_login_rate_limit(request: Request, identifier: str) -> None:
+    """Sliding-window rate limiter protecting /auth/login against repeated brute-force guesses."""
+    limit = get_login_rate_limit_per_minute()
+    client_ip = request.client.host if request.client else "unknown"
+    norm_ident = (identifier or "").strip().lower()[:64] or "anonymous"
+    _check_sliding_window(
+        f"login:{client_ip}:{norm_ident}",
+        limit,
+        f"Too many login attempts for this account. Please wait a minute before trying again (limit {limit}/min).",
+    )

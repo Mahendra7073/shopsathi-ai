@@ -1,11 +1,12 @@
 import uuid
 from datetime import datetime, timezone
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.rate_limit import enforce_login_rate_limit
 from app.core.security import (
     bearer_scheme,
     hash_password,
@@ -15,8 +16,8 @@ from app.core.security import (
     get_token_expire_minutes,
     require_jwt_customer,
 )
-from app.services.rbac_service import resolve_staff_access
-from app.models import Customer, Address, RevokedToken
+from app.services.rbac_service import ensure_rbac_seed, resolve_staff_access
+from app.models import Customer, Address, RevokedToken, StaffMember
 from app.schemas import (
     RegisterRequest,
     LoginRequest,
@@ -60,8 +61,13 @@ def _serialize_customer_with_access(db: Session, customer: Customer) -> dict:
         "is_active": bool(customer.is_active),
         "created_at": customer.created_at,
         "staff_id": access["staff_id"],
+        "username": access["username"],
+        "employee_id": access["employee_id"],
+        "position": access["position"],
         "staff_role": access["role_slug"],
         "staff_role_name": access["role_name"],
+        "is_super_admin": bool(access["is_super_admin"]),
+        "last_login_at": access["last_login_at"],
         "permissions": access["permissions"],
     }
 
@@ -103,31 +109,58 @@ def register_customer(payload: RegisterRequest, db: Session = Depends(get_db)):
     }
 
 
-@router.post("/login", response_model=AuthResponse, summary="Login with email/customer ID & password")
-def login_customer(payload: LoginRequest, db: Session = Depends(get_db)):
-    """Authenticates a customer using email or customer_id + password and returns a JWT token."""
+@router.post("/login", response_model=AuthResponse, summary="Unified login with username, email, or employee/customer ID")
+def login_customer(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
+    """Authenticates a customer or enterprise employee using username, email, employee ID, or customer ID + password."""
+    enforce_login_rate_limit(request, payload.identifier)
+    if not db.query(StaffMember.staff_id).filter(StaffMember.username == "superadmin101").first():
+        ensure_rbac_seed(db)
+
     ident = payload.identifier.strip()
+    ident_lower = ident.lower()
+    ident_upper = ident.upper()
+
     customer = db.query(Customer).filter(
-        (Customer.email.ilike(ident)) | (Customer.customer_id == ident.upper())
+        (Customer.email.ilike(ident)) | (Customer.customer_id == ident_upper)
     ).first()
+    staff = None
+    if not customer:
+        staff = (
+            db.query(StaffMember)
+            .filter(
+                (StaffMember.username == ident_lower)
+                | (StaffMember.employee_code == ident_upper)
+            )
+            .first()
+        )
+        if staff:
+            customer = db.query(Customer).filter(Customer.customer_id == staff.customer_id).first()
+    else:
+        staff = db.query(StaffMember).filter(StaffMember.customer_id == customer.customer_id).first()
 
     if not customer or customer.customer_id == "CUST105":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email/ID or password.",
+            detail="Invalid credentials.",
         )
 
-    if not customer.is_active:
+    if not customer.is_active or (staff and staff.status == "inactive"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Your account has been deactivated. Please contact customer support.",
+            detail="Your account has been deactivated. Please contact your administrator or support.",
         )
 
     if not verify_password(payload.password, customer.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email/ID or password.",
+            detail="Invalid credentials.",
         )
+
+    if staff:
+        now_dt = _utcnow_naive()
+        staff.last_login_at = now_dt
+        staff.last_active_at = now_dt
+        db.commit()
 
     token, _, _ = create_access_token(customer)
     return {

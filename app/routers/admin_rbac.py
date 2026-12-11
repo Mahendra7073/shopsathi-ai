@@ -19,10 +19,13 @@ from app.models import (
 )
 from app.services.rbac_service import (
     ALL_PERMISSION_CODES,
+    PERMISSION_CATALOG,
     ensure_rbac_seed,
     log_security_event,
     resolve_staff_access,
 )
+
+_PERMISSION_MODULE_MAP = {p["permission_code"]: p["module"] for p in PERMISSION_CATALOG}
 
 
 def _utcnow_naive() -> datetime:
@@ -49,6 +52,8 @@ class StaffCreateRequest(BaseModel):
     password: str = Field(..., min_length=6, max_length=72)
     role_id: str
     department_id: Optional[str] = None
+    username: Optional[str] = Field(None, min_length=3, max_length=60)
+    position: Optional[str] = Field(None, max_length=80)
     job_title: Optional[str] = Field("Operations Staff", max_length=80)
     notes: Optional[str] = Field(None, max_length=400)
 
@@ -56,6 +61,8 @@ class StaffCreateRequest(BaseModel):
 class StaffUpdateRequest(BaseModel):
     role_id: Optional[str] = None
     department_id: Optional[str] = None
+    username: Optional[str] = Field(None, min_length=3, max_length=60)
+    position: Optional[str] = Field(None, max_length=80)
     job_title: Optional[str] = Field(None, max_length=80)
     status: Optional[str] = None
     is_active: Optional[bool] = None
@@ -70,10 +77,16 @@ class StaffOverridesRequest(BaseModel):
 def _serialize_staff(db: Session, st: StaffMember) -> dict:
     cust = st.customer
     access = resolve_staff_access(db, cust, staff_obj=st)
+    allowed_modules = sorted(
+        {_PERMISSION_MODULE_MAP[c] for c in access["permissions"] if c in _PERMISSION_MODULE_MAP}
+    )
     return {
         "staff_id": st.staff_id,
         "customer_id": st.customer_id,
         "employee_code": st.employee_code,
+        "employee_id": st.employee_code,
+        "username": st.username,
+        "position": st.position or (st.role.name if st.role else st.job_title),
         "name": cust.name if cust else "Unknown",
         "email": cust.email if cust else "",
         "phone": cust.phone if cust else "",
@@ -88,12 +101,14 @@ def _serialize_staff(db: Session, st: StaffMember) -> dict:
         "status": st.status,
         "joined_at": st.joined_at,
         "last_active_at": st.last_active_at,
+        "last_login_at": st.last_login_at,
         "notes": st.notes,
         "overrides": [
             {"permission_code": ov.permission_code, "effect": ov.effect}
             for ov in (st.permission_overrides or [])
         ],
         "effective_permissions": access["permissions"],
+        "allowed_modules": allowed_modules,
     }
 
 
@@ -306,6 +321,15 @@ def create_staff_member(
     while db.query(StaffMember).filter(StaffMember.employee_code == emp_code).first():
         emp_code = f"EMP{uuid.uuid4().hex[:4].upper()}"
 
+    clean_username = payload.username.strip().lower() if payload.username else email.split("@")[0].lower()
+    clean_username = "".join(ch for ch in clean_username if ch.isalnum() or ch in ("_", ".", "-"))[:40]
+    if not clean_username:
+        clean_username = emp_code.lower()
+    if payload.username and db.query(StaffMember).filter(StaffMember.username == clean_username).first():
+        raise HTTPException(status_code=409, detail=f"Username '{clean_username}' is already taken.")
+    while db.query(StaffMember).filter(StaffMember.username == clean_username).first():
+        clean_username = f"{clean_username[:28]}_{uuid.uuid4().hex[:4]}"
+
     account_role = "admin" if role_obj.slug == "super_admin" else "staff"
     customer = Customer(
         customer_id=cust_id,
@@ -326,6 +350,8 @@ def create_staff_member(
         role_id=role_obj.role_id,
         department_id=dept_id,
         employee_code=emp_code,
+        username=clean_username,
+        position=(payload.position or role_obj.name).strip(),
         job_title=(payload.job_title or role_obj.name).strip(),
         status="active",
         joined_at=_utcnow_naive(),
@@ -403,6 +429,14 @@ def update_staff_member(
                 raise HTTPException(status_code=404, detail=f"Department {payload.department_id} not found.")
             staff.department_id = payload.department_id.strip()
 
+    if payload.username is not None:
+        clean_u = payload.username.strip().lower()
+        conflict = db.query(StaffMember).filter(StaffMember.username == clean_u, StaffMember.staff_id != staff.staff_id).first()
+        if conflict:
+            raise HTTPException(status_code=409, detail=f"Username '{clean_u}' is already in use.")
+        staff.username = clean_u
+    if payload.position is not None:
+        staff.position = payload.position.strip()
     if payload.job_title is not None:
         staff.job_title = payload.job_title.strip()
     if payload.notes is not None:

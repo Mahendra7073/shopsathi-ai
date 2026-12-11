@@ -37,7 +37,7 @@ erDiagram
 ## All `19` Relational Tables (`app/models.py`)
 
 - **Catalog & Analytics**: `products` (`PRD101`–`PRD200`), `product_views`
-- **Identity, Auth & Addresses**: `customers` (`password_hash`, `role`, `is_active`), `addresses` (`CASCADE`), `revoked_tokens` (`jti`)
+- **Identity, Auth & Addresses**: `customers` (`password_hash`, `role`, `is_active`), `staff_members` (`username`, `employee_code`, `position`, `last_login_at`, `role_id`, `status`), `addresses` (`CASCADE`), `revoked_tokens` (`jti`)
 - **Cart, Checkout & Orders**: `cart_items` (unique `(customer_id, product_id)`), `orders` (`subtotal`, `delivery_fee`, `amount`, `shipping_address`, `tracking_number`, `idempotency_key`), `order_items` (`CASCADE`)
 - **Payments & Demo Isolation**: `payments` (COD real records only), `demo_payment_attempts` (isolated `DEMO_SUCCESS` / `DEMO_FAILED` records)
 - **Post-Purchase Support**: `returns`, `refunds`, `support_tickets`, `audit_logs`

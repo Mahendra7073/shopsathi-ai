@@ -40,8 +40,8 @@ export async function renderLogin(container) {
           <!-- Sign In Form -->
           <form id="login-form" style="display:${initialMode === 'login' ? 'block' : 'none'};">
             <div class="form-group">
-              <label class="form-label" for="login-identifier">Email or Customer ID</label>
-              <input type="text" id="login-identifier" class="form-input" placeholder="e.g. mahendra.gurjar@shopsathi.ai or CUST101" required autocomplete="username">
+              <label class="form-label" for="login-identifier">Username, Email, or Employee/Customer ID</label>
+              <input type="text" id="login-identifier" class="form-input" placeholder="e.g. superadmin101, SA101, or mahendra.gurjar@shopsathi.ai" required autocomplete="username">
             </div>
             <div class="form-group" style="margin-top:var(--space-3);">
               <label class="form-label" for="login-password">Password</label>
@@ -81,7 +81,7 @@ export async function renderLogin(container) {
 
           <div>
             <div class="flex items-center justify-between gap-2" style="flex-wrap:wrap;">
-              <span class="text-secondary text-sm">Authorized admins and registered shoppers sign in using their credentials above.</span>
+              <span class="text-secondary text-sm">Customers, enterprise employees, and admins sign in using their assigned credentials above.</span>
               <button type="button" class="btn btn-ghost btn-sm" id="guest-browse-btn">Browse as Guest</button>
             </div>
           </div>
@@ -124,9 +124,14 @@ export async function renderLogin(container) {
     }
 
     showToast(`${welcomeVerb}, ${authRes.customer.name}!`, 'success');
+    const custRole = (authRes.customer.role || '').toLowerCase();
+    const isEnterpriseStaff =
+      custRole === 'admin' ||
+      custRole === 'staff' ||
+      (Array.isArray(authRes.customer.permissions) && authRes.customer.permissions.length > 0);
     if (redirectTarget) {
       window.location.hash = redirectTarget;
-    } else if ((authRes.customer.role || '').toLowerCase() === 'admin') {
+    } else if (isEnterpriseStaff) {
       window.location.hash = '/admin';
     } else {
       window.location.hash = '/';

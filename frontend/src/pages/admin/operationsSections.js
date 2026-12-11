@@ -41,9 +41,39 @@ export async function renderStaffRbacSection(body) {
     const canManageStaff = hasPermission('staff.manage');
     const canManageRoles = hasPermission('roles.manage');
     const me = getCurrentUser();
-    const isSuperAdminActor = Boolean(me && ((me.role || '').toLowerCase() === 'admin' || me.staff_role === 'super_admin'));
+    const isSuperAdminActor = Boolean(me && (me.is_super_admin || (me.role || '').toLowerCase() === 'admin' || me.staff_role === 'super_admin'));
     const assignableRoles = isSuperAdminActor ? roles : roles.filter((r) => r.slug !== 'super_admin');
     let selectedRole = roles.find((r) => r.slug !== 'super_admin') || roles[0] || null;
+    let staffQuery = '';
+    let staffRoleFilter = 'ALL';
+    let staffStatusFilter = 'ALL';
+
+    function getFilteredStaff() {
+      const q = staffQuery.trim().toLowerCase();
+      return staffList.filter((st) => {
+        if (staffRoleFilter !== 'ALL' && st.role_id !== staffRoleFilter) return false;
+        if (staffStatusFilter !== 'ALL') {
+          const isStActive = st.account_active && st.status !== 'inactive';
+          if (staffStatusFilter === 'active' && !isStActive) return false;
+          if (staffStatusFilter === 'inactive' && isStActive) return false;
+        }
+        if (!q) return true;
+        return [
+          st.name,
+          st.username,
+          st.employee_code,
+          st.position,
+          st.email,
+          st.role_name,
+        ].some((val) => String(val || '').toLowerCase().includes(q));
+      });
+    }
+
+    function formatModulesSummary(mods = []) {
+      if (!Array.isArray(mods) || mods.length === 0) return '—';
+      if (mods.length <= 3) return mods.join(', ');
+      return `${mods.slice(0, 3).join(', ')} +${mods.length - 3}`;
+    }
 
     function paint(roleIdToEdit = selectedRole?.role_id) {
       selectedRole = roles.find((r) => r.role_id === roleIdToEdit) || roles[0] || null;
@@ -53,19 +83,34 @@ export async function renderStaffRbacSection(body) {
         if (!groupedPerms[p.module]) groupedPerms[p.module] = [];
         groupedPerms[p.module].push(p);
       });
+      const filteredStaff = getFilteredStaff();
+      const predefinedDemoStaff = staffList.filter((st) => String(st.notes || '').includes('DEMO EMPLOYEE ACCOUNT') || ['SA101', 'ADM102', 'GM103', 'SM104', 'SE105', 'IM106', 'IE107', 'CSM108', 'CSA109', 'FM110', 'FE111', 'HRM112', 'HRE113', 'MKT114', 'BA115'].includes(st.employee_code));
 
       body.innerHTML = `
         <div class="ea-card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <div>
-              <h3 style="margin:0;">Staff Directory (${staffList.length})</h3>
-              <p style="margin:2px 0 0;font-size:0.82rem;color:var(--ea-muted);">15 enterprise roles · 31 granular permissions · Self-privilege escalation blocked server-side.</p>
+              <h3 style="margin:0;">Enterprise Staff Directory (${filteredStaff.length} / ${staffList.length})</h3>
+              <p style="margin:2px 0 0;font-size:0.82rem;color:var(--ea-muted);">15 enterprise roles · 31 granular permissions · Passwords are bcrypt-hashed and never exposed in API responses.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="search" id="ea-staff-search" class="ea-search-input" value="${escapeAttr(staffQuery)}" placeholder="Search name, @username, ID...">
+              <select id="ea-staff-role-filter" class="ea-select">
+                <option value="ALL">All Positions/Roles</option>
+                ${roles.map((r) => `<option value="${escapeAttr(r.role_id)}" ${staffRoleFilter === r.role_id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}
+              </select>
+              <select id="ea-staff-status-filter" class="ea-select">
+                <option value="ALL" ${staffStatusFilter === 'ALL' ? 'selected' : ''}>All Status</option>
+                <option value="active" ${staffStatusFilter === 'active' ? 'selected' : ''}>Active</option>
+                <option value="inactive" ${staffStatusFilter === 'inactive' ? 'selected' : ''}>Inactive</option>
+              </select>
             </div>
           </div>
 
           ${canManageStaff ? `
             <form id="ea-create-staff-form" class="ea-form-grid" style="margin-bottom:14px;padding:12px;border:1px solid var(--ea-border);border-radius:10px;">
               <input class="ea-search-input" name="name" placeholder="Full Name" required>
+              <input class="ea-search-input" name="username" placeholder="Username (e.g. opslead116)">
               <input class="ea-search-input" name="email" type="email" placeholder="Staff Email" required>
               <input class="ea-search-input" name="phone" placeholder="10-digit Phone" required>
               <input class="ea-search-input" name="password" type="password" placeholder="Initial Password (min 6)" required>
@@ -76,26 +121,35 @@ export async function renderStaffRbacSection(body) {
                 <option value="">Department (Optional)</option>
                 ${depts.map((d) => `<option value="${escapeAttr(d.department_id)}">${escapeHtml(d.name)}</option>`).join('')}
               </select>
-              <input class="ea-search-input" name="job_title" placeholder="Job Title">
+              <input class="ea-search-input" name="position" placeholder="Position Title">
               <button type="submit" class="btn btn-primary btn-sm">+ Create Staff User</button>
             </form>` : ''}
 
           <div class="ea-table-wrap">
             <table class="ea-table">
-              <thead><tr><th>Code</th><th>Name / Email</th><th>Role</th><th>Department</th><th>Perms</th><th>Status</th><th>Manage</th></tr></thead>
+              <thead><tr><th>Employee ID</th><th>Username &amp; Name</th><th>Position / Assigned Role</th><th>Department</th><th>Allowed Modules</th><th>Last Login</th><th>Status</th><th>Manage</th></tr></thead>
               <tbody>
-                ${staffList.map((st) => `
+                ${filteredStaff.map((st) => `
                   <tr>
-                    <td><strong>${escapeHtml(st.employee_code)}</strong><br><small>${escapeHtml(st.staff_id)}</small></td>
-                    <td><strong>${escapeHtml(st.name)}</strong><br><small style="color:var(--ea-muted);">${escapeHtml(st.email)}</small></td>
+                    <td><strong>${escapeHtml(st.employee_code)}</strong><br><small style="color:var(--ea-muted);">${escapeHtml(st.staff_id)}</small></td>
                     <td>
+                      <strong>${escapeHtml(st.name)}</strong><br>
+                      <small style="color:var(--ea-muted);">${st.username ? `<code>@${escapeHtml(st.username)}</code> · ` : ''}${escapeHtml(st.email)}</small>
+                    </td>
+                    <td>
+                      <div style="font-size:0.82rem;font-weight:600;margin-bottom:3px;">${escapeHtml(st.position || st.role_name)}</div>
                       ${canManageStaff && (isSuperAdminActor || st.role_slug !== 'super_admin') ? `
                         <select class="ea-select ea-staff-role-select" data-staff="${escapeAttr(st.staff_id)}">
                           ${assignableRoles.map((r) => `<option value="${escapeAttr(r.role_id)}" ${st.role_id === r.role_id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}
                         </select>` : escapeHtml(st.role_name)}
                     </td>
                     <td>${escapeHtml(st.department_name || '—')}</td>
-                    <td>${st.effective_permissions.length}</td>
+                    <td>
+                      <span title="${escapeAttr((st.allowed_modules || []).join(', '))}" style="font-size:0.78rem;">
+                        ${escapeHtml(formatModulesSummary(st.allowed_modules))} (${st.effective_permissions.length} perms)
+                      </span>
+                    </td>
+                    <td><small style="color:var(--ea-muted);">${st.last_login_at ? escapeHtml(String(st.last_login_at).slice(0, 16).replace('T', ' ')) : 'Never'}</small></td>
                     <td><span class="badge ${st.account_active && st.status !== 'inactive' ? 'badge-success' : 'badge-danger'}">${escapeHtml(st.status)}</span></td>
                     <td>
                       ${canManageStaff ? `
@@ -103,11 +157,36 @@ export async function renderStaffRbacSection(body) {
                           ${st.account_active ? 'Deactivate' : 'Activate'}
                         </button>` : '—'}
                     </td>
-                  </tr>`).join('')}
+                  </tr>`).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--ea-muted);">No matching staff accounts found.</td></tr>`}
               </tbody>
             </table>
           </div>
         </div>
+
+        ${isSuperAdminActor ? `
+          <div class="ea-card" id="ea-demo-employee-accounts">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div>
+                <h3 style="margin:0;">DEMO EMPLOYEE ACCOUNTS <span class="badge badge-warning" style="margin-left:6px;">DEMO ONLY · SUPER ADMIN</span></h3>
+                <p style="margin:2px 0 0;font-size:0.82rem;color:var(--ea-muted);">Predefined 15 enterprise positions for demonstrations and viva review. Stored passwords and hashes are never displayed.</p>
+              </div>
+            </div>
+            <div class="ea-table-wrap">
+              <table class="ea-table">
+                <thead><tr><th>Position</th><th>Username</th><th>Employee ID</th><th>Status</th><th>Allowed Modules</th></tr></thead>
+                <tbody>
+                  ${predefinedDemoStaff.map((st) => `
+                    <tr>
+                      <td><strong>${escapeHtml(st.position || st.role_name)}</strong></td>
+                      <td><code>${escapeHtml(st.username || '—')}</code></td>
+                      <td><span class="badge badge-info">${escapeHtml(st.employee_code)}</span></td>
+                      <td><span class="badge ${st.account_active && st.status !== 'inactive' ? 'badge-success' : 'badge-danger'}">${escapeHtml(st.status)}</span></td>
+                      <td style="font-size:0.78rem;">${escapeHtml((st.allowed_modules || []).join(', ') || '—')}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>` : ''}
 
         <div class="ea-card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
@@ -143,6 +222,27 @@ export async function renderStaffRbacSection(body) {
             </form>` : ''}
         </div>`;
 
+      document.getElementById('ea-staff-search')?.addEventListener('input', (e) => {
+        const pos = e.target.selectionStart || 0;
+        staffQuery = e.target.value;
+        paint(selectedRole?.role_id);
+        const inp = document.getElementById('ea-staff-search');
+        if (inp) {
+          inp.focus();
+          try { inp.setSelectionRange(pos, pos); } catch {}
+        }
+      });
+
+      document.getElementById('ea-staff-role-filter')?.addEventListener('change', (e) => {
+        staffRoleFilter = e.target.value;
+        paint(selectedRole?.role_id);
+      });
+
+      document.getElementById('ea-staff-status-filter')?.addEventListener('change', (e) => {
+        staffStatusFilter = e.target.value;
+        paint(selectedRole?.role_id);
+      });
+
       document.getElementById('ea-rbac-role-picker')?.addEventListener('change', (e) => {
         paint(e.target.value);
       });
@@ -166,12 +266,13 @@ export async function renderStaffRbacSection(body) {
         try {
           await createAdminStaffMember({
             name: String(fd.get('name') || ''),
+            username: String(fd.get('username') || '').trim() || undefined,
             email: String(fd.get('email') || ''),
             phone: String(fd.get('phone') || ''),
             password: String(fd.get('password') || ''),
             role_id: String(fd.get('role_id') || ''),
             department_id: String(fd.get('department_id') || '') || undefined,
-            job_title: String(fd.get('job_title') || '') || undefined,
+            position: String(fd.get('position') || '').trim() || undefined,
           });
           showToast('Staff account created.', 'success');
           await renderStaffRbacSection(body);

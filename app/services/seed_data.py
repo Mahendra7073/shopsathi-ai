@@ -94,6 +94,11 @@ def _ensure_column_migrations(target_engine) -> None:
             "internal_notes": "text",
             "resolved_at": "datetime",
         },
+        "staff_members": {
+            "username": "str",
+            "position": "str",
+            "last_login_at": "datetime",
+        },
     }
     index_specs = [
         ("orders", "ix_orders_payment", "(payment_method, payment_status)"),
@@ -101,6 +106,7 @@ def _ensure_column_migrations(target_engine) -> None:
         ("support_tickets", "ix_tickets_cust_status", "(customer_id, status)"),
         ("support_tickets", "ix_tickets_category", "(category)"),
         ("whatsapp_messages", "ix_wa_msg_dir_created", "(direction, created_at)"),
+        ("staff_members", "ix_staff_username_lookup", "(username)"),
     ]
     insp = inspect(target_engine)
     with target_engine.begin() as conn:

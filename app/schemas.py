@@ -75,8 +75,13 @@ class CustomerResponse(CustomerBase):
     is_active: bool = True
     created_at: Optional[datetime] = None
     staff_id: Optional[str] = None
+    username: Optional[str] = None
+    employee_id: Optional[str] = None
+    position: Optional[str] = None
     staff_role: Optional[str] = None
     staff_role_name: Optional[str] = None
+    is_super_admin: bool = False
+    last_login_at: Optional[datetime] = None
     permissions: List[str] = []
 
     model_config = ConfigDict(from_attributes=True)
@@ -106,7 +111,7 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    identifier: str = Field(..., min_length=3, description="Email address or Customer ID (e.g. CUST101)")
+    identifier: str = Field(..., min_length=3, description="Username, email address, Employee ID (e.g. SA101), or Customer ID (e.g. CUST101)")
     password: str = Field(..., min_length=1, max_length=72)
 
 

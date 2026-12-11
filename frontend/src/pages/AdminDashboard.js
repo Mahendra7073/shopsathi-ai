@@ -230,7 +230,11 @@ export async function renderAdminDashboard(container) {
     }
 
     const user = getCurrentUser();
-    const roleLabel = rbacMe?.role_name || user?.staff_role_name || (user?.role === 'admin' ? 'Super Admin' : 'Staff');
+    const positionLabel = rbacMe?.position || user?.position || rbacMe?.role_name || user?.staff_role_name || (user?.role === 'admin' ? 'Super Admin' : 'Staff');
+    const roleLabel = rbacMe?.role_name || user?.staff_role_name || positionLabel;
+    const empCodeLabel = rbacMe?.employee_id || user?.employee_id || '';
+    const empUsernameLabel = rbacMe?.username || user?.username || '';
+    const empPermsCount = (rbacMe?.permissions || user?.permissions || []).length;
     const kpis = enterpriseOverview?.kpis || {};
     const trail = findActiveNavLabel();
     const activeTitle = trail.split(' / ').pop() || 'Overview';
@@ -243,7 +247,8 @@ export async function renderAdminDashboard(container) {
           <div class="ea-sidebar-header">
             <div class="ea-brand-text">
               <div class="ea-brand-title">ShopSathi Enterprise</div>
-              <div class="ea-brand-sub">${escapeHtml(roleLabel)}</div>
+              <div class="ea-brand-sub">${escapeHtml(positionLabel)}${empCodeLabel ? ` · ${escapeHtml(empCodeLabel)}` : ''}</div>
+              ${user?.name ? `<div style="font-size:0.72rem;opacity:0.78;margin-top:2px;">${escapeHtml(user.name)}${empUsernameLabel ? ` (@${escapeHtml(empUsernameLabel)})` : ''}</div>` : ''}
             </div>
             <button type="button" class="ea-icon-btn" id="ea-collapse-sidebar" title="Toggle sidebar" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.12);">☰</button>
           </div>
@@ -309,6 +314,18 @@ export async function renderAdminDashboard(container) {
             </div>` : ''}
 
           <div class="ea-content">
+            <div id="ea-employee-identity-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;margin-bottom:14px;border:1px solid var(--ea-border);border-radius:10px;background:var(--ea-surface-alt);font-size:0.84rem;">
+              <div>
+                <strong>${escapeHtml(user?.name || 'Enterprise Staff')}</strong>
+                ${empCodeLabel ? ` · <span class="badge badge-info">${escapeHtml(empCodeLabel)}</span>` : ''}
+                ${empUsernameLabel ? ` · <code>@${escapeHtml(empUsernameLabel)}</code>` : ''}
+                · Position: <strong>${escapeHtml(positionLabel)}</strong>
+              </div>
+              <div style="color:var(--ea-muted);font-size:0.8rem;">
+                Role: <strong>${escapeHtml(roleLabel)}</strong> · ${empPermsCount} Active Permissions
+              </div>
+            </div>
+
             <!-- Executive KPI Strip (Preserves legacy #admin-kpi-grid IDs + delta comparison) -->
             <section class="ea-kpi-grid" id="admin-kpi-grid">
               <div class="ea-kpi-card">

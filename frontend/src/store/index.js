@@ -83,6 +83,12 @@ export function isAdmin() {
   return r === 'admin' || r === 'staff' || (Array.isArray(user.permissions) && user.permissions.length > 0);
 }
 
+export function isSuperAdmin() {
+  const user = getCurrentUser();
+  if (!isAdmin() || !user) return false;
+  return Boolean(user.is_super_admin) || user.staff_role === 'super_admin' || (user.role || '').toLowerCase() === 'admin';
+}
+
 export function hasPermission(code) {
   const user = getCurrentUser();
   if (!isAdmin() || !user) return false;

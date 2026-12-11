@@ -33,8 +33,11 @@ export function renderHeader() {
     const admin = isAdmin();
     const user = getCurrentUser();
 
+    const adminLabelTitle = user?.employee_id
+      ? `Admin Dashboard (${user.position || user.staff_role_name || 'Staff'} · ${user.employee_id})`
+      : 'Admin Dashboard';
     const adminNavLink = admin
-      ? `<a href="#/admin" class="btn btn-outline btn-sm header-admin-btn" title="Admin Dashboard">Admin</a>`
+      ? `<a href="#/admin" class="btn btn-outline btn-sm header-admin-btn" title="${escapeAttr(adminLabelTitle)}">Admin</a>`
       : '';
 
     const accountHtml = authed

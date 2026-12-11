@@ -16,6 +16,11 @@ When `seed_db()` initializes `shopsathi.db`, it creates `100` products (`PRD101`
 | `CUST104` | `kailash@shopsathi.ai` | `ShopSathi@123` | `customer` | Multi-order history verification |
 | `CUST105` | Guest Session | — | `guest` | Unauthenticated catalog browsing (`401` on private endpoints) |
 
+### 15 Predefined DEMO EMPLOYEE ACCOUNTS (`#/login` -> `#/admin`)
+
+Employees sign in with their normalized **Username**, **Employee ID**, or email (see full credential & module matrix in [`docs/DEMO_EMPLOYEE_ACCOUNTS.md`](../DEMO_EMPLOYEE_ACCOUNTS.md)):
+- `superadmin101` (`SA101`, Super Admin), `admin102` (`ADM102`, Admin — strictly non-Super-Admin), `generalmanager103` (`GM103`), `salesmanager104` (`SM104`), `salesexecutive105` (`SE105`), `inventorymanager106` (`IM106`), `inventoryexecutive107` (`IE107`), `supportmanager108` (`CSM108`), `supportagent109` (`CSA109`), `financemanager110` (`FM110`), `financeexecutive111` (`FE111`), `hrmanager112` (`HRM112`), `hrexecutive113` (`HRE113`), `marketingmanager114` (`MKT114`), `businessanalyst115` (`BA115`).
+
 ---
 
 ## Core Order Scenarios

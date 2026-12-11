@@ -258,17 +258,17 @@ For zero-cost cloud hosting using **Render Free Web Service** + **Neon Free Post
 
 ---
 
-## 12. Demo Evaluation Accounts (Local Seed Defaults)
+## 12. Demo Evaluation & Employee Accounts (DEMO ONLY)
 
-> Seeded strictly for local evaluation using default passwords from [`.env.example`](.env.example). **Never retain default credentials or sample secrets in public production deployments.**
+> Seeded strictly for local/academic evaluation (`DEMO_CUSTOMER_PASSWORD` / `ADMIN_DEMO_PASSWORD` in [`.env.example`](.env.example), plus the 15 predefined **DEMO EMPLOYEE ACCOUNTS** in [`docs/DEMO_EMPLOYEE_ACCOUNTS.md`](docs/DEMO_EMPLOYEE_ACCOUNTS.md)). **Passwords are bcrypt-hashed in DB and never returned by APIs.**
 
-| Customer ID | Login Email | Seeded Password Default | Role | Purpose |
+| Account Type | Login Identifier (`username` / `ID` / `email`) | Default Demo Password | Access Scope | Purpose |
 |---|---|---|---|---|
-| `CUST101` | `mahendra.gurjar@shopsathi.ai` | `ShopSathi@123` (`DEMO_CUSTOMER_PASSWORD`) | `customer` | Primary shopper (`ORD1001`, address `ADDR101`) |
-| `CUST102` | `admin@shopsathi.ai` | `Admin@123` (`ADMIN_DEMO_PASSWORD`) | `admin` | Administrator access to `#/admin` & `/admin/*` |
-| `CUST103` | `hr@shopsathi.ai` | `ShopSathi@123` | `customer` | Eligible return (`ORD1003`) & ticket verification |
-| `CUST104` | `kailash@shopsathi.ai` | `ShopSathi@123` | `customer` | Order history testing |
-| `CUST105` | Guest Browse | — | `guest` | Catalog browsing only (`401` on protected routes) |
+| **Customer** | `CUST101` / `mahendra.gurjar@shopsathi.ai` | `ShopSathi@123` | `customer` | Primary shopper (`ORD1001`, address `ADDR101`) |
+| **Legacy Super Admin** | `CUST102` / `admin@shopsathi.ai` | `Admin@123` (`ADMIN_DEMO_PASSWORD`) | `Super Admin` | Preserved bootstrap Super Admin (`EMP001`) |
+| **Customer** | `CUST103` / `hr@shopsathi.ai` | `ShopSathi@123` | `customer` | Eligible return (`ORD1003`) & ticket verification |
+| **Enterprise Employees (`15`)** | `superadmin101` (`SA101`), `admin102` (`ADM102`), ..., `businessanalyst115` (`BA115`) | See [`docs/DEMO_EMPLOYEE_ACCOUNTS.md`](docs/DEMO_EMPLOYEE_ACCOUNTS.md) | `15` RBAC Roles | Unified login for `#/admin` (role-restricted) & storefront shopping |
+| **Guest Session** | `CUST105` (Browse as Guest) | — | `guest` | Catalog browsing only (`401` on protected routes) |
 
 ---
 
@@ -277,13 +277,14 @@ For zero-cost cloud hosting using **Render Free Web Service** + **Neon Free Post
 - **Interactive Swagger UI**: `/docs` (OpenAPI 3.0) & `/redoc` across all **`16` FastAPI routers** (`health`, `auth`, `products`, `cart`, `orders`, `payments`, `customers`, `returns`, `refunds`, `support`, `ai`, `whatsapp`, `admin`, `admin_rbac`, `admin_enterprise`, `analytics`), mirrored under `/api/*`.
 - **Written Endpoint Reference**: [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md)
 
-### Verified Automated Test Suites (`235 / 235` Checks Across Backend, QA & E2E)
+### Verified Automated Test Suites (`246 / 246` Checks Across Backend, QA & E2E)
 
 | Suite | Command | Verified Result | Notes |
 |---|---|---|---|
-| **Backend Pytest Suite** | `python -m pytest tests/ -v` | **130 / 130 passed** | Covers Catalog, Auth/JWT, Checkout/Payments (`4`), Enterprise Admin & 15-Role RBAC (`5`), PostgreSQL (`5`), Prod Storage (`5`), AI (`9`), Security & Analytics (`6`), WhatsApp & Support |
+| **Backend Pytest Suite** | `python -m pytest tests/ -v` | **138 / 138 passed** | Covers Catalog, Auth/JWT, 15 Employee Identities & RBAC (`8`), Checkout/Payments (`4`), Enterprise Admin (`5`), PostgreSQL (`5`), Prod Storage (`5`), AI (`9`), Security & Analytics (`6`), WhatsApp & Support |
 | **Frontend AI & Voice QA** | `cd frontend && npm test` | **55 / 55 passed** | English/Hindi/Hinglish intents, `401`/`403` guards, W3C TTS & latency |
 | **Backend API Smoke Suite** | `python scripts/smoke_test.py` | **10 / 10 passed** | Health, `100` SKUs/`52` orders integrity, isolation & RBAC-protected `/analytics/summary` |
+| **Playwright Employee & RBAC E2E** | `node frontend/tests/e2e_employee_rbac.mjs` | **3 / 3 passed** | Unified username/Employee ID login, role-restricted sidebar, Staff search/`DEMO EMPLOYEE ACCOUNTS` & storefront shopping |
 | **Playwright Enterprise Admin E2E** | `node frontend/tests/e2e_enterprise_admin.mjs` | **6 / 6 passed** | 17 tabs, 16 SVG charts, Dark/Light theme, custom dates & `375px`/`768px`/`1280px` drawer checks |
 | **Playwright Storefront E2E** | `node frontend/tests/e2e_storefront.mjs` | **8 / 8 passed** | `1440px` to `320px` responsiveness & zero JS errors |
 | **Playwright Phase 2 E2E** | `node frontend/tests/e2e_phase2.mjs` | **10 / 10 passed** | Registration, cart sync, atomic checkout & Admin RBAC |
