@@ -452,11 +452,8 @@ def admin_update_order_status(
             now = utcnow_naive()
             order.delivered_date = now
             order.expected_delivery = f"Delivered on {now.strftime('%d %b %Y')}"
-            if (order.payment_method or "cod") == "cod":
-                order.payment_status = "Paid"
-                if order.payment:
-                    order.payment.status = "Paid"
-                    order.payment.updated_at = now
+            if (order.payment_method or "cod").lower() == "cod":
+                _sync_cod_payment_record(db, order, "Paid", now)
 
         order.status = target_status
 
@@ -559,6 +556,39 @@ def admin_toggle_customer_status(
     }
 
 
+def _sync_cod_payment_record(db: Session, order: Order, target_pay: str, now) -> Payment:
+    """Safely updates or creates exactly one COD Payment record within the caller's transaction."""
+    order.payment_status = target_pay
+    if not order.payment_reference:
+        order.payment_reference = f"COD-{order.order_id}"
+    order.updated_at = now
+
+    payment = db.query(Payment).filter(Payment.order_id == order.order_id).first()
+    if payment:
+        payment.status = target_pay
+        if not payment.transaction_ref:
+            payment.transaction_ref = order.payment_reference
+        payment.updated_at = now
+        return payment
+
+    payment = Payment(
+        payment_id=f"PAY{uuid.uuid4().hex[:8].upper()}",
+        order_id=order.order_id,
+        customer_id=order.customer_id,
+        provider="cod",
+        method="cod",
+        amount=float(order.amount),
+        currency="INR",
+        status=target_pay,
+        transaction_ref=order.payment_reference,
+        created_at=now,
+        updated_at=now,
+    )
+    db.add(payment)
+    db.flush()
+    return payment
+
+
 @router.patch("/orders/{order_id}/payment", response_model=OrderResponse, summary="Mark COD payment Pending or Collected (Paid)")
 def admin_update_cod_payment(
     order_id: str,
@@ -595,31 +625,7 @@ def admin_update_cod_payment(
         )
 
     now = utcnow_naive()
-    order.payment_status = target_pay
-    if not order.payment_reference:
-        order.payment_reference = f"COD-{order.order_id}"
-    order.updated_at = now
-
-    payment = db.query(Payment).filter(Payment.order_id == order.order_id).first()
-    if payment:
-        payment.status = target_pay
-        payment.updated_at = now
-    else:
-        db.add(
-            Payment(
-                payment_id=f"PAY{uuid.uuid4().hex[:8].upper()}",
-                order_id=order.order_id,
-                customer_id=order.customer_id,
-                provider="cod",
-                method="cod",
-                amount=float(order.amount),
-                currency="INR",
-                status=target_pay,
-                transaction_ref=order.payment_reference,
-                created_at=now,
-                updated_at=now,
-            )
-        )
+    _sync_cod_payment_record(db, order, target_pay, now)
 
     db.commit()
     db.refresh(order)

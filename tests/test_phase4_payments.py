@@ -210,3 +210,264 @@ def test_demo_online_payment_isolation_no_fake_paid_and_no_credentials(client):
     )
     assert verify_rej.status_code == 400
     assert client.get(f"/orders/{real_oid}", headers=cust1_headers).json()["payment_status"] == "Pending"
+
+
+def test_fresh_demo_seed_payment_consistency_and_idempotency(tmp_path):
+    from sqlalchemy import create_engine
+    from sqlalchemy.dialects import postgresql
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.schema import CreateTable
+
+    from app.core.database import Base
+    from app.models import Customer, Order, Payment
+    from app.services.seed_data import seed_db
+
+    # Verify Payment table DDL compiles cleanly for PostgreSQL
+    pg_ddl = str(CreateTable(Payment.__table__).compile(dialect=postgresql.dialect()))
+    assert "UNIQUE (order_id)" in pg_ddl
+    assert "ON DELETE CASCADE" in pg_ddl
+
+    fresh_db_path = tmp_path / "fresh_seed.db"
+    fresh_engine = create_engine(f"sqlite:///{fresh_db_path}", connect_args={"check_same_thread": False})
+    FreshSession = sessionmaker(autocommit=False, autoflush=False, bind=fresh_engine)
+
+    try:
+        sess1 = FreshSession()
+        seed_db(db_engine=fresh_engine, db_session=sess1)
+        sess1.close()
+
+        check_db = FreshSession()
+        try:
+            orders = check_db.query(Order).all()
+            payments = check_db.query(Payment).all()
+            assert len(orders) == 52
+            assert len(payments) == 52
+
+            pay_by_oid = {p.order_id: p for p in payments}
+            assert len(pay_by_oid) == 52
+            for o in orders:
+                p = pay_by_oid[o.order_id]
+                assert p.provider == "cod"
+                assert p.method == "cod"
+                assert p.amount == float(o.amount)
+                assert p.status == o.payment_status
+                assert p.transaction_ref == f"COD-{o.order_id}"
+
+            assert pay_by_oid["ORD1001"].status == "Pending"
+            assert pay_by_oid["ORD1002"].status == "Paid"
+            assert pay_by_oid["ORD1048"].status == "Refunded"
+        finally:
+            check_db.close()
+
+        # Re-running seed_db() on already-seeded DB must be idempotent (no duplicates)
+        sess2 = FreshSession()
+        seed_db(db_engine=fresh_engine, db_session=sess2)
+        sess2.close()
+
+        recheck_db = FreshSession()
+        try:
+            assert recheck_db.query(Order).count() == 52
+            assert recheck_db.query(Payment).count() == 52
+        finally:
+            recheck_db.close()
+    finally:
+        fresh_engine.dispose()
+
+    # Existing populated DB without Payment rows must NOT be automatically backfilled on startup
+    existing_db_path = tmp_path / "existing_prod_like.db"
+    existing_engine = create_engine(f"sqlite:///{existing_db_path}", connect_args={"check_same_thread": False})
+    ExistingSession = sessionmaker(autocommit=False, autoflush=False, bind=existing_engine)
+    try:
+        Base.metadata.create_all(bind=existing_engine)
+        es = ExistingSession()
+        es.add(
+            Customer(
+                customer_id="CUST901",
+                name="Existing Prod Customer",
+                phone="9876540000",
+                email="existing.prod@example.com",
+                role="customer",
+                is_active=True,
+            )
+        )
+        es.add(
+            Order(
+                order_id="ORD9001",
+                customer_id="CUST901",
+                product_id="PRD101",
+                quantity=1,
+                amount=4999.0,
+                status="Confirmed",
+                payment_method="cod",
+                payment_status="Pending",
+            )
+        )
+        es.commit()
+        es.close()
+
+        es_seed = ExistingSession()
+        seed_db(db_engine=existing_engine, db_session=es_seed)
+        es_seed.close()
+
+        verify_es = ExistingSession()
+        try:
+            assert verify_es.query(Order).filter(Order.order_id == "ORD9001").first() is not None
+            assert verify_es.query(Payment).count() == 0
+        finally:
+            verify_es.close()
+    finally:
+        existing_engine.dispose()
+
+
+def test_payment_lifecycle_checkout_delivered_cancel_and_demo_isolation(client):
+    from app.models import DemoPaymentAttempt, Payment
+    from tests.conftest import TestingSessionLocal
+
+    _, cust_headers = _register_and_get_headers(client, "paylifecycle")
+    _, admin_headers = _login_admin(client)
+
+    # 1. COD checkout creates exactly one Pending Payment row
+    co1 = client.post(
+        "/orders/checkout",
+        json={
+            "payment_method": "cod",
+            "idempotency_key": f"pay-life-1-{uuid.uuid4().hex}",
+            "items": [{"product_id": "PRD101", "quantity": 1}],
+            "shipping_address": _sample_address(),
+        },
+        headers=cust_headers,
+    )
+    assert co1.status_code == 201, co1.text
+    oid1 = co1.json()["order_id"]
+
+    db = TestingSessionLocal()
+    try:
+        rows1 = db.query(Payment).filter(Payment.order_id == oid1).all()
+        assert len(rows1) == 1
+        assert rows1[0].status == "Pending"
+        assert rows1[0].provider == "cod"
+        assert rows1[0].method == "cod"
+        assert rows1[0].transaction_ref == f"COD-{oid1}"
+        assert rows1[0].amount == co1.json()["amount"]
+    finally:
+        db.close()
+
+    # 2. Admin Delivered updates existing Payment row to Paid without duplicates
+    for next_status in ("Shipped", "Out for Delivery", "Delivered"):
+        st_res = client.patch(
+            f"/admin/orders/{oid1}/status",
+            json={"status": next_status},
+            headers=admin_headers,
+        )
+        assert st_res.status_code == 200, st_res.text
+
+    db = TestingSessionLocal()
+    try:
+        rows1_after = db.query(Payment).filter(Payment.order_id == oid1).all()
+        assert len(rows1_after) == 1
+        assert rows1_after[0].status == "Paid"
+    finally:
+        db.close()
+
+    # 3. Admin Delivered on an order missing a Payment row creates exactly one Paid Payment row
+    co2 = client.post(
+        "/orders/checkout",
+        json={
+            "payment_method": "cod",
+            "idempotency_key": f"pay-life-2-{uuid.uuid4().hex}",
+            "items": [{"product_id": "PRD101", "quantity": 1}],
+            "shipping_address": _sample_address(),
+        },
+        headers=cust_headers,
+    )
+    assert co2.status_code == 201
+    oid2 = co2.json()["order_id"]
+
+    # Simulate a legacy/unseeded COD order lacking a Payment row
+    db = TestingSessionLocal()
+    try:
+        db.query(Payment).filter(Payment.order_id == oid2).delete(synchronize_session=False)
+        db.commit()
+        assert db.query(Payment).filter(Payment.order_id == oid2).count() == 0
+    finally:
+        db.close()
+
+    for next_status in ("Shipped", "Delivered"):
+        st_res2 = client.patch(
+            f"/admin/orders/{oid2}/status",
+            json={"status": next_status},
+            headers=admin_headers,
+        )
+        assert st_res2.status_code == 200, st_res2.text
+    assert st_res2.json()["payment_status"] == "Paid"
+
+    db = TestingSessionLocal()
+    try:
+        rows2 = db.query(Payment).filter(Payment.order_id == oid2).all()
+        assert len(rows2) == 1
+        assert rows2[0].status == "Paid"
+        assert rows2[0].transaction_ref == f"COD-{oid2}"
+    finally:
+        db.close()
+
+    # 4. Cancellation updates Pending Payment -> Cancelled, and Paid Payment -> Refunded
+    co3 = client.post(
+        "/orders/checkout",
+        json={
+            "payment_method": "cod",
+            "idempotency_key": f"pay-life-3-{uuid.uuid4().hex}",
+            "items": [{"product_id": "PRD101", "quantity": 1}],
+            "shipping_address": _sample_address(),
+        },
+        headers=cust_headers,
+    )
+    oid3 = co3.json()["order_id"]
+    assert client.post(f"/orders/{oid3}/cancel", headers=cust_headers).status_code == 200
+
+    co4 = client.post(
+        "/orders/checkout",
+        json={
+            "payment_method": "cod",
+            "idempotency_key": f"pay-life-4-{uuid.uuid4().hex}",
+            "items": [{"product_id": "PRD101", "quantity": 1}],
+            "shipping_address": _sample_address(),
+        },
+        headers=cust_headers,
+    )
+    oid4 = co4.json()["order_id"]
+    assert (
+        client.patch(
+            f"/admin/orders/{oid4}/payment",
+            json={"payment_status": "Paid"},
+            headers=admin_headers,
+        ).status_code
+        == 200
+    )
+    assert client.post(f"/orders/{oid4}/cancel", headers=cust_headers).status_code == 200
+
+    db = TestingSessionLocal()
+    try:
+        p3 = db.query(Payment).filter(Payment.order_id == oid3).all()
+        p4 = db.query(Payment).filter(Payment.order_id == oid4).all()
+        assert len(p3) == 1 and p3[0].status == "Cancelled"
+        assert len(p4) == 1 and p4[0].status == "Refunded"
+
+        # 5. Demo online payment must NOT create any row in real payments table
+        real_pay_before = db.query(Payment).count()
+        demo_before = db.query(DemoPaymentAttempt).count()
+    finally:
+        db.close()
+
+    demo_res = client.post(
+        "/payments/demo/simulate",
+        json={"channel": "demo_upi", "outcome": "success", "amount": 2500.0},
+        headers=cust_headers,
+    )
+    assert demo_res.status_code == 201
+
+    db = TestingSessionLocal()
+    try:
+        assert db.query(Payment).count() == real_pay_before
+        assert db.query(DemoPaymentAttempt).count() == demo_before + 1
+    finally:
+        db.close()

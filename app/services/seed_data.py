@@ -9,11 +9,10 @@ from app.models import (
     Customer,
     Address,
     Order,
-    OrderItem,
+    Payment,
     ReturnRequest,
     Refund,
     SupportTicket,
-    AuditLog,
 )
 from app.services.catalog_seed import get_100_catalog_products
 
@@ -389,6 +388,7 @@ def seed_db(db_engine=None, db_session=None):
                     status=stat,
                     payment_method="cod",
                     payment_status=pstatus,
+                    payment_reference=f"COD-{oid}",
                     shipping_address=default_addr_json,
                     order_date=odate,
                     expected_delivery=exp_del,
@@ -396,6 +396,28 @@ def seed_db(db_engine=None, db_session=None):
                 )
             )
         db.add_all(orders)
+        db.flush()
+
+        existing_pay_oids = {row[0] for row in db.query(Payment.order_id).all()}
+        payments = [
+            Payment(
+                payment_id=f"PAY{o.order_id[3:]}",
+                order_id=o.order_id,
+                customer_id=o.customer_id,
+                provider="cod",
+                method="cod",
+                amount=float(o.amount),
+                currency="INR",
+                status=o.payment_status or "Pending",
+                transaction_ref=o.payment_reference or f"COD-{o.order_id}",
+                created_at=o.order_date,
+                updated_at=o.delivered_date or o.order_date,
+            )
+            for o in orders
+            if o.order_id not in existing_pay_oids
+        ]
+        if payments:
+            db.add_all(payments)
 
         refunds = [
             Refund(
