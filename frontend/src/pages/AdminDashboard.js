@@ -23,6 +23,7 @@ import {
   getAdminRbacMe,
   getAdminWhatsAppOverview,
   getEnterpriseOverview,
+  logoutAccount,
   markAllAdminNotificationsRead,
   retryAdminWhatsAppMessage,
   updateAdminCodPayment,
@@ -32,12 +33,15 @@ import {
   updateAdminProductStock,
 } from '../services/api.js';
 import {
+  clearCart,
+  getAuthToken,
   getCurrentUser,
   hasAnyPermission,
   hasPermission,
   isAdmin,
   isAuthenticated,
   logout,
+  setCurrentUser,
 } from '../store/index.js';
 import { showToast } from '../components/common/Toast.js';
 import { escapeHtml, escapeAttr } from '../utils/html.js';
@@ -184,6 +188,29 @@ export async function renderAdminDashboard(container) {
       getAdminRbacMe().catch(() => null),
       getAdminNotifications().catch(() => ({ unread_count: 0, items: [] })),
     ]);
+
+    // Synchronize stored user identity strictly with JWT-verified backend /admin/rbac/me
+    if (rbacMe?.customer_id) {
+      const existing = getCurrentUser();
+      const sameAccount = existing && existing.customer_id === rbacMe.customer_id;
+      setCurrentUser({
+        ...(sameAccount ? existing : {}),
+        customer_id: rbacMe.customer_id,
+        name: rbacMe.name,
+        email: rbacMe.email,
+        role: rbacMe.is_super_admin ? 'admin' : 'staff',
+        is_active: true,
+        staff_id: rbacMe.staff_id,
+        username: rbacMe.username,
+        employee_id: rbacMe.employee_id,
+        position: rbacMe.position,
+        staff_role: rbacMe.role_slug,
+        staff_role_name: rbacMe.role_name,
+        is_super_admin: Boolean(rbacMe.is_super_admin),
+        last_login_at: rbacMe.last_login_at,
+        permissions: Array.isArray(rbacMe.permissions) ? rbacMe.permissions : [],
+      });
+    }
   } catch (err) {
     container.innerHTML = `
       <div class="page-content">
@@ -230,11 +257,16 @@ export async function renderAdminDashboard(container) {
     }
 
     const user = getCurrentUser();
+    const empDisplayName = rbacMe?.name || user?.name || 'Enterprise Staff';
     const positionLabel = rbacMe?.position || user?.position || rbacMe?.role_name || user?.staff_role_name || (user?.role === 'admin' ? 'Super Admin' : 'Staff');
     const roleLabel = rbacMe?.role_name || user?.staff_role_name || positionLabel;
     const empCodeLabel = rbacMe?.employee_id || user?.employee_id || '';
     const empUsernameLabel = rbacMe?.username || user?.username || '';
     const empPermsCount = (rbacMe?.permissions || user?.permissions || []).length;
+    const isSuperActor = Boolean(rbacMe?.is_super_admin ?? user?.is_super_admin);
+    const scopeHint = isSuperActor
+      ? 'Full Super Admin Governance'
+      : 'Role-Scoped Access (Super Admin Governance Restricted)';
     const kpis = enterpriseOverview?.kpis || {};
     const trail = findActiveNavLabel();
     const activeTitle = trail.split(' / ').pop() || 'Overview';
@@ -248,7 +280,7 @@ export async function renderAdminDashboard(container) {
             <div class="ea-brand-text">
               <div class="ea-brand-title">ShopSathi Enterprise</div>
               <div class="ea-brand-sub">${escapeHtml(positionLabel)}${empCodeLabel ? ` · ${escapeHtml(empCodeLabel)}` : ''}</div>
-              ${user?.name ? `<div style="font-size:0.72rem;opacity:0.78;margin-top:2px;">${escapeHtml(user.name)}${empUsernameLabel ? ` (@${escapeHtml(empUsernameLabel)})` : ''}</div>` : ''}
+              <div style="font-size:0.72rem;opacity:0.84;margin-top:2px;">${escapeHtml(empDisplayName)}${empUsernameLabel ? ` (@${escapeHtml(empUsernameLabel)})` : ''}</div>
             </div>
             <button type="button" class="ea-icon-btn" id="ea-collapse-sidebar" title="Toggle sidebar" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.12);">☰</button>
           </div>
@@ -273,6 +305,11 @@ export async function renderAdminDashboard(container) {
               <div class="ea-breadcrumb">
                 <span class="ea-breadcrumb-trail">Admin Control Center / ${escapeHtml(trail)}</span>
                 <span class="ea-breadcrumb-title">${escapeHtml(activeTitle)}</span>
+              </div>
+              <div id="ea-topbar-identity" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--ea-border);background:var(--ea-surface-alt);font-size:0.78rem;font-weight:600;">
+                <span>${escapeHtml(empDisplayName)}</span>
+                ${empCodeLabel ? `<span class="badge badge-info">${escapeHtml(empCodeLabel)}</span>` : ''}
+                ${empUsernameLabel ? `<code>@${escapeHtml(empUsernameLabel)}</code>` : ''}
               </div>
             </div>
 
@@ -316,13 +353,13 @@ export async function renderAdminDashboard(container) {
           <div class="ea-content">
             <div id="ea-employee-identity-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;margin-bottom:14px;border:1px solid var(--ea-border);border-radius:10px;background:var(--ea-surface-alt);font-size:0.84rem;">
               <div>
-                <strong>${escapeHtml(user?.name || 'Enterprise Staff')}</strong>
+                <strong>${escapeHtml(empDisplayName)}</strong>
                 ${empCodeLabel ? ` · <span class="badge badge-info">${escapeHtml(empCodeLabel)}</span>` : ''}
                 ${empUsernameLabel ? ` · <code>@${escapeHtml(empUsernameLabel)}</code>` : ''}
                 · Position: <strong>${escapeHtml(positionLabel)}</strong>
               </div>
               <div style="color:var(--ea-muted);font-size:0.8rem;">
-                Role: <strong>${escapeHtml(roleLabel)}</strong> · ${empPermsCount} Active Permissions
+                Role: <strong>${escapeHtml(roleLabel)}</strong> · ${empPermsCount} Active Permissions · <span class="badge ${isSuperActor ? 'badge-warning' : 'badge-neutral'}">${escapeHtml(scopeHint)}</span>
               </div>
             </div>
 
@@ -458,8 +495,16 @@ export async function renderAdminDashboard(container) {
       await renderShell();
     });
 
-    container.querySelector('#ea-logout-btn')?.addEventListener('click', () => {
+    container.querySelector('#ea-logout-btn')?.addEventListener('click', async () => {
+      if (getAuthToken()) {
+        try {
+          await logoutAccount();
+        } catch {
+          // Proceed with client logout cleanly even if token expired
+        }
+      }
       logout();
+      clearCart();
       window.location.hash = '#/login';
     });
 

@@ -119,15 +119,50 @@ def test_cust102_preserved_and_idempotent_seeding_never_overwrites_passwords(cli
 
 def test_role_permissions_and_non_super_admin_boundaries(client):
     reset_rate_limits()
-    # Admin (admin102) MUST NOT have Super Admin system settings or RBAC role-governance
+    # Admin (admin102) MUST NOT have Super Admin system settings, RBAC role-governance,
+    # or permission to modify/deactivate/create Super Admin accounts
     r_adm = _login(client, "admin102", "Admin@ADM102")
     assert r_adm.status_code == 200
     adm_headers = {"Authorization": f"Bearer {r_adm.json()['access_token']}"}
     assert r_adm.json()["customer"]["is_super_admin"] is False
+    adm_me = client.get("/admin/rbac/me", headers=adm_headers)
+    assert adm_me.status_code == 200
+    assert adm_me.json()["name"] == "Neha Kapoor"
+    assert adm_me.json()["employee_id"] == "ADM102"
+    assert adm_me.json()["username"] == "admin102"
+    assert adm_me.json()["is_super_admin"] is False
+    assert len(adm_me.json()["permissions"]) == 29
+
     assert client.get("/admin/settings/overview", headers=adm_headers).status_code == 403
     assert client.post(
         "/admin/rbac/roles",
         json={"name": "Illegal Role", "permissions": ["dashboard.view"]},
+        headers=adm_headers,
+    ).status_code == 403
+    assert client.put(
+        "/admin/rbac/roles/role_admin/permissions",
+        json={"permissions": ["dashboard.view", "settings.manage"]},
+        headers=adm_headers,
+    ).status_code == 403
+    assert client.patch(
+        "/admin/rbac/staff/STF_SA101",
+        json={"is_active": False},
+        headers=adm_headers,
+    ).status_code == 403
+    assert client.patch(
+        "/admin/rbac/staff/STF_SA101/overrides",
+        json={"allow": [], "deny": ["settings.manage"]},
+        headers=adm_headers,
+    ).status_code == 403
+    assert client.post(
+        "/admin/rbac/staff",
+        json={
+            "name": "Fake Super",
+            "email": f"fakesuper_{uuid.uuid4().hex[:5]}@shopsathi.ai",
+            "phone": "9900112233",
+            "password": "Password123",
+            "role_id": "role_super_admin",
+        },
         headers=adm_headers,
     ).status_code == 403
 

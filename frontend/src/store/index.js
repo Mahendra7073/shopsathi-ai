@@ -129,10 +129,13 @@ export function setCurrentUser(user) {
 
 export function updateStoredUser(customer) {
   if (!customer) return;
-  const existing = getCurrentUser() || {};
-  const merged = { ...existing, ...customer };
-  storageSet(USER_KEY, JSON.stringify(merged));
-  notify('user-changed', merged);
+  const existing = getCurrentUser();
+  const sameAccount = Boolean(
+    existing && existing.customer_id && customer.customer_id && existing.customer_id === String(customer.customer_id).trim().toUpperCase()
+  );
+  const nextUser = sameAccount ? { ...existing, ...customer } : { ...customer };
+  storageSet(USER_KEY, JSON.stringify(nextUser));
+  notify('user-changed', nextUser);
 }
 
 export function logout() {
@@ -140,6 +143,14 @@ export function logout() {
   storageRemove(USER_KEY);
   storageRemove(OLD_USER_KEY);
   notify('user-changed', null);
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === USER_KEY || e.key === TOKEN_KEY || e.key === null) {
+      notify('user-changed', getCurrentUser());
+    }
+  });
 }
 
 // ---- Cart ----

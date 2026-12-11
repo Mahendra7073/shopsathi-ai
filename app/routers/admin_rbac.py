@@ -389,7 +389,13 @@ def update_staff_member(
 
     actor_access = resolve_staff_access(db, current_admin)
     is_self = staff.customer_id == current_admin.customer_id
+    target_is_super = bool(staff.role and staff.role.slug == "super_admin")
 
+    if target_is_super and not actor_access["is_super_admin"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only a Super Admin can modify or deactivate a Super Admin account.",
+        )
     if is_self and payload.role_id and payload.role_id.strip() != staff.role_id:
         raise HTTPException(status_code=403, detail="Self-privilege escalation blocked: you cannot change your own role.")
     if is_self and (payload.is_active is False or (payload.status and payload.status.strip().lower() == "inactive")):
@@ -481,6 +487,12 @@ def set_staff_overrides(
         raise HTTPException(status_code=404, detail=f"Staff member {staff_id} not found.")
     if staff.customer_id == current_admin.customer_id:
         raise HTTPException(status_code=403, detail="Self-privilege modification is blocked.")
+    actor_access = resolve_staff_access(db, current_admin)
+    if staff.role and staff.role.slug == "super_admin" and not actor_access["is_super_admin"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only a Super Admin can modify permission overrides for a Super Admin account.",
+        )
 
     valid_codes = set(ALL_PERMISSION_CODES)
     allow_set = {c.strip() for c in payload.allow if c.strip()}

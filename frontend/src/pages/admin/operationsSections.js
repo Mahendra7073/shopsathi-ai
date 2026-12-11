@@ -152,10 +152,10 @@ export async function renderStaffRbacSection(body) {
                     <td><small style="color:var(--ea-muted);">${st.last_login_at ? escapeHtml(String(st.last_login_at).slice(0, 16).replace('T', ' ')) : 'Never'}</small></td>
                     <td><span class="badge ${st.account_active && st.status !== 'inactive' ? 'badge-success' : 'badge-danger'}">${escapeHtml(st.status)}</span></td>
                     <td>
-                      ${canManageStaff ? `
+                      ${canManageStaff && (isSuperAdminActor || st.role_slug !== 'super_admin') ? `
                         <button type="button" class="btn btn-secondary btn-sm ea-toggle-staff-active" data-staff="${escapeAttr(st.staff_id)}" data-active="${st.account_active}">
                           ${st.account_active ? 'Deactivate' : 'Activate'}
-                        </button>` : '—'}
+                        </button>` : `<span class="badge badge-neutral">${st.role_slug === 'super_admin' ? 'Protected' : 'View Only'}</span>`}
                     </td>
                   </tr>`).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--ea-muted);">No matching staff accounts found.</td></tr>`}
               </tbody>

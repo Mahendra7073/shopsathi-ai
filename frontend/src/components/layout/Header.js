@@ -37,13 +37,16 @@ export function renderHeader() {
       ? `Admin Dashboard (${user.position || user.staff_role_name || 'Staff'} · ${user.employee_id})`
       : 'Admin Dashboard';
     const adminNavLink = admin
-      ? `<a href="#/admin" class="btn btn-outline btn-sm header-admin-btn" title="${escapeAttr(adminLabelTitle)}">Admin</a>`
+      ? `<a href="#/admin" class="btn btn-outline btn-sm header-admin-btn" title="${escapeAttr(adminLabelTitle)}">Admin${user?.employee_id ? ` · ${escapeAttr(user.employee_id)}` : ''}</a>`
       : '';
 
+    const accountTitle = user?.employee_id
+      ? `${user.name} (@${user.username || user.customer_id}) · ${user.position || user.staff_role_name || 'Staff'} · ${user.employee_id}`
+      : `Account (${user?.name || 'Profile'})`;
     const accountHtml = authed
-      ? `${adminNavLink}<a href="#/profile" class="header-account-btn" title="Account (${escapeAttr(user?.name)})">
+      ? `${adminNavLink}<a href="#/profile" class="header-account-btn" title="${escapeAttr(accountTitle)}">
            <span class="account-avatar-sm">${(user?.name || 'U').charAt(0).toUpperCase()}</span>
-           <span class="account-label-text">${escapeAttr((user?.name || 'Account').split(' ')[0])}</span>
+           <span class="account-label-text">${escapeAttr((user?.name || 'Account').split(' ')[0])}${admin && user?.position ? ` <small style="opacity:0.75;">(${escapeAttr(user.employee_id || user.position)})</small>` : ''}</span>
          </a>`
       : `<a href="#/login" class="btn btn-outline btn-sm header-login-btn">Login</a>`;
 

@@ -83,7 +83,9 @@ export async function renderProfile(container) {
   }
 
   function renderView() {
-    const roleText = (profileData.role || 'customer').toLowerCase() === 'admin' ? 'Administrator' : 'Verified Customer';
+    const roleLower = (profileData.role || 'customer').toLowerCase();
+    const isEnterpriseEmployee = Boolean(profileData.employee_id || profileData.staff_id || roleLower === 'staff' || roleLower === 'admin');
+    const roleText = profileData.position || profileData.staff_role_name || (roleLower === 'admin' ? 'Super Admin' : (isEnterpriseEmployee ? 'Enterprise Staff' : 'Verified Customer'));
 
     container.innerHTML = `
       <div class="page-content">
@@ -106,8 +108,9 @@ export async function renderProfile(container) {
                 <div>
                   <h2 id="profile-display-name">${escapeHtml(profileData.name)}</h2>
                   <div class="flex items-center gap-2" style="margin-top:var(--space-1);flex-wrap:wrap;">
-                    <span class="badge badge-primary">${escapeHtml(profileData.customer_id)}</span>
-                    <span class="badge ${isAdmin() ? 'badge-warning' : 'badge-accent'}">${roleText}</span>
+                    <span class="badge badge-primary">${escapeHtml(profileData.employee_id || profileData.customer_id)}</span>
+                    ${profileData.username ? `<span class="badge badge-info">@${escapeHtml(profileData.username)}</span>` : ''}
+                    <span class="badge ${isAdmin() ? 'badge-warning' : 'badge-accent'}">${escapeHtml(roleText)}</span>
                     <span class="badge badge-neutral">${orderCount} Orders</span>
                   </div>
                 </div>

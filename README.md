@@ -70,21 +70,23 @@ Genuine screenshots captured from the running platform across desktop (`1280×80
       <strong>DB-Grounded Hinglish AI Recommendations</strong>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/latest/21-admin-portal.png" alt="Admin Control Center" /><br/>
-      <strong>Admin Control Center (<code>#/admin</code>)</strong>
+      <img src="docs/project-showcase/10-super-admin-overview.png" alt="Super Admin Enterprise Control Center" /><br/>
+      <strong>Super Admin Control Center (<code>SA101</code>)</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/latest/25-admin-payments-demo.png" alt="Admin COD vs Demo Payments" /><br/>
-      <strong>Admin COD Collections vs. Demo Telemetry</strong>
+      <img src="docs/project-showcase/20-staff-directory.png" alt="Enterprise Staff Directory & RBAC" /><br/>
+      <strong>Staff Directory &amp; 15-Role RBAC (<code>#/admin</code>)</strong>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/latest/17-mobile-home.png" alt="Responsive Mobile Storefront" width="260" /><br/>
-      <strong>Mobile Responsive Storefront (<code>375×812</code>)</strong>
+      <img src="docs/project-showcase/04-ai-shopping-assistant.png" alt="Live Gemini AI Assistant" /><br/>
+      <strong>Gemini AI Shopping Assistant (<code>gemini-3.5-flash-lite</code>)</strong>
     </td>
   </tr>
 </table>
+
+> Full visual showcase (`26` genuine screenshots across Storefront, Enterprise Admin & Employee Identities): [`docs/project-showcase/`](docs/project-showcase/) · Project Report: [`docs/PROJECT_DOCUMENTATION.md`](docs/PROJECT_DOCUMENTATION.md) · Live Demo Script: [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) · Presentation Deck: [`docs/PPT_CONTENT.md`](docs/PPT_CONTENT.md) · QA Report: [`docs/FINAL_QA_REPORT.md`](docs/FINAL_QA_REPORT.md)
 
 ---
 
@@ -277,14 +279,14 @@ For zero-cost cloud hosting using **Render Free Web Service** + **Neon Free Post
 - **Interactive Swagger UI**: `/docs` (OpenAPI 3.0) & `/redoc` across all **`16` FastAPI routers** (`health`, `auth`, `products`, `cart`, `orders`, `payments`, `customers`, `returns`, `refunds`, `support`, `ai`, `whatsapp`, `admin`, `admin_rbac`, `admin_enterprise`, `analytics`), mirrored under `/api/*`.
 - **Written Endpoint Reference**: [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md)
 
-### Verified Automated Test Suites (`246 / 246` Checks Across Backend, QA & E2E)
+### Verified Automated Test Suites (`247 / 247` Checks Across Backend, QA & E2E)
 
 | Suite | Command | Verified Result | Notes |
 |---|---|---|---|
 | **Backend Pytest Suite** | `python -m pytest tests/ -v` | **138 / 138 passed** | Covers Catalog, Auth/JWT, 15 Employee Identities & RBAC (`8`), Checkout/Payments (`4`), Enterprise Admin (`5`), PostgreSQL (`5`), Prod Storage (`5`), AI (`9`), Security & Analytics (`6`), WhatsApp & Support |
 | **Frontend AI & Voice QA** | `cd frontend && npm test` | **55 / 55 passed** | English/Hindi/Hinglish intents, `401`/`403` guards, W3C TTS & latency |
 | **Backend API Smoke Suite** | `python scripts/smoke_test.py` | **10 / 10 passed** | Health, `100` SKUs/`52` orders integrity, isolation & RBAC-protected `/analytics/summary` |
-| **Playwright Employee & RBAC E2E** | `node frontend/tests/e2e_employee_rbac.mjs` | **3 / 3 passed** | Unified username/Employee ID login, role-restricted sidebar, Staff search/`DEMO EMPLOYEE ACCOUNTS` & storefront shopping |
+| **Playwright Employee & RBAC E2E** | `node frontend/tests/e2e_employee_rbac.mjs` | **4 / 4 passed** | Auditor restriction, Super Admin search/`DEMO EMPLOYEE ACCOUNTS`, stale identity sync, server-revoked logout & switch `SA101 -> ADM102`, storefront shopping |
 | **Playwright Enterprise Admin E2E** | `node frontend/tests/e2e_enterprise_admin.mjs` | **6 / 6 passed** | 17 tabs, 16 SVG charts, Dark/Light theme, custom dates & `375px`/`768px`/`1280px` drawer checks |
 | **Playwright Storefront E2E** | `node frontend/tests/e2e_storefront.mjs` | **8 / 8 passed** | `1440px` to `320px` responsiveness & zero JS errors |
 | **Playwright Phase 2 E2E** | `node frontend/tests/e2e_phase2.mjs` | **10 / 10 passed** | Registration, cart sync, atomic checkout & Admin RBAC |
