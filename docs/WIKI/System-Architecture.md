@@ -1,25 +1,25 @@
 # System Architecture
 
-**ShopSathi AI** follows a decoupled 3-tier web architecture separating browser presentation, FastAPI REST business logic + Gemini AI orchestration, and SQLite relational persistence.
+**ShopSathi AI** follows a decoupled 3-tier web architecture separating browser presentation, FastAPI REST business logic + Gemini AI orchestration, and dual SQLite / Neon PostgreSQL persistence.
 
 ```mermaid
 flowchart TB
     subgraph Presentation ["Frontend Tier (Vite + Vanilla ES6 SPA — 15 Routes)"]
-        UI["Storefront, Cart, Checkout & Admin Views"]
+        UI["Storefront, Cart, Checkout & 17-Module Admin Views"]
         AIUI["Floating AI Chat Drawer & W3C Voice Panel"]
-        Store["Reactive Store + utils/html.js (escapeHtml)"]
+        Store["Reactive Store + Cross-Tab Sync + utils/html.js"]
     end
 
-    subgraph Application ["Backend Tier (Python FastAPI — 14 Modular Routers)"]
-        MW["CORS + X-Process-Time Header + Global Exception Handler"]
-        Auth["Security & RBAC (bcrypt, HS256 JWT, revoked_tokens, Sliding-Window RL)"]
-        Services["Core Services (Order, Payment COD/Demo, Recommendation, Comparison, AI Insights)"]
-        Gemini["gemini_service.py (google-genai: gemini-3.5-flash-lite)"]
+    subgraph Application ["Backend Tier (Python FastAPI — 16 Modular Routers)"]
+        MW["CORS + Security Headers + X-Process-Time Header + Global Exception Handler"]
+        Auth["Security & RBAC (bcrypt, HS256 JWT, revoked_tokens, 15-Role/31-Perm RBAC, Rate Limit)"]
+        Services["Core Services (Order, COD/Demo Payment, Analytics, HRMS, ERP, AI Insights)"]
+        Gemini["gemini_service.py (Single GEMINI_API_KEY -> gemini-3.5-flash-lite + Fallback)"]
         Kipps["kipps_service.py (Disabled / Mocked Adapter Foundation)"]
     end
 
-    subgraph Persistence ["Data Tier (SQLite shopsathi.db — 19 Tables)"]
-        DB[("SQLAlchemy 2.0 ORM\nPRAGMA journal_mode=WAL + foreign_keys=ON")]
+    subgraph Persistence ["Data Tier (SQLite Local WAL / Neon PostgreSQL SSL — 34 Tables)"]
+        DB[("SQLAlchemy 2.0 ORM\nSQLite (shopsathi.db) | Neon PostgreSQL (psycopg)")]
         SVG["Static Assets (100 Product SVGs + 6 Category SVGs)"]
     end
 

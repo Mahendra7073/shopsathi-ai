@@ -1,6 +1,11 @@
 # AI Agents Overview (`Google Gemini + Grounded Fallback + Voice`)
 
-ShopSathi AI combines **server-side Google Gemini (`gemini-3.5-flash-lite`)**, **database retrieval grounding**, and a **multilingual deterministic fallback + browser Voice interface** (`AiLauncher.js`).
+ShopSathi AI combines **server-side Google Gemini (`gemini-3.5-flash-lite`) via one centralized `GEMINI_API_KEY` (`app/services/gemini_service.py`)**, **database retrieval grounding**, and a **multilingual deterministic fallback + browser Voice interface** (`AiLauncher.js`).
+
+> **Local vs. Cloud Gemini Status:** Local `.env` `GEMINI_API_KEY` is configured and verified **LIVE (`gemini-3.5-flash-lite`)**. Live Render `/ai/status` currently reports `gemini_configured=false` until the existing key is configured in Render Environment variables, automatically serving identical DB-grounded deterministic fallback responses in the meantime.
+
+![Live Gemini AI Shopping Assistant](https://raw.githubusercontent.com/Mahendra7073/shopsathi-ai/main/docs/project-showcase/04-ai-shopping-assistant.png)
+*Grounded Gemini (`gemini-3.5-flash-lite`) assistant answering a Hinglish headphone query with real catalog cards.*
 
 ---
 

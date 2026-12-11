@@ -20,7 +20,7 @@ Because Render Free Tier containers have an ephemeral local filesystem, **produc
 - `ENVIRONMENT` = `production` *(enforces `>= 32`-char `JWT_SECRET_KEY` at startup)*
 - `JWT_SECRET_KEY` = Strong random secret generated locally (`python -c "import secrets; print(secrets.token_urlsafe(48))"`)
 - `ALLOWED_ORIGINS` = `https://shopsathi-ai.onrender.com`
-- `GEMINI_MODEL` = `gemini-3.5-flash-lite` (plus optional `GEMINI_API_KEY`; deterministic fallback active if omitted)
+- `GEMINI_MODEL` = `gemini-3.5-flash-lite` (add your existing `GEMINI_API_KEY` in Render Dashboard Environment to enable live cloud Gemini calls; currently Render reports `gemini_configured=false` and operates safely via deterministic DB-grounded fallback)
 - `KIPPS_WHATSAPP_ENABLED` = `false`
 
 See complete step-by-step instructions (Neon project setup, region, pooling, free-tier cold starts, and `pg_dump` backups) in [`docs/NEON_POSTGRES_SETUP.md`](../NEON_POSTGRES_SETUP.md) and [`docs/DEPLOYMENT.md`](../DEPLOYMENT.md).

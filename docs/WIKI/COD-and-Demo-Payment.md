@@ -17,4 +17,7 @@ ShopSathi AI maintains strict separation between real retail accounting (**Cash 
 - **Anti-Spoofing Guard**: Legacy `POST /orders/payment/verify` is intentionally disabled (`HTTP 400`) so simulated online outcomes can never mark a real `Order` as `Paid`.
 - **Admin Telemetry Separation**: `GET /admin/payments/overview` reports Real COD totals separately from Demo Online simulation attempts.
 
-See also [`docs/PAYMENTS_COD_DEMO.md`](../PAYMENTS_COD_DEMO.md).
+![Checkout COD vs Demo Mode](https://raw.githubusercontent.com/Mahendra7073/shopsathi-ai/main/docs/project-showcase/06-checkout.png)
+*Secure Checkout (`#/checkout`) separating active Cash on Delivery from the educational `DEMO MODE` online simulator.*
+
+See also [`docs/PAYMENTS_COD_DEMO.md`](../PAYMENTS_COD_DEMO.md). **Navigation:** [Home](Home.md) · [Order Workflow](Order-and-Return-Workflow.md) · [Admin & RBAC](Admin-Dashboard-and-Inventory.md)

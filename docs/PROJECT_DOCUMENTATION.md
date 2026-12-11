@@ -77,7 +77,7 @@ flowchart LR
 - **Core Commerce & Payments:** `products` (100 SKUs), `product_views`, `customers`, `addresses`, `cart_items`, `orders`, `order_items`, `payments` (COD real settlement records), `demo_payment_attempts` (non-revenue telemetry).
 - **Post-Purchase & Support:** `returns`, `refunds`, `support_tickets`, `audit_logs`.
 - **AI & Messaging:** `ai_conversations`, `ai_messages`, `whatsapp_preferences`, `whatsapp_messages`, `whatsapp_notification_logs`.
-- **Enterprise RBAC, ERP & HRMS:** `roles` (15), `permissions` (31), `role_permissions`, `departments` (6), `staff_members` (with `username`, `employee_code`, `position`, `last_login_at`), `staff_permission_overrides`, `suppliers`, `purchase_orders`, `purchase_order_items`, `inventory_movements`, `expenses`, `attendance_records`, `leave_requests`, `internal_notifications`, `approval_requests`, `security_audit_logs`, `revoked_tokens`.
+- **Enterprise RBAC, ERP & HRMS (`15`):** `roles`, `permissions`, `role_permissions`, `departments`, `staff_members`, `staff_permission_overrides`, `suppliers`, `purchase_orders`, `inventory_movements`, `expense_records`, `attendance_records`, `leave_requests`, `internal_notifications`, `approval_requests`, `security_audit_logs`.
 - **Additive Migrations (`_ensure_column_migrations`):** Dialect-safe `ALTER TABLE` & `CREATE INDEX IF NOT EXISTS` supporting SQLite and PostgreSQL without touching existing records.
 
 ## 10. API Architecture

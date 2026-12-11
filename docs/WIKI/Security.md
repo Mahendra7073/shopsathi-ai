@@ -14,3 +14,11 @@ ShopSathi AI enforces layered server-side security across authentication, author
 6. **Rate Limiting**: `enforce_login_rate_limit()`, `enforce_ai_rate_limit()`, and WhatsApp webhook limiters use thread-safe sliding `60`-second windows (`LOGIN_RATE_LIMIT_PER_MINUTE=15`, `AI_RATE_LIMIT_PER_MINUTE=30`, `WHATSAPP_RATE_LIMIT_PER_MINUTE=30`), returning `HTTP 429`.
 7. **Zero Exposed Secrets & Safe Errors**: `JWT_SECRET_KEY` and `GEMINI_API_KEY` reside strictly in git-ignored `.env` (`ENVIRONMENT=production` fails fast if `JWT_SECRET_KEY` is missing). A global exception handler hides stack traces behind clean `HTTP 500` JSON, and frontend rendering sanitizes strings via `frontend/src/utils/html.js`.
 8. **Webhook Signature Verification**: Incoming `/whatsapp/webhook` requests require valid HMAC-SHA256 signatures when enabled, rejecting invalid payloads (`401`) and ignoring duplicate message replays.
+
+![Security Audit Logs](https://raw.githubusercontent.com/Mahendra7073/shopsathi-ai/main/docs/project-showcase/22-audit-logs.png)
+*Centralized immutable Security Audit Logs (`#/admin` -> Security Audit Logs).*
+
+![Security Posture](https://raw.githubusercontent.com/Mahendra7073/shopsathi-ai/main/docs/project-showcase/23-security-posture.png)
+*Super-Admin-only Security Posture & runtime configuration overview.*
+
+**Navigation:** [Home](Home.md) · [Backend API](Backend-API.md) · [Admin & RBAC](Admin-Dashboard-and-Inventory.md)

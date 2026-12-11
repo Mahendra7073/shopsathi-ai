@@ -12,7 +12,7 @@
 ```bash
 git clone https://github.com/Mahendra7073/shopsathi-ai.git
 cd shopsathi-ai
-git checkout phase4-payments-whatsapp
+git checkout main
 
 python -m venv venv
 # Windows PowerShell: .\venv\Scripts\Activate.ps1
@@ -40,7 +40,7 @@ cd ..
 
 python -m uvicorn app.main:app --reload --port 8000
 ```
-On first run, `seed_db()` initializes `shopsathi.db` with `19` tables, `100` products (`PRD101`–`PRD200`), `5` demo profiles, and `52` orders.
+On first run, `seed_db()` initializes `shopsathi.db` with `34` tables, `100` products (`PRD101`–`PRD200`), `5` customer profiles, `15` predefined employee accounts (`SA101`–`BA115`), `15` RBAC roles, `31` permissions, `52` orders, and `52` COD `Payment` records without overwriting existing accounts on restarts.
 
 - **Storefront SPA**: http://localhost:8000/app/
 - **Admin Portal**: http://localhost:8000/app/#/admin

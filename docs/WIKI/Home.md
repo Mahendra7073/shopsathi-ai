@@ -4,7 +4,10 @@
 > *An AI-powered Indian e-commerce platform, intelligent shopping assistant, and customer support system built as a **B.Tech CSE Minor Project** at **MBM University, Jodhpur**.*
 
 **Developers:** Mahendra Gurjar (`24UCSE4018`) & Kailash (`24UCSE4014`)
-**Repository:** [https://github.com/Mahendra7073/shopsathi-ai](https://github.com/Mahendra7073/shopsathi-ai) (`main` branch)
+**Repository:** [https://github.com/Mahendra7073/shopsathi-ai](https://github.com/Mahendra7073/shopsathi-ai) (`main` branch) · **Live App:** [https://shopsathi-ai.onrender.com/app/](https://shopsathi-ai.onrender.com/app/)
+
+![ShopSathi AI Super Admin & Storefront](https://raw.githubusercontent.com/Mahendra7073/shopsathi-ai/main/docs/project-showcase/01-storefront-home.png)
+*ShopSathi AI Storefront (`#/`) — `100` products, grounded Gemini assistant, functional COD & `DEMO_ONLY` simulator.*
 
 ---
 

@@ -34,20 +34,20 @@ erDiagram
 
 ---
 
-## All `19` Relational Tables (`app/models.py`)
+## All `34` Relational Tables (`app/models.py`)
 
-- **Catalog & Analytics**: `products` (`PRD101`–`PRD200`), `product_views`
-- **Identity, Auth & Addresses**: `customers` (`password_hash`, `role`, `is_active`), `staff_members` (`username`, `employee_code`, `position`, `last_login_at`, `role_id`, `status`), `addresses` (`CASCADE`), `revoked_tokens` (`jti`)
-- **Cart, Checkout & Orders**: `cart_items` (unique `(customer_id, product_id)`), `orders` (`subtotal`, `delivery_fee`, `amount`, `shipping_address`, `tracking_number`, `idempotency_key`), `order_items` (`CASCADE`)
-- **Payments & Demo Isolation**: `payments` (COD real records only), `demo_payment_attempts` (isolated `DEMO_SUCCESS` / `DEMO_FAILED` records)
-- **Post-Purchase Support**: `returns`, `refunds`, `support_tickets`, `audit_logs`
-- **AI Memory**: `ai_conversations` (`owner_key` isolation), `ai_messages` (`CASCADE`)
-- **WhatsApp Future Foundation**: `whatsapp_preferences`, `whatsapp_messages` (`external_message_id` unique replay guard), `whatsapp_notification_logs` (`idempotency_key` unique)
+- **Catalog & Analytics (`2`):** `products` (`PRD101`–`PRD200`), `product_views`
+- **Identity, Auth & Addresses (`3`):** `customers` (`password_hash`, `role`, `is_active`), `addresses` (`CASCADE`), `revoked_tokens` (`jti`)
+- **Cart, Checkout & Orders (`5`):** `cart_items` (unique `(customer_id, product_id)`), `orders`, `order_items` (`CASCADE`), `payments` (COD real records only), `demo_payment_attempts` (isolated `DEMO_ONLY`)
+- **Post-Purchase Support (`4`):** `returns`, `refunds`, `support_tickets`, `audit_logs`
+- **AI Memory (`2`):** `ai_conversations` (`owner_key` isolation), `ai_messages` (`CASCADE`)
+- **WhatsApp Future Foundation (`3`):** `whatsapp_preferences`, `whatsapp_messages` (`external_message_id` unique replay guard), `whatsapp_notification_logs` (`idempotency_key` unique)
+- **Enterprise RBAC, ERP & HRMS (`15`):** `roles`, `permissions`, `role_permissions`, `departments`, `staff_members` (`username`, `employee_code`, `position`, `last_login_at`), `staff_permission_overrides`, `suppliers`, `purchase_orders`, `inventory_movements`, `expense_records`, `attendance_records`, `leave_requests`, `internal_notifications`, `approval_requests`, `security_audit_logs`
 
 ## Performance Indexes & Safe Migrations
 - Indexed columns on `orders`: `ix_orders_customer_date`, `ix_orders_status`, `ix_orders_payment` (`payment_method`, `payment_status`), `ix_orders_date` (`order_date`).
-- Indexed columns on `support_tickets`: `ix_tickets_cust_status`, `ix_tickets_category`.
-- Indexed columns on `whatsapp_messages`: `ix_wa_msg_dir_created`.
-- Schema upgrades execute safely via `_ensure_column_migrations()` (`ALTER TABLE` + `CREATE INDEX IF NOT EXISTS`) without resetting existing orders or customer accounts.
+- Indexed columns on `staff_members`: `ix_staff_username_lookup` (`username`).
+- Indexed columns on `support_tickets` & `whatsapp_messages`: `ix_tickets_cust_status`, `ix_tickets_category`, `ix_wa_msg_dir_created`.
+- Schema upgrades execute safely via `_ensure_column_migrations()` (`ALTER TABLE` + `CREATE INDEX IF NOT EXISTS`) across SQLite and Neon PostgreSQL without modifying existing orders or customer accounts.
 
-See full column definitions in [`docs/DATABASE.md`](../DATABASE.md) and [`04_DATABASE_DESIGN.md`](../academic-submission/04_DATABASE_DESIGN.md).
+See full column definitions in [`docs/DATABASE.md`](../DATABASE.md) and [`04_DATABASE_DESIGN.md`](../academic-submission/04_DATABASE_DESIGN.md). **Navigation:** [Home](Home.md) · [Deployment](Deployment.md) · [Security](Security.md)

@@ -30,3 +30,8 @@ flowchart TD
 - **Cancellation & Stock Restoration**: Customer cancellation (`POST /orders/{id}/cancel`) and Admin cancellation apply only to `CANCELLABLE_STATUSES` (`Pending`, `Order Placed`, `Processing`, `Confirmed`, `Preparing to Ship`, `Packed`). Eligible cancellations restore `Product.stock` atomically via `restore_inventory_for_order()` and update payment status (`Cancelled` / `Refunded`).
 - **7-Day Return Policy Guard**: Returns require `status == "Delivered"`, `product.returnable == True`, and delivery within `7` days. Non-returnable hygiene SKUs and expired orders are rejected automatically.
 - **Refund Tracking**: `GET /orders/{id}/refund` returns refund status (`Initiated`, `Processing`, `Completed`) and payout dates strictly for the order owner.
+
+![Order History & Tracking](https://raw.githubusercontent.com/Mahendra7073/shopsathi-ai/main/docs/project-showcase/07-order-tracking.png)
+*Customer Order History & Fulfillment Tracking (`#/orders`).*
+
+**Navigation:** [Home](Home.md) · [COD & Demo Payment](COD-and-Demo-Payment.md) · [Support & Escalation](Support-and-Escalation-Workflow.md)
