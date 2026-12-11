@@ -1,38 +1,10 @@
-# Solution
+# Solution Architecture
 
-## 💡 The ShopSathi Agentic Architecture
+**ShopSathi AI** resolves common retail platform gaps through strict separation of responsibilities:
 
-**ShopSathi AI** solves the e-commerce customer support dilemma by replacing static chatbots with an **Agentic Action Engine** that connects multi-modal AI assistants directly to live backend REST APIs.
+1. **Unified 15-View Marketplace SPA**: Customers browse `100` categorized products, save wishlists, sync carts across devices, manage delivery addresses, place real COD orders, file returns, and launch AI assistance from any page.
+2. **Database-Grounded Hybrid AI**: `gemini_service.py` calls Google `gemini-3.5-flash-lite` (`google-genai`) solely from the backend to extract structured intent and generate contextual explanations, while `recommendation_service.py` and `comparison_service.py` retrieve **real SQLite rows** as the single source of truth—falling back seamlessly to deterministic multilingual regex logic whenever Gemini is offline, unconfigured, timed out, or rate-limited.
+3. **Server-Authoritative Checkout & RBAC**: Prices (`calculate_totals()`), conditional inventory locks (`stock >= quantity`), `idempotency_key` checks, `bcrypt` hashes, JWT token revocation, and `require_admin` role validation live strictly in FastAPI.
+4. **Honest Boundaries**: **Cash on Delivery (`cod`)** handles real orders, **Online Payment** operates strictly inside an isolated `DEMO MODE` table (`demo_payment_attempts`), and **WhatsApp / Kipps.AI** remains safely disabled (`KIPPS_WHATSAPP_ENABLED=false`) pending live provider credentials.
 
----
-
-## ⚙️ The Agentic Decision Loop
-
-```
-1. Customer Utterance
-   (e.g., "Mera order ORD1001 kahan hai?")
-          │
-          ▼
-2. Natural Language Intent Parsing
-   (Engine identifies: check_order_status required with parameter order_id="ORD1001")
-          │
-          ▼
-3. Autonomous Tool Execution
-   (AI Agent calls: HTTP GET /orders/ORD1001 with X-Customer-ID header)
-          │
-          ▼
-4. Deterministic Backend Evaluation
-   (FastAPI queries SQLite database, returns {"status": "Out for Delivery", "expected_delivery": "Today by 7:00 PM"})
-          │
-          ▼
-5. Grounded Multilingual Response
-   ("Aapka order ORD1001 'Out for Delivery' hai aur aaj shaam 7:00 PM tak deliver ho jayega.")
-```
-
----
-
-## 🛡️ Key Architectural Principles
-1. **API as the Single Source of Truth**: The AI never fabricates transactional facts. All order numbers, prices, refund amounts, and delivery dates come directly from live REST APIs.
-2. **Deterministic Business Guardrails**: Business policies (such as refusing cancellation on delivered items or enforcing 7-day return limits) are executed in backend code, guaranteeing 100% compliance.
-3. **Structured Human Escalation**: High-friction issues (e.g. unverified payment drops) automatically trigger `create_support_ticket` and `escalate_support_ticket`, transitioning the issue to a Tier 2 human supervisor.
-4. **Sub-Second Performance**: Client-side intent parsing executes in under `0.04 ms`, backend roundtrip completes in `20 ms`, and audio starts streaming in under `140 ms`.
+Continue to [System Architecture](System-Architecture.md).

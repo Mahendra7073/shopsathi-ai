@@ -1,73 +1,46 @@
-# ShopSathi AI — Project Wiki
+# ShopSathi AI — Documentation Wiki
 
-> **"Smart Shopping. Smarter Support."**
-> *An AI-powered e-commerce and customer support platform.*
+> **"Smart Shopping. Better Choices."**
+> *An AI-powered Indian e-commerce platform, intelligent shopping assistant, and customer support system built as a **B.Tech CSE Minor Project** at **MBM University, Jodhpur**.*
 
-[![Backend Tests](https://img.shields.io/badge/Backend%20Tests-80%2F80%20Passed-16a34a?style=flat-square&logo=pytest)](https://github.com/Mahendra7073/shopsathi-ai)
-[![Frontend AI Tests](https://img.shields.io/badge/AI%20Tests-55%2F55%20Passed-2563eb?style=flat-square&logo=node.js)](https://github.com/Mahendra7073/shopsathi-ai)
-[![Smoke Tests](https://img.shields.io/badge/Smoke%20Tests-10%2F10%20Passed-06b6d4?style=flat-square)](https://github.com/Mahendra7073/shopsathi-ai)
-[![Production Live](https://img.shields.io/badge/Production-Live%20on%20Render-8b5cf6?style=flat-square&logo=render)](https://shopsathi-ai.onrender.com/app/)
+**Developers:** Mahendra Gurjar (`24UCSE4018`) & Kailash (`24UCSE4014`)
+**Repository:** [https://github.com/Mahendra7073/shopsathi-ai](https://github.com/Mahendra7073/shopsathi-ai) (`phase4-payments-whatsapp` branch)
 
 ---
 
-## 🌟 Welcome to the ShopSathi AI Documentation Wiki
+## Navigation Directory
 
-**ShopSathi AI** is a full-stack, AI-powered e-commerce and customer support platform developed as a **B.Tech CSE Minor Project** at **MBM University, Jodhpur**. ShopSathi unifies product discovery, real-time order tracking, 7-day return policy enforcement, refund tracking, automated support ticketing, and AI-assisted human escalation into a seamless multi-modal experience.
+### 1. Project Foundation & Architecture
+- [Project Overview](Project-Overview.md) — Scope, objectives, implemented capabilities, and technology stack
+- [Problem Statement](Problem-Statement.md) — Gaps in traditional retail storefronts and ungrounded chatbots
+- [Solution Architecture](Solution.md) — Engineering approach combining deterministic commerce and grounded AI
+- [System Architecture](System-Architecture.md) — 3-tier architecture, request lifecycle, and Mermaid topology
 
-**Project Developers:**
-- **Mahendra Gurjar** — Roll No. 24UCSE4018
-- **Kailash** — Roll No. 24UCSE4014
-- Department of Computer Science and Engineering, MBM University, Jodhpur (Semester VII)
+### 2. Application Layers & Data Model
+- [Frontend Architecture](Frontend.md) — Vite + Vanilla ES6 SPA (`15` routes), state store, catalog UI, and XSS safety
+- [Backend Architecture & API](Backend-API.md) — `14` FastAPI routers, Pydantic v2 contracts, and OpenAPI docs
+- [Database Schema & ERD](Database.md) — `19` SQLAlchemy tables, composite indexes, Mermaid ERD, and idempotent seeding
+- [Authentication & Security](Security.md) — bcrypt, HS256 JWT, token revocation, RBAC, IDOR guards, and rate limiting
 
----
+### 3. E-Commerce, AI & Operations Modules
+- [Cart, Checkout & Order Lifecycle](Order-and-Return-Workflow.md) — Atomic stock locking, cancellations, and 7-day return policy
+- [COD & Demo Payment Architecture](COD-and-Demo-Payment.md) — Functional Cash on Delivery vs. isolated `DEMO MODE` simulation
+- [Support & Disabled WhatsApp Foundation](Support-and-Escalation-Workflow.md) — Support tickets, Tier-2 escalation, and postponed Kipps.AI adapter
+- [Admin Dashboard & Inventory](Admin-Dashboard-and-Inventory.md) — RBAC portal, SKU CRUD, stock updates, COD collection, and AI Insights
 
-## 🚀 Live Services & Endpoints
+### 4. Gemini AI & Voice Companions
+- [AI Architecture Overview](AI-Agents.md) — Server-side Google Gemini + deterministic fallback hybrid design
+- [AI Functions & Endpoints](AI-Functions.md) — `/ai/chat`, `/ai/recommendations`, `/ai/compare`, and isolated memory
+- [Multilingual Chat Agent](Chat-Agent.md) — English, Hindi, and Hinglish NLP + DB-grounded product cards
+- [Voice Assistant](Voice-Agent.md) — W3C Web Speech API, spoken ID formatting, and acoustic mutex lock
 
-* 🛍️ **Production Web Application**: [https://shopsathi-ai.onrender.com/app/](https://shopsathi-ai.onrender.com/app/)
-* 📊 **Admin Monitoring Dashboard**: [https://shopsathi-ai.onrender.com/static/index.html](https://shopsathi-ai.onrender.com/static/index.html)
-* 📖 **Interactive Swagger API Documentation**: [https://shopsathi-ai.onrender.com/docs](https://shopsathi-ai.onrender.com/docs)
-* 🩺 **Uptime Health Check API**: [https://shopsathi-ai.onrender.com/health](https://shopsathi-ai.onrender.com/health)
-* 🐙 **GitHub Repository**: [https://github.com/Mahendra7073/shopsathi-ai](https://github.com/Mahendra7073/shopsathi-ai)
+### 5. Setup, Verification, Limitations & Academic Defense
+- [Getting Started & Local Development](Local-Development.md) — Prerequisites, `.env` setup, DB seeding, and local startup
+- [Demo Scenarios](Demo-Scenarios.md) — Verified evaluation accounts and pre-seeded test orders (`ORD1001`–`ORD1052`)
+- [Testing & Verification](Testing-and-Verification.md) — `219 / 219` checks across Pytest, Smoke, AI QA, and Playwright E2E
+- [Deployment Guide](Deployment.md) — Render (`render.yaml`), Docker (`Dockerfile`), and production environment setup
+- [Troubleshooting](Troubleshooting.md) — Fixes for common setup, auth, Gemini fallback, and SQLite lock issues
+- [Limitations & Future Scope](Future-Scope.md) — Payment deferral, postponed WhatsApp, and scaling roadmap
+- [Academic Documentation & Viva Prep](Academic-and-Viva.md) — Links to the `11`-document minor project & viva preparation package
 
----
-
-## 📚 Wiki Table of Contents
-
-### 1. Product & Architecture
-* [[Project-Overview]] — What is ShopSathi AI, target audience, and key benefits
-* [[Problem-Statement]] — The fragmented customer support dilemma
-* [[Solution]] — The AI-integrated e-commerce workflow
-* [[System-Architecture]] — System components, data flows, and layer separation
-
-### 2. AI Agents & Autonomous Tools
-* [[AI-Agents]] — Overview of Chat Agent and Voice Assistant
-* [[AI-Functions]] — Specification of the 8 core backend tool functions
-* [[Chat-Agent]] — Multilingual (English, Hindi, Hinglish) text support
-* [[Voice-Agent]] — Real-time browser-based voice assistant (W3C Web Speech API)
-
-### 3. Application Components & Workflows
-* [[Frontend]] — 11-page responsive Vite Single Page Application
-* [[Backend-API]] — FastAPI endpoints, schemas, and error handling
-* [[Database]] — SQLAlchemy ORM schema, entities, and ER relationships
-* [[Order-and-Return-Workflow]] — Tracking, cancellation guards, and 7-day return policy
-* [[Support-and-Escalation-Workflow]] — Ticket generation and Tier 2 human handoff
-
-### 4. Operations, Testing & Deployment
-* [[Demo-Scenarios]] — Verified test records across 52 orders (`ORD1001`–`ORD1052`)
-* [[Testing-and-Verification]] — 145 automated tests (Pytest, AI agent suite, smoke tests)
-* [[Deployment]] — Render Web Services configuration and continuous delivery
-* [[Security]] — Customer data isolation (401/403) and zero-secrets architecture
-* [[Local-Development]] — Setup and execution instructions
-* [[Future-Scope]] — Roadmap and next-phase capabilities
-
----
-
-## 📢 Note on Wiki Publishing
-
-This directory (`docs/WIKI/`) serves as the offline Git-tracked source of truth for the GitHub Wiki. GitHub maintains Wiki pages in a dedicated parallel Git repository (`https://github.com/Mahendra7073/shopsathi-ai.wiki.git`). To publish updates to the live web wiki:
-```bash
-git clone https://github.com/Mahendra7073/shopsathi-ai.wiki.git
-cp docs/WIKI/*.md shopsathi-ai.wiki/
-cd shopsathi-ai.wiki
-git add . && git commit -m "docs: sync wiki pages" && git push origin master
-```
+> **Note:** Also inspect the root [`README.md`](../../README.md) and [`docs/academic-submission/`](../academic-submission/01_PROJECT_ABSTRACT.md).

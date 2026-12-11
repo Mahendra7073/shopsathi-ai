@@ -1,22 +1,18 @@
 # ShopSathi AI — Feature Matrix & Implementation Status
 
-| # | Feature Area | Frontend Component / View | Backend Endpoint | AI Agent Tool Mapping | Implementation & Verification Status |
+| # | Feature Area | Frontend Component / View | Backend Endpoint | Security / State Mapping | Status |
 |---|---|---|---|---|:---:|
-| 1 | **Product Catalog Search** | `#/products` (Debounced search, budget & category filter) | `GET /products/search`<br>`POST /products/search` | `search_products`<br>`search_products_post` | ✅ **VERIFIED (PASS)** |
-| 2 | **Product Detail View** | `#/products/:id` (Quantity controls, policy tags) | `GET /products/{id}` | Direct UI & Chat inquiry | ✅ **VERIFIED (PASS)** |
-| 3 | **Shopping Cart** | `#/cart` (Persistent localStorage, live totals) | Local store state | Client State Store | ✅ **VERIFIED (PASS)** |
-| 4 | **Checkout Experience** | `#/checkout` (Customer inputs, payment selector) | Local order validation | Client State Store | ✅ **VERIFIED (PASS)** |
-| 5 | **Order History Listing** | `#/orders` (Paginated 10/page, status filters) | `GET /orders`<br>`GET /customers/{id}/orders` | `check_order_status` | ✅ **VERIFIED (PASS)** |
-| 6 | **Order Tracking & Timeline** | `#/orders/:id` (6-step visual delivery timeline) | `GET /orders/{id}`<br>`POST /orders/lookup` | `check_order_status` | ✅ **VERIFIED (PASS)** |
-| 7 | **Order Cancellation** | `#/orders/:id` (Cancel modal & refund notice) | `POST /orders/{id}/cancel`<br>`POST /orders/cancel` | `cancel_order`<br>`cancel_order_post` | ✅ **VERIFIED (PASS)** |
-| 8 | **Return Eligibility Check** | `#/returns` (Wizard step 1 & 2) | `GET /orders/{id}/return-eligibility`<br>`POST /orders/return-eligibility` | `check_return_eligibility`<br>`check_return_eligibility_post` | ✅ **VERIFIED (PASS)** |
-| 9 | **Return Request Creation** | `#/returns` (Wizard step 3 & 4) | `POST /returns` | `create_return_request` | ✅ **VERIFIED (PASS)** |
-| 10 | **Refund Payout Tracking** | `#/returns` (Refund status tracker) | `GET /orders/{id}/refund`<br>`POST /orders/refund-status` | `check_refund_status`<br>`check_refund_status_post` | ✅ **VERIFIED (PASS)** |
-| 11 | **Support Ticket Creation** | `#/support` (Create ticket form) | `POST /support/tickets` | `create_support_ticket` | ✅ **VERIFIED (PASS)** |
-| 12 | **Ticket Status Lookup** | `#/support` (Ticket status lookup) | `POST /support/tickets/status`<br>`GET /support/tickets/{id}` | `check_support_ticket` | ✅ **VERIFIED (PASS)** |
-| 13 | **Tier-2 Human Escalation** | `#/support` (Escalate action button) | `POST /support/tickets/escalate`<br>`POST /support/tickets/{id}/escalate` | `escalate_support_ticket` | ✅ **VERIFIED (PASS)** |
-| 14 | **Customer Profiles** | `#/profile` & `#/login` (Demo customer switcher) | `GET /customers/{id}`<br>`GET /customers/{id}/orders` | Customer Profile Store | ✅ **VERIFIED (PASS)** |
-| 15 | **Multilingual Chat Agent** | Floating AI Launcher (English, Hindi, Hinglish) | Rule-based NLP + Backend REST API | All 9 Core Tools | ✅ **VERIFIED (PASS)** |
-| 16 | **Real-Time Voice Agent** | Floating Voice Panel + Web Speech API | Web Speech API (SpeechRecognition / SpeechSynthesis) | All 9 Core Tools | ✅ **VERIFIED (PASS)** |
-| 17 | **Admin Monitoring Dashboard** | `/static/index.html` (Interactive dark dashboard) | `GET /analytics/summary` | Analytics & Audit Logger | ✅ **VERIFIED (PASS)** |
-| 18 | **Automated Test Suite** | 10 Test Modules in `tests/` | 80 Unit & Integration Tests | Full Coverage | ✅ **80/80 PASSED** |
+| 1 | **E-Commerce Storefront Home** | `#/` (Hero, 6 Category Cards, Deals, Trending, Best Sellers, AI Banner) | `GET /products/categories`<br>`GET /products/catalog` | Live active catalog API | ✅ **VERIFIED** |
+| 2 | **100-Product Catalog & Discovery** | `#/products` (4-col/2-col grid, facet filters, sort, pagination) | `GET /products/catalog`<br>`GET /products/search` | Active SKUs + Hindi/Hinglish tags | ✅ **VERIFIED** |
+| 3 | **Product Detail & AI Recommendations** | `#/products/:id` (Specs, AI Similar Products, Compare modal, FBT, View tracking) | `GET /products/{id}`<br>`POST /ai/recommendations`<br>`GET /ai/frequently-bought-together/{id}`<br>`POST /products/{id}/view` | Grounded in DB + honest sparse-data notice | ✅ **VERIFIED** |
+| 4 | **Customer Auth & JWT Security** | `#/login` (Sign In, Create Account, Demo Quick-Login, Guest browse) | `POST /auth/register`<br>`POST /auth/login`<br>`POST /auth/logout` | Bcrypt hashes + HS256 JWT + DB revocation | ✅ **VERIFIED** |
+| 5 | **Profile & Delivery Address Book** | `#/profile` (Edit profile, Add/Default/Delete Indian PIN addresses) | `GET/PATCH /auth/me`<br>`GET/POST/PUT/DELETE /auth/addresses` | Strict owner JWT isolation | ✅ **VERIFIED** |
+| 6 | **Shopping Cart & Wishlist** | `#/cart` & `#/wishlist` (Guest `localStorage` + DB `/cart` sync on login) | `GET/POST/PUT/DELETE /cart*`<br>`POST /cart/sync` | Stock-validated quantities | ✅ **VERIFIED** |
+| 7 | **COD Checkout & Demo Payment Mode** | `#/checkout` & `#/order-confirmation/:id` | `POST /orders/checkout`<br>`POST /payments/demo/simulate`<br>`GET /payments/mode` | COD-only real orders + atomic stock decrement; isolated `DEMO MODE` online simulation (zero real charge, zero credential inputs) | ✅ **VERIFIED** |
+| 8 | **Order Tracking & Cancellation** | `#/orders` & `#/orders/:id` (Items, address, courier tracking, timeline, cancel) | `GET /orders*`<br>`POST /orders/{id}/cancel` | Restores inventory on cancel | ✅ **VERIFIED** |
+| 9 | **Returns, Refunds & Support** | `#/returns` & `#/support` (7-day return guard, refund tracker, Tier-2 tickets) | `/returns`, `/refund`, `/support/tickets*` | Customer isolation + escalation | ✅ **VERIFIED** |
+| 10 | **Google Gemini Smart Shopping AI** | `AiLauncher.js` Chat Drawer (Product Cards, Spec Comparison, History, New/Clear, Retry) | `POST /ai/chat`, `POST /ai/compare`, `GET /ai/status`, `GET/DELETE /ai/conversations*` | Official `google-genai` (`gemini-3.5-flash-lite`) + rate limiter + graceful deterministic fallback | ✅ **VERIFIED** |
+| 11 | **Multilingual Voice Assistant** | `#ai-voice-panel` (English, Hindi, Hinglish + Web Speech API) | `processAgentQuery()`, `formatTextForSpeech()` | Sub-50ms intent matching & spoken IDs | ✅ **VERIFIED** |
+| 12 | **Admin Control Center, COD & AI Insights** | `#/admin` (KPIs, Products, Orders, Payments & Demo, Customers, AI Insights) | `GET /admin/dashboard`, `GET /admin/payments/overview`, `PATCH /admin/orders/{id}/payment`, `GET /admin/ai/insights` | Strict DB `role == "admin"` guard + separated Real COD vs Demo telemetry | ✅ **VERIFIED** |
+| 13 | **Automated Verification Suites** | `tests/` + `frontend/tests/` + `scripts/smoke_test.py` | 106 Pytest + 55 AI + 10 Smoke + 34 Playwright E2E | 205 Total Checks | ✅ **VERIFIED** |
+| 14 | **Kipps.AI & WhatsApp Foundation** | `Profile.js` Opt-In + `AdminDashboard.js` WhatsApp Monitor | `GET /whatsapp/status`, `GET/POST /whatsapp/webhook`, `/whatsapp/preferences`, `/whatsapp/admin/*` | HMAC verification, replay protection, identity ownership, idempotent alerts (Disabled / Mocked by default — postponed pending Kipps credentials) | ⏸️ **POSTPONED (FOUNDATION)** |

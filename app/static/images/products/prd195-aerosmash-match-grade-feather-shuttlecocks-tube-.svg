@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="g_PRD195" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CFFAFE"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" rx="24" fill="url(#g_PRD195)"/>
+  <circle cx="200" cy="200" r="136" fill="#FFFFFF" opacity="0.55"/>
+  
+        <rect x="176" y="92" width="48" height="136" rx="10" fill="#F59E0B" stroke="#0F172A" stroke-width="4"/>
+        <rect x="190" y="228" width="20" height="72" rx="8" fill="#0891B2" stroke="#0F172A" stroke-width="4"/>
+        <circle cx="255" cy="252" r="24" fill="#DC2626" stroke="#0F172A" stroke-width="3"/>
+  <text x="200" y="366" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#0F172A" opacity="0.65">BADMINTON</text>
+</svg>

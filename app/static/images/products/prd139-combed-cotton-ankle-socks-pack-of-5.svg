@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="g_PRD139" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" rx="24" fill="url(#g_PRD139)"/>
+  <circle cx="200" cy="200" r="136" fill="#FFFFFF" opacity="0.55"/>
+  
+        <path d="M140 110 L195 110 L195 215 L252 252 C268 264, 256 294, 232 288 L145 256 Z" fill="#334155" stroke="#0F172A" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="140" y="110" width="55" height="24" fill="#3B82F6"/>
+  <text x="200" y="366" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#0F172A" opacity="0.65">ESSENTIALS</text>
+</svg>

@@ -11,28 +11,28 @@ ShopSathi AI is a full-stack AI-powered e-commerce and customer support platform
 
 ```
                   +--------------------------------------+
-                  |      Customer Browser (SPA)          |
-                  |   11 Pages + AI Chat + Voice UI      |
+                  |      Customer & Admin Browser SPA    |
+                  |   15 Views + AI Chat + Voice UI      |
                   +------------------+-------------------+
                                      |
-                                     | HTTP + X-Customer-ID
+                                     | HTTP + JWT Bearer / X-Customer-ID
                                      |
                   +------------------v-------------------+
                   |    ShopSathi FastAPI Backend         |
-                  |  Products | Orders | Returns         |
-                  |  Refunds  | Support | Analytics      |
-                  |  Security | Logging | Health         |
+                  |  AI (Gemini 3.5 Flash Lite + DB)     |
+                  |  Auth | Cart | Products | Orders     |
+                  |  Payments (COD/Demo) | Admin         |
+                  |  Returns | Refunds | Support | WA*   |
                   +------------------+-------------------+
                                      |
                                      | SQLAlchemy ORM
                                      |
                   +------------------v-------------------+
                   |    SQLite Database (shopsathi.db)    |
-                  |  7 Tables: customers, products,      |
-                  |  orders, returns, refunds,           |
-                  |  support_tickets, audit_logs         |
+                  |  19 Relational Tables (WAL + FK ON)  |
                   +--------------------------------------+
 ```
+*\*`WA`: Kipps.AI / WhatsApp integration preserved as a disabled/mocked foundation (`KIPPS_WHATSAPP_ENABLED=false`).*
 
 ![ShopSathi AI Architecture Diagram](assets/architecture.png)
 
@@ -106,7 +106,16 @@ erDiagram
         string product_id PK
         string name
         string category
+        string subcategory
+        string brand
         float price
+        float mrp
+        float rating
+        int review_count
+        string image_url
+        text specifications
+        string tags
+        boolean is_featured
         boolean returnable
     }
 
@@ -150,13 +159,14 @@ erDiagram
 
 | Layer | Mechanism | Enforcement |
 |---|---|---|
-| Authentication | `X-Customer-ID` HTTP header | Required on all private endpoints |
-| Authorization | `require_current_customer` FastAPI dependency | 401 if missing, 403 if cross-account |
-| Guest Blocking | `CUST105`/`GUEST` identity check | Treated as unauthenticated |
+| Authentication | `Authorization: Bearer <JWT>` (HS256) + bcrypt password hashing | Required for `/auth/me`, `/auth/addresses`, `/auth/logout`, `/admin/*`; preferred across customer routes |
+| Legacy Compatibility | `X-Customer-ID` header fallback | Preserved for existing customer/order/return/refund/support integration & AI tools (never accepted for `/admin/*`) |
+| Token Revocation | Server-side `revoked_tokens` (`jti`) table | Invalidates JWTs immediately upon `POST /auth/logout` |
+| Role-Based Access | `require_admin` FastAPI dependency | Always reads `Customer.role` & `is_active` from SQLite; returns `403 Forbidden` to non-admins |
+| Guest Blocking | `CUST105`/`GUEST` & `is_active == False` check | Treated as unauthenticated / blocked |
 | API Key | `X-API-Key` header + env var | Optional; enforced if `SHOP_SATHI_API_KEY` is set |
-| Error masking | Global exception handler | 500 response with no stack trace |
-| SQL Injection | SQLAlchemy ORM parameterized queries | Automatic |
-| Secrets | All keys in `.env` only | Never in frontend code or git commits |
+| Error & SQL Protection | Global exception handler + SQLAlchemy ORM | No stack traces, no password hashes exposed |
+| Secrets | Configured in `.env` (`JWT_SECRET_KEY`, etc.) | Never hardcoded or committed |
 
 ---
 
@@ -218,18 +228,19 @@ flowchart LR
 To ensure high maintainability, clear separation of concerns, and ease of academic review, the codebase is partitioned into distinct technical layers:
 
 ### 9.1 Backend Architecture (`app/`)
-* **`app/core/`**: Infrastructure layer containing database engine initialization (`database.py`), security authentication dependencies (`security.py`), and observability audit logging (`logging_config.py`).
-* **`app/services/`**: Application services and provisioning scripts (`seed_data.py`).
-* **`app/routers/`**: 8 modular REST API routers (`analytics.py`, `customers.py`, `health.py`, `orders.py`, `products.py`, `refunds.py`, `returns.py`, `support.py`).
-* **`app/models.py` & `app/schemas.py`**: Declarative SQLAlchemy database models and Pydantic v2 validation contracts.
-* **`app/static/`**: Static operations dashboard served via FastAPI.
-* **`app/main.py`**: Central ASGI entry point configuring CORS, lifespan events, root route aliases, and static mounts.
+* **`app/core/`**: Infrastructure layer containing SQLite WAL/FK engine (`database.py`), bcrypt/JWT/RBAC security dependencies (`security.py`), sliding-window AI & webhook rate limiting (`rate_limit.py`), and observability audit logging (`logging_config.py`).
+* **`app/services/`**: Application & AI services (`seed_data.py`, `catalog_seed.py`, `order_service.py`, `payment_service.py`, `gemini_service.py` via `google-genai` `gemini-3.5-flash-lite`, `recommendation_service.py`, `comparison_service.py`, `ai_assistant_service.py`, `ai_insights_service.py`, `kipps_service.py`, `whatsapp_service.py`).
+* **`app/routers/`**: `14` modular REST API routers (`ai.py`, `auth.py`, `cart.py`, `admin.py`, `analytics.py`, `customers.py`, `health.py`, `orders.py`, `payments.py`, `products.py`, `refunds.py`, `returns.py`, `support.py`, `whatsapp.py`).
+* **`app/models.py`, `app/schemas.py` & `app/schemas_whatsapp.py`**: `19` declarative SQLAlchemy ORM models and Pydantic v2 validation contracts.
+* **`app/static/`**: Operations API tester dashboard and local SVG asset library (`app/static/images/`).
+* **`app/main.py`**: Central ASGI entry point configuring CORS, latency middleware, router mounts (`/api/*`), and static SPA serving.
 
 ### 9.2 Frontend Architecture (`frontend/src/`)
-* **`components/common/`**: Reusable atomic UI elements (`Logo.js`, `Modal.js`, `Toast.js`).
-* **`components/layout/`**: Structural layout components (`Header.js`, `Footer.js`).
-* **`components/ai/`**: Intelligent chat panel and real-time voice HUD (`AiLauncher.js`).
-* **`pages/`**: 11 dedicated application page views (`Home.js`, `Products.js`, `Cart.js`, `Checkout.js`, `Orders.js`, `OrderDetail.js`, `Returns.js`, `Support.js`, `Profile.js`, `Login.js`, `ProductDetail.js`).
-* **`services/`**: Centralized API client (`api.js`) with in-flight catalog caching and error handling.
-* **`store/`**: Reactive state store (`index.js`) managing user session, cart state, and local persistence.
-* **`tests/`**: Automated frontend QA testing suite (`test_ai_agent.js`).
+* **`components/common/`**: Reusable atomic UI elements (`Logo.js`, `Modal.js`, `Toast.js`, `ProductCard.js` with synced backend cart actions).
+* **`components/layout/`**: Structural layout components (`Header.js` with search bar, categories, admin link, mobile bottom nav; `Footer.js`).
+* **`components/ai/`**: Conversational Smart AI Chat Drawer & Voice HUD (`AiLauncher.js` with grounded product cards, spec comparison table, conversation history & retry).
+* **`pages/`**: `15` SPA views (`Home.js`, `Products.js`, `ProductDetail.js` with AI Similar/Compare/FBT, `Cart.js`, `Wishlist.js`, `Checkout.js`, `OrderConfirmation.js`, `Orders.js`, `OrderDetail.js`, `Returns.js`, `Support.js`, `Profile.js`, `Login.js`, `Info.js`, `AdminDashboard.js` with COD/Demo, AI Insights & WhatsApp monitor tabs).
+* **`utils/`**: Shared XSS-safe escaping helpers (`html.js`).
+* **`services/`**: Centralized API client (`api.js`) attaching Bearer JWT, `X-Customer-ID`, and `X-AI-Session` headers cleanly.
+* **`store/`**: Reactive state store (`index.js`) managing JWT session, user profile, synced cart, and wishlist.
+* **`tests/`**: Automated frontend QA testing suites (`test_ai_agent.js`, `e2e_storefront.mjs`, `e2e_phase2.mjs`, `e2e_phase3.mjs`, `e2e_phase4_payments.mjs`).

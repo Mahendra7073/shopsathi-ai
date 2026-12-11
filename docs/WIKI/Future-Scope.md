@@ -1,25 +1,16 @@
-# Future Scope & Roadmap
+# Known Limitations & Future Scope
 
-## 🚀 Future Development Roadmap
+## Current Known Limitations
+1. **No Live Online Payment Gateway**: Only **Cash on Delivery (`cod`)** creates real orders and revenue. Online Payment is strictly an educational `DEMO MODE` simulation (`demo_payment_attempts`) with zero real charges or card/CVV/PIN inputs.
+2. **WhatsApp / Kipps.AI Postponed (`KIPPS_WHATSAPP_ENABLED=false`)**: The webhook/preference/notification foundation runs in `mocked_adapter_foundation` mode without sending live WhatsApp messages until official provider credentials are supplied.
+3. **Single-Node SQLite**: Suitable for minor project evaluation and moderate workloads; multi-worker high concurrency requires PostgreSQL.
+4. **Browser Voice API Support**: Live speech input (`SpeechRecognition`) works best in Chromium browsers with microphone permission granted.
+5. **Rate Limiting Storage**: Current sliding-window rate limits (`app/core/rate_limit.py`) reside in process memory; multi-worker deployments should share rate state via Redis.
 
-ShopSathi AI is built on a modular foundation designed for future expansion and academic research:
+---
 
-### 1. Cloud LLM Integration (Google Gemini API)
-* Add server-side Gemini 1.5 / 2.0 Flash integration as an optional intelligence layer for open-domain conversations while preserving deterministic tool execution for transactions.
-
-### 2. Multi-Modal Vision Inspection
-* Allow customers to upload photos or short videos of damaged packages directly within the Chat Agent.
-* Use vision models to automatically inspect defects, broken seals, or incorrect items to streamline return approvals.
-
-### 3. Multi-Channel Messaging Integrations
-* Deploy the ShopSathi conversational engine as an official **WhatsApp Business** and **Telegram** bot.
-* Send proactive delivery tracking updates, dispatch notices, and return pickup OTP notifications.
-
-### 4. Live WebRTC Voice Human Handoff
-* Enable seamless browser-to-browser voice transfer from the AI Voice Agent to a live Tier 2 customer support supervisor with complete historical chat transcripts.
-
-### 5. Payment Gateway Integration
-* Connect live payment providers (Razorpay / Paytm) for real-time UPI and card processing with automated webhook-based order fulfillment.
-
-### 6. Production Database Migration
-* Migrate from SQLite to managed PostgreSQL on Google Cloud SQL / Supabase for enterprise concurrent write throughput.
+## Future Scope
+1. **Live Payment Gateway Integration**: Integrate verified Razorpay/PayU order & webhook signature flows once merchant KYC credentials are ready.
+2. **Live Kipps.AI WhatsApp Activation**: Configure `KIPPS_OUTBOUND_URL`, `KIPPS_API_KEY`, `KIPPS_AGENT_ID`, `KIPPS_WEBHOOK_SECRET`, and `WHATSAPP_VERIFY_TOKEN` and toggle `KIPPS_WHATSAPP_ENABLED=true`.
+3. **PostgreSQL & Redis Scaling**: Migrate `DATABASE_URL` to PostgreSQL and back rate limiting + response caching with Redis.
+4. **Multimodal Return Defect Inspection**: Leverage multimodal Gemini vision models to verify damaged item photos during return requests.

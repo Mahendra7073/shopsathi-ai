@@ -1,69 +1,47 @@
-# Backend API Reference
+# Backend Architecture & API Reference
 
-The ShopSathi backend is powered by **FastAPI** and **Uvicorn**, providing structured REST endpoints with Pydantic v2 data validation, SQLAlchemy ORM models, and automatic `/api` route prefix aliases.
-
----
-
-## 🔌 API Route Catalog (18 Registered Endpoints)
-
-All endpoints are available both directly (e.g. `/health`) and via the `/api` prefix (e.g. `/api/health`).
-
-### 1. Health & Core
-* `GET /health`: Service uptime health check.
-  * *Response*: `{"status": "healthy", "app_name": "ShopSathi AI", "version": "1.0.0", "timestamp": "..."}`
-* `GET /`: Root endpoint returning metadata and documentation links.
-
-### 2. Products (`/products`)
-* `GET /products`: Retrieve complete product catalog.
-* `GET /products/search?query=shoes&max_price=2000&category=Footwear`: Query-based search with budget and category filters.
-* `POST /products/search`: Search products via JSON body `{"query": "shoes", "max_price": 2000}`.
-* `GET /products/{product_id}`: Retrieve single product details.
-
-### 3. Orders (`/orders`)
-* `GET /orders`: List orders (supports optional `?customer_id=CUST101` and `?status=Processing`).
-* `GET /orders/{order_id}`: Get order status and shipping timeline for authenticated customer.
-* `POST /orders/lookup`: Order lookup via JSON body `{"order_id": "ORD1001"}`.
-* `POST /orders/{order_id}/cancel`: Cancel eligible processing order.
-* `POST /orders/cancel`: Cancel order via JSON body `{"order_id": "ORD1005"}`.
-
-### 4. Returns & Refunds (`/orders`, `/returns`, `/refunds`)
-* `GET /orders/{order_id}/return-eligibility`: Evaluate 7-day return policy and item returnability.
-* `POST /orders/return-eligibility`: Check return eligibility via JSON body `{"order_id": "ORD1003"}`.
-* `POST /returns`: Submit return request with payload `{"order_id": "ORD1003", "reason": "Defective item"}`.
-* `GET /orders/{order_id}/refund`: Get refund status and payout details.
-* `POST /orders/refund-status`: Check refund via JSON body `{"order_id": "ORD1004"}`.
-
-### 5. Support & Escalation (`/support`)
-* `POST /support/tickets`: Create a support ticket `{"customer_id": "CUST101", "description": "...", "priority": "High"}`.
-* `POST /support/tickets/status`: Check ticket status `{"ticket_id": "TKT9001"}`.
-* `GET /support/tickets/{ticket_id}`: Get ticket details by ID.
-* `POST /support/tickets/{ticket_id}/escalate`: Escalate ticket to Tier 2 human agent.
-* `POST /support/tickets/escalate`: Escalate ticket via JSON body `{"ticket_id": "TKT9001", "reason": "..."}`.
-
-### 6. Customers (`/customers`)
-* `GET /customers/{customer_id}`: Retrieve authenticated customer profile.
-* `GET /customers/{customer_id}/orders`: List customer order history.
-
-### 7. Observability & Analytics (`/analytics`)
-* `GET /analytics/summary`: Aggregate counts for total requests, AI resolution rate, escalation count, and average execution times.
+The ShopSathi backend uses **FastAPI** (`app/main.py`) with **Pydantic v2** schemas and **SQLAlchemy 2.0 ORM**. Every route is mounted both at root (`/...`) and under `/api/...`. Interactive Swagger UI is served at `/docs`.
 
 ---
 
-## 🏗️ Backend Layer & Directory Architecture
+## All `14` Backend API Routers
 
-The FastAPI backend is organized into distinct concern-separated modules:
+### 1. Health (`/health`)
+- `GET /health` — Service health & timestamp check.
 
-`	ext
-app/
-├── core/             # Infrastructure foundations
-│   ├── database.py   # SQLAlchemy engine, session maker, WAL pragmas
-│   ├── security.py   # Customer authentication (X-Customer-ID) & API keys
-│   └── logging_config.py # Structured audit logging
-├── services/         # Business & data initialization services
-│   └── seed_data.py  # Synchronized demo database seeder
-├── routers/          # 8 modular REST routers (Products, Orders, Returns, etc.)
-├── models.py         # 7 SQLAlchemy ORM declarative models
-├── schemas.py        # Pydantic v2 validation contracts
-├── static/           # Standalone Operations & Admin Dashboard
-└── main.py           # Application initialization, middleware & static mounts
-`
+### 2. Auth, Profile & Addresses (`/auth`)
+- `POST /auth/register` — Register customer (`bcrypt` hash, always enforces `role="customer"`), returns `HS256` JWT.
+- `POST /auth/login` — Authenticate by email or `customer_id` + password, returns JWT.
+- `POST /auth/logout` — Revokes token `jti` in `revoked_tokens`.
+- `GET /auth/me`, `PATCH /auth/me` — Read/update own profile (`password_hash` never serialized).
+- `GET/POST/PUT/DELETE /auth/addresses*` — Indian delivery address CRUD (`6`-digit PIN & `10`-digit phone validation).
+
+### 3. Products & Discovery (`/products`)
+- `GET /products`, `GET /products/categories`, `GET /products/catalog` (facets, sort, pagination), `GET/POST /products/search`, `GET /products/{id}`, `GET /products/{id}/related`, `POST /products/{id}/view`.
+
+### 4. Cart (`/cart`)
+- `GET /cart`, `POST /cart/items`, `PUT /cart/items/{product_id}`, `DELETE /cart/items/{product_id}`, `DELETE /cart`, `POST /cart/sync`.
+
+### 5. Orders & Payments (`/orders`, `/payments`)
+- `POST /orders/checkout` — COD-only atomic checkout (server pricing, `stock >= qty`, `idempotency_key`).
+- `POST /orders/payment/verify` — Disabled (`400 Bad Request`; no live gateway connected).
+- `GET /payments/mode` — Reports `functional_methods: ["cod"]` and `online_payment_mode: "DEMO_ONLY"`.
+- `POST /payments/demo/simulate`, `GET /payments/demo/attempts` — Isolated `DEMO MODE` telemetry (`ConfigDict(extra="forbid")` rejects card/CVV/PIN inputs with `422`).
+- `GET /orders`, `GET /orders/{order_id}`, `POST /orders/lookup`, `POST /orders/{order_id}/cancel`, `POST /orders/cancel`.
+
+### 6. Customers, Returns, Refunds, Support & Analytics
+- `GET /customers/{id}`, `GET /customers/{id}/orders`
+- `GET /orders/{id}/return-eligibility`, `POST /returns`, `GET /orders/{id}/refund`
+- `POST /support/tickets`, `GET /support/tickets/{id}`, `POST /support/tickets/{id}/escalate`
+- `GET /analytics/summary`
+
+### 7. AI Assistant (`/ai` & `/admin/ai/insights`)
+- `GET /ai/status`, `POST /ai/chat`, `POST /ai/recommendations`, `POST /ai/compare`, `GET /ai/trending`, `GET /ai/frequently-bought-together/{id}`, `GET /ai/conversations`, `GET/DELETE /ai/conversations/{id}`, `GET /admin/ai/insights`.
+
+### 8. Admin RBAC (`/admin` — Requires Admin JWT)
+- `GET /admin/dashboard`, `GET /admin/payments/overview`, `PATCH /admin/orders/{id}/payment`, `GET/POST/PUT/DELETE /admin/products*`, `PATCH /admin/products/{id}/stock`, `GET/PATCH /admin/orders*`, `GET/PATCH /admin/customers*`.
+
+### 9. WhatsApp / Kipps.AI Foundation (`/whatsapp` — Disabled / Mocked by Default)
+- `GET /whatsapp/status`, `GET/POST /whatsapp/webhook`, `GET/PATCH /whatsapp/preferences`, `POST /whatsapp/verify-identity`, `GET /whatsapp/admin/overview`, `POST /whatsapp/admin/messages/{id}/retry`, `POST /whatsapp/admin/notifications/dispatch`.
+
+See complete payload specifications in [`docs/API_REFERENCE.md`](../API_REFERENCE.md).

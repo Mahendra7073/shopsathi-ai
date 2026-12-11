@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" rx="24" fill="#F1F5F9"/>
+  <rect x="130" y="125" width="140" height="150" rx="22" fill="#2563EB" opacity="0.14" stroke="#2563EB" stroke-width="4"/>
+  <path d="M165 125 C165 92, 235 92, 235 125" stroke="#2563EB" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <text x="200" y="318" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="600" fill="#64748B">ShopSathi AI Product</text>
+</svg>

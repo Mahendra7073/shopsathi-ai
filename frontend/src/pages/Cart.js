@@ -1,14 +1,59 @@
 /**
- * ShopSathi Cart Page
+ * ShopSathi Cart Page (Synced with Backend /cart when logged in via JWT)
  */
-import { getCart, updateCartQuantity, removeFromCart, clearCart, getCartTotal } from '../store/index.js';
+import {
+  getCart,
+  updateCartQuantity,
+  removeFromCart,
+  clearCart,
+  getCartTotal,
+  getAuthToken,
+  replaceCartFromBackend,
+} from '../store/index.js';
+import {
+  resolveImageUrl,
+  FALLBACK_PRODUCT_IMAGE,
+  formatCategoryDisplay,
+  getServerCart,
+  updateServerCartItem,
+  removeServerCartItem,
+  clearServerCart,
+  syncServerCart,
+} from '../services/api.js';
 import { showToast } from '../components/common/Toast.js';
 import { showModal } from '../components/common/Modal.js';
+import { escapeHtml } from '../utils/html.js';
 
 export async function renderCart(container) {
+  const hasJwt = Boolean(getAuthToken());
+
+  if (hasJwt) {
+    container.innerHTML = `
+      <div class="page-content">
+        <div class="container">
+          <div class="loading-container"><div class="spinner spinner-lg"></div><p>Loading your cart...</p></div>
+        </div>
+      </div>`;
+    try {
+      const localItems = getCart();
+      let serverCart = await getServerCart();
+      // If user added guest items before logging in, merge them safely
+      if (serverCart.items.length === 0 && localItems.length > 0) {
+        serverCart = await syncServerCart(
+          localItems.map(i => ({ product_id: i.product_id, quantity: i.quantity }))
+        );
+      }
+      replaceCartFromBackend(serverCart);
+    } catch {
+      // Keep cached items if transient network issue
+    }
+  }
+
   function render() {
     const cart = getCart();
     const total = getCartTotal();
+    const freeDeliveryThreshold = 499;
+    const freeShipping = total >= freeDeliveryThreshold;
 
     if (cart.length === 0) {
       container.innerHTML = `
@@ -38,24 +83,30 @@ export async function renderCart(container) {
               ${cart.map(item => `
                 <div class="cart-item card" data-id="${item.product_id}">
                   <div class="cart-item-image">
-                    <span style="font-size:2rem;">${getEmoji(item.category)}</span>
+                    <img
+                      src="${resolveImageUrl(item.image_url)}"
+                      alt="${escapeHtml(item.name)}"
+                      style="width:56px;height:56px;object-fit:contain;border-radius:8px;"
+                      onerror="this.onerror=null;this.src='${FALLBACK_PRODUCT_IMAGE}';"
+                    />
                   </div>
                   <div class="cart-item-info">
-                    <h4><a href="#/products/${item.product_id}">${item.name}</a></h4>
-                    <p class="text-secondary text-sm">${item.category || ''}</p>
-                    <span class="product-price">₹${item.price.toLocaleString('en-IN')}</span>
+                    <h4><a href="#/products/${item.product_id}">${escapeHtml(item.name)}</a></h4>
+                    <p class="text-secondary text-sm">${escapeHtml(item.brand || formatCategoryDisplay(item.category) || '')}</p>
+                    <span class="product-price">₹${Number(item.price).toLocaleString('en-IN')}</span>
+                    ${typeof item.stock === 'number' && item.stock <= 10 ? `<span class="text-sm" style="color:var(--color-warning);margin-left:8px;">(${item.stock} left)</span>` : ''}
                   </div>
                   <div class="cart-item-qty">
                     <div class="qty-selector">
-                      <button class="btn btn-ghost qty-btn qty-dec" data-id="${item.product_id}" aria-label="Decrease">−</button>
+                      <button type="button" class="btn btn-ghost qty-btn qty-dec" data-id="${item.product_id}" aria-label="Decrease">−</button>
                       <span class="qty-value">${item.quantity}</span>
-                      <button class="btn btn-ghost qty-btn qty-inc" data-id="${item.product_id}" aria-label="Increase">+</button>
+                      <button type="button" class="btn btn-ghost qty-btn qty-inc" data-id="${item.product_id}" aria-label="Increase">+</button>
                     </div>
                   </div>
                   <div class="cart-item-total">
                     <strong>₹${(item.price * item.quantity).toLocaleString('en-IN')}</strong>
                   </div>
-                  <button class="btn btn-ghost cart-remove-btn" data-id="${item.product_id}" aria-label="Remove">
+                  <button type="button" class="btn btn-ghost cart-remove-btn" data-id="${item.product_id}" aria-label="Remove">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                   </button>
                 </div>`).join('')}
@@ -68,47 +119,84 @@ export async function renderCart(container) {
                 <span>₹${total.toLocaleString('en-IN')}</span>
               </div>
               <div class="summary-row">
-                <span>Shipping</span>
-                <span class="text-success" style="font-weight:600;">Free</span>
+                <span>Delivery</span>
+                <span class="${freeShipping ? 'text-success' : ''}" style="font-weight:600;">${freeShipping ? 'Free' : '₹49'}</span>
               </div>
+              ${!freeShipping ? `<p class="text-secondary text-sm" style="margin-top:4px;">Add ₹${(freeDeliveryThreshold - total).toLocaleString('en-IN')} more for Free Delivery.</p>` : ''}
               <div class="divider"></div>
               <div class="summary-row summary-total">
                 <span>Total</span>
-                <span>₹${total.toLocaleString('en-IN')}</span>
+                <span>₹${(total + (freeShipping ? 0 : 49)).toLocaleString('en-IN')}</span>
               </div>
-              <a href="#/checkout" class="btn btn-primary btn-lg" style="width:100%;margin-top:var(--space-4);">Proceed to Checkout</a>
-              <button class="btn btn-ghost" style="width:100%;margin-top:var(--space-2);font-size:var(--font-sm);" id="clear-cart-btn">Clear Cart</button>
+              <a href="#/checkout" class="btn btn-primary btn-lg" style="width:100%;margin-top:var(--space-4);" id="proceed-checkout-btn">Proceed to Checkout</a>
+              <button type="button" class="btn btn-ghost" style="width:100%;margin-top:var(--space-2);font-size:var(--font-sm);" id="clear-cart-btn">Clear Cart</button>
             </div>
           </div>
         </div>
       </div>`;
 
-    // Attach events
     container.querySelectorAll('.qty-dec').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const id = btn.dataset.id;
         const item = getCart().find(i => i.product_id === id);
         if (item && item.quantity > 1) {
-          updateCartQuantity(id, item.quantity - 1);
+          const nextQty = item.quantity - 1;
+          if (getAuthToken()) {
+            try {
+              const serverCart = await updateServerCartItem(id, nextQty);
+              replaceCartFromBackend(serverCart);
+            } catch (err) {
+              showToast(err.message || 'Failed to update quantity', 'error');
+              return;
+            }
+          } else {
+            updateCartQuantity(id, nextQty);
+          }
           render();
         }
       });
     });
 
     container.querySelectorAll('.qty-inc').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const id = btn.dataset.id;
         const item = getCart().find(i => i.product_id === id);
         if (item) {
-          updateCartQuantity(id, item.quantity + 1);
+          if (typeof item.stock === 'number' && item.quantity >= item.stock) {
+            showToast(`Maximum available stock (${item.stock}) reached`, 'warning');
+            return;
+          }
+          const nextQty = item.quantity + 1;
+          if (getAuthToken()) {
+            try {
+              const serverCart = await updateServerCartItem(id, nextQty);
+              replaceCartFromBackend(serverCart);
+            } catch (err) {
+              showToast(err.message || 'Failed to update quantity', 'error');
+              return;
+            }
+          } else {
+            updateCartQuantity(id, nextQty);
+          }
           render();
         }
       });
     });
 
     container.querySelectorAll('.cart-remove-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        removeFromCart(btn.dataset.id);
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        if (getAuthToken()) {
+          try {
+            const serverCart = await removeServerCartItem(id);
+            replaceCartFromBackend(serverCart);
+          } catch (err) {
+            showToast(err.message || 'Failed to remove item', 'error');
+            return;
+          }
+        } else {
+          removeFromCart(id);
+        }
         showToast('Item removed from cart', 'info');
         render();
       });
@@ -122,7 +210,17 @@ export async function renderCart(container) {
         type: 'danger',
       });
       if (confirmed) {
-        clearCart();
+        if (getAuthToken()) {
+          try {
+            const serverCart = await clearServerCart();
+            replaceCartFromBackend(serverCart);
+          } catch (err) {
+            showToast(err.message || 'Failed to clear cart', 'error');
+            return;
+          }
+        } else {
+          clearCart();
+        }
         showToast('Cart cleared', 'info');
         render();
       }
@@ -130,9 +228,4 @@ export async function renderCart(container) {
   }
 
   render();
-}
-
-function getEmoji(category) {
-  const e = { Electronics: '🎧', Footwear: '👟', Fashion: '👔', Home: '🏠' };
-  return e[category] || '📦';
 }

@@ -1,579 +1,387 @@
-# ShopSathi AI — An AI-Powered E-Commerce and Customer Support Platform
+# ShopSathi AI
 
-> **B.Tech Computer Science and Engineering Minor Project — MBM University, Jodhpur**
+> **Smart Shopping. Better Choices.**
 
-[![Backend Tests](https://img.shields.io/badge/Backend%20Pytest-80%2F80%20Passed-16a34a?style=flat-square&logo=pytest)](https://github.com/Mahendra7073/shopsathi-ai)
-[![Frontend AI Tests](https://img.shields.io/badge/Frontend%20AI-55%2F55%20Passed-2563eb?style=flat-square&logo=node.js)](https://github.com/Mahendra7073/shopsathi-ai)
-[![Smoke Tests](https://img.shields.io/badge/API%20Smoke-10%2F10%20Passed-06b6d4?style=flat-square)](https://github.com/Mahendra7073/shopsathi-ai)
-[![Production Live](https://img.shields.io/badge/Production-Live%20on%20Render-8b5cf6?style=flat-square&logo=render)](https://shopsathi-ai.onrender.com/app/)
+> An AI-powered Indian e-commerce marketplace, grounded multilingual shopping assistant, and role-secured commerce platform built with FastAPI, SQLAlchemy (SQLite / Neon PostgreSQL), Vite, Vanilla JavaScript ES6, and Google Gemini.
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?style=flat-square&logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-19%20Tables-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0%20ORM-D71F00?style=flat-square)
+![Vite](https://img.shields.io/badge/Vite-6.x%20ES6-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Gemini AI](https://img.shields.io/badge/Google%20GenAI-gemini--3.5--flash--lite-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
+
+**Quick Navigation:** [Overview](#1-project-overview) · [Key Features](#2-key-features) · [Screenshots](#3-application-screenshots) · [AI & Recommendations](#5-gemini-ai-assistant--product-intelligence) · [Payments & Security](#7-cod-payment-vs-demo-online-payment) · [Architecture](#9-system-architecture) · [Setup](#11-installation--local-setup) · [API & Testing](#13-api-documentation--verification-results) · [Academic Docs](#16-academic-documentation--project-wiki)
 
 ---
 
-## Academic Project Details
+## 1. Project Overview
 
-| Academic Field | Information |
+**ShopSathi AI** (*"Shopping Companion"*) unifies a modern 100-product Indian retail storefront (`PRD101`–`PRD200`) with a database-grounded **AI Shopping & Customer Support Assistant** (`English`, `Hindi`, and `Hinglish`), a browser-native **Voice Assistant**, **Cash on Delivery (COD)** checkout, and an RBAC-protected **Admin Control Center**.
+
+Built for both real-world full-stack engineering standards and B.Tech CSE Minor Project evaluation (**MBM University, Jodhpur**), every recommendation, comparison table, price calculation, inventory deduction, and customer order lookup executes authoritatively on the FastAPI + SQLAlchemy (SQLite / Neon PostgreSQL) backend without trusting client prices or ungrounded generative output.
+
+> **Transparency on Active vs. Simulated / Postponed Integrations**
+> - **Payments:** **Cash on Delivery (`cod`)** is the sole active, functional payment method connected to real database orders and revenue. **Online Payment** operates strictly in **`DEMO MODE`** (educational UI simulation logged to an isolated table—zero real charges, zero card/CVV/PIN fields).
+> - **WhatsApp / Kipps.AI:** External WhatsApp dispatch is **postponed** and preserved as an isolated, disabled adapter foundation (`KIPPS_WHATSAPP_ENABLED=false`, `mode: "mocked_adapter_foundation"`). No live WhatsApp messages are dispatched.
+
+---
+
+## 2. Key Features
+
+| Domain | Implemented Capabilities |
 |---|---|
-| **Project Title** | ShopSathi AI: An AI-Powered E-Commerce and Customer Support Platform |
-| **Project Type** | B.Tech Computer Science and Engineering Minor Project |
-| **Institution** | MBM University, Jodhpur |
-| **Department** | Department of Computer Science and Engineering |
-| **Semester** | Semester VII |
-| **Academic Year** | 2026 |
-| **Developer 1** | **Mahendra Gurjar** — Roll No. 24UCSE4018 |
-| **Developer 2** | **Kailash** — Roll No. 24UCSE4014 |
-| **Repository** | [https://github.com/Mahendra7073/shopsathi-ai](https://github.com/Mahendra7073/shopsathi-ai) |
+| **Storefront & Catalog** | `15`-view ES6 SPA; `100` products (`PRD101`–`PRD200`) across `6` categories (`Electronics`: 18, `Fashion`: 18, `Footwear`: 16, `Home & Kitchen`: 16, `Beauty & Personal Care`: 16, `Sports & Fitness`: 16); bespoke local SVGs; multi-facet filters, sorting & pagination |
+| **Customer Account & Cart** | `bcrypt` registration, `HS256` JWT login & token revocation (`/auth/logout`), saved Indian PIN address book, persistent wishlist & DB-synced cart (`POST /cart/sync`) |
+| **Checkout, Orders & Returns** | Atomic COD checkout (`stock >= qty`), `idempotency_key` deduplication, 6-stage order tracking timeline, cancellation stock restoration, 7-day return policy checks, refund tracker & Tier-2 support escalation |
+| **Gemini AI & Voice** | Server-side `google-genai` (`gemini-3.5-flash-lite`) with SQLite grounding, side-by-side comparison (`"Not specified"` on missing specs), isolated conversation history (`ai_conversations`), English/Hindi/Hinglish fallback & W3C Web Speech Voice UI |
+| **Admin Control Center** | Strict DB `role == "admin"` RBAC (`#/admin`), live KPIs, Product & Inventory CRUD, Order fulfillment transitions, Real COD collection controls, separated Demo telemetry, Customer toggles & Grounded AI Business Insights |
 
 ---
 
-## Abstract
+## 3. Application Screenshots
 
-**ShopSathi AI** (*"Shopping Companion"*) is a full-stack, AI-driven e-commerce and customer support platform that integrates an online retail shopping workflow with autonomous customer support assistants. The platform enables shoppers to discover catalog products, manage persistent shopping carts, submit orders, track shipments in real time, evaluate 7-day return policy eligibility, look up refund payouts, and request human assistance.
+Genuine screenshots captured from the running platform across desktop (`1280×800`) and mobile (`375×812`) viewports (see full index in [`docs/academic-submission/11_SCREENSHOT_INDEX.md`](docs/academic-submission/11_SCREENSHOT_INDEX.md)):
 
-Built with **FastAPI**, **SQLAlchemy ORM**, **SQLite**, **Vite**, and **Vanilla JavaScript ES6**, ShopSathi pairs full e-commerce operations with an in-browser **Multilingual Chat Agent** (English, Hindi, Hinglish) and a **Real-Time Voice Assistant** powered by the W3C Web Speech API. The assistants execute live backend REST API tools deterministically without hallucination, while strict server-side authorization boundaries enforce zero cross-customer data leakage.
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/latest/01-home.png" alt="Storefront Home Page" /><br/>
+      <strong>Storefront Home (<code>#/</code>)</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/latest/02-products.png" alt="100-Product Catalog" /><br/>
+      <strong>100-Product Catalog &amp; Filters (<code>#/products</code>)</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/latest/03-product-detail.png" alt="Product Detail Page" /><br/>
+      <strong>Product Detail &amp; Specs (<code>#/products/PRD101</code>)</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/latest/05-checkout.png" alt="Checkout COD and Demo Mode" /><br/>
+      <strong>COD Checkout &amp; Online Demo Mode (<code>#/checkout</code>)</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/latest/24-ai-recommendations.png" alt="Gemini AI Product Recommendations" /><br/>
+      <strong>DB-Grounded Hinglish AI Recommendations</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/latest/21-admin-portal.png" alt="Admin Control Center" /><br/>
+      <strong>Admin Control Center (<code>#/admin</code>)</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/latest/25-admin-payments-demo.png" alt="Admin COD vs Demo Payments" /><br/>
+      <strong>Admin COD Collections vs. Demo Telemetry</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/latest/17-mobile-home.png" alt="Responsive Mobile Storefront" width="260" /><br/>
+      <strong>Mobile Responsive Storefront (<code>375×812</code>)</strong>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 1. Problem Statement
+## 4. Customer Shopping Workflow
 
-Modern e-commerce platforms suffer from major customer service bottlenecks:
-1. **Disjointed User Journeys**: Customers must navigate across disparate interfaces for product discovery, order tracking portals, return forms, and detached help desks.
-2. **Static Scripted Chatbots**: Traditional e-commerce bots rely on static FAQs or ungrounded generative models that cannot execute transactions (such as cancellations or return requests) and risk hallucinating fake tracking numbers or policy terms.
-3. **Dead-End Frustrations**: When an order dispute arises (e.g. duplicate payment deductions), bots trap shoppers in loops rather than cleanly routing context to human supervisors.
-4. **Language & Accessibility Barriers**: Millions of Indian consumers communicate in Hindi, Hinglish, or prefer natural conversational voice calls over typing lengthy text.
-5. **Customer Data Privacy Risks**: Loose authorization often leaks order records and customer contact details across user sessions.
-
----
-
-## 2. Project Objectives
-
-The key engineering objectives of ShopSathi AI are:
-1. **Full-Stack E-Commerce Engine**: Develop a responsive Single Page Application (11 views) covering catalog browsing, debounced search, shopping cart, checkout, order tracking, returns, and customer profiles.
-2. **Deterministic Autonomous Agent**: Build an agentic NLP engine that extracts intents and parameters across English, Hindi, and Hinglish, autonomously executing live backend REST API tools.
-3. **Browser Voice Assistant**: Integrate the W3C Web Speech API (`SpeechRecognition` + `SpeechSynthesis`) with speech formatting, audio waveform feedback, and sub-140ms sentence streaming.
-4. **Strict Customer Data Isolation**: Enforce server-side authorization (`401 Unauthorized` / `403 Forbidden`) ensuring no customer can ever access another user's orders, returns, refunds, or support tickets.
-5. **Deterministic Policy Guards**: Implement automated business rules: delivered orders cannot be cancelled; returns must comply with a 7-day post-delivery window; hygiene items are non-returnable.
-6. **Tier-2 Human Escalation Pipeline**: Provide autonomous priority assignment (`Critical`, `High`, `Medium`) and automated ticket handoff to human support representatives.
-7. **Production Observability & Testing**: Measure sub-millisecond local execution, live sub-35ms backend API roundtrips, structured audit logging, and 100% test coverage across 145 automated tests.
+1. **Discover**: Browse hero campaigns, category cards (`Electronics`, `Fashion`, `Footwear`, `Home & Kitchen`, `Beauty & Personal Care`, `Sports & Fitness`), or search across product titles, brands, and Hindi/Hinglish `tags`.
+2. **Inspect & Save**: Compare specifications, check stock availability, test the demo delivery pincode checker, save to **Wishlist**, or add stock-capped quantities to **Cart**.
+3. **Authenticate & Merge Cart**: Sign in or register (`POST /auth/login` or `/auth/register`) to obtain an `HS256` JWT and automatically merge guest `localStorage` cart items into SQLite (`POST /cart/sync`).
+4. **Checkout & Track**: Choose a saved address, place a real **Cash on Delivery (`cod`)** order (or explore the educational `DEMO MODE` online payment simulator), confirm inventory deduction on `#/order-confirmation/:id`, and follow fulfillment stages on `#/orders/:id`.
+5. **Post-Purchase Support**: Cancel eligible pre-dispatch orders (restoring stock atomically), verify 7-day return eligibility (`#/returns`), check refund status, or escalate issues to human Tier-2 tickets (`#/support`).
 
 ---
 
-## 3. Key Features
+## 5. Gemini AI Assistant & Product Intelligence
 
-* 🛍️ **Complete Retail Experience**: 6 pre-seeded catalog products with category filtering (Electronics, Footwear, Fashion, Home) and dynamic budget sliders.
-* 📦 **52-Order Pre-Seeded Dataset**: Comprehensive order histories with live milestones (`Processing`, `Packed`, `Shipped`, `Out for Delivery`, `Delivered`, `Cancelled`).
-* 🤖 **Autonomous Multilingual Chatbot**: Slide-out chat drawer understanding English, Hindi, and Hinglish queries with live backend tool calling.
-* 🎙️ **Real-Time Browser Voice Assistant**: Hands-free voice conversations using browser-native speech recognition and speech synthesis with spoken ID formatting (`ORD1001` ➔ `O R D 1 0 0 1`).
-* 🛡️ **Zero Cross-Customer Data Leakage**: Authenticated `X-Customer-ID` headers verified on every request; cross-account access returns HTTP 403 Forbidden.
-* ⚖️ **Automated Return Policy Engine**: Evaluates delivery dates against a strict 7-day cutoff and rejects non-returnable hygiene products.
-* 💸 **Real-Time Refund Tracking**: Look up payout states, amounts, and estimated bank credit dates.
-* 🎫 **Automated Support Escalation**: Generates structured tickets with priority assignment and assigns complex disputes to Tier-2 human agents.
-* 📊 **Operations & Observability Dashboard**: Interactive dark dashboard (`/static/index.html`) displaying real-time metrics and audit logs.
-* 🧪 **145 Automated Tests**: 80 backend Pytest tests, 55 frontend AI agent tests, and 10 API smoke tests with 100% pass rate.
+The floating Smart AI Drawer (`AiLauncher.js` ➔ `POST /ai/chat`) and Product Intelligence services connect **`google-genai` (`gemini-3.5-flash-lite`)** strictly behind server-side database grounding:
+
+- **Natural-Language Discovery & Budgets**: Understands queries in **English**, **Hindi (Devanagari)**, and **Hinglish** (e.g., *"5000 ke andar achhe headphones dikhao"*, *"running shoes under 3000"*).
+- **Zero Hallucination**: Gemini never queries SQL directly or invents SKUs, prices, discounts, or tracking numbers—all returned cards come exclusively from active SQLite `Product` rows (`stock > 0`).
+- **AI Recommendation Modes (`POST /ai/recommendations`, `GET /ai/trending`, `GET /ai/frequently-bought-together/{id}`)**: Supports `query`, `similar`, `personalized`, `budget`, and `trending` modes, honestly reporting unavailable history when co-purchase rows are sparse.
+- **Side-by-Side Comparison (`POST /ai/compare`)**: Compares `2`–`4` real catalog products and marks missing specification keys explicitly as `"Not specified"`.
+- **Isolated Conversation Memory & Voice**: Persists sessions per user in `ai_conversations` / `ai_messages` (`403` cross-user isolation) with **New Chat**, **Clear History**, **Retry**, and W3C Web Speech Voice synthesis (`ORD1001` ➔ `O R D 1 0 0 1`) protected by a microphone mutex lock.
+- **Resilient Graceful Fallback**: When `GEMINI_API_KEY` is blank, `AI_ENABLED=false`, timeout triggers (`12s`), or `429` quota limits hit, deterministic multilingual rules serve identical DB-grounded results smoothly.
 
 ---
 
-## 4. Technology Stack
+## 6. Admin Dashboard Capabilities
 
-| Layer | Technologies | Purpose |
+Protected strictly on the backend by `require_admin` (`#/admin`):
+
+- **Live Overview KPIs**: Real SQLite counts and totals for products, customers, pending/delivered orders, total revenue, and low-stock alerts (`stock <= 10`).
+- **Product & Inventory Management**: Add new SKUs, edit prices/MRP/categories, update stock levels (`>= 0`), search/filter products, and soft-deactivate items.
+- **Order Fulfillment**: Search orders by ID, customer, or tracking ID; filter by status, payment method/status, and date range; assign courier + tracking numbers; enforce strict `ALLOWED_STATUS_TRANSITIONS`.
+- **COD Payment Collection vs. Demo Telemetry**: Mark active COD orders `Paid` (Collected) or `Pending` via `PATCH /admin/orders/{order_id}/payment` while keeping `demo_payment_attempts` completely excluded from revenue metrics.
+- **Customer Account Controls**: Inspect customer order histories and activate/disable customer accounts.
+- **AI Business Insights (`GET /admin/ai/insights`)**: Real **Most Purchased**, **Most Viewed**, **Category Demand**, 7d/30d revenue trends, and optional Gemini executive summaries.
+- **WhatsApp Monitor (`GET /whatsapp/admin/overview`)**: Displays `mocked_adapter_foundation` readiness (`KIPPS_WHATSAPP_ENABLED=false`) without misreporting a live connection.
+
+---
+
+## 7. COD Payment vs. Demo Online Payment
+
+| Aspect | Cash on Delivery (`cod`) | Online Payment (`DEMO MODE`) |
 |---|---|---|
-| **Frontend Framework** | Vanilla JavaScript (ES6 Modules), HTML5, CSS3 | Single Page Application (11 views), zero framework bloat |
-| **Build & Bundler** | Vite v6.4 | Module bundling, hot reload, production optimization |
-| **Backend Framework** | Python 3.12, FastAPI, Uvicorn (ASGI) | High-performance asynchronous REST API server |
-| **ORM & Database** | SQLAlchemy ORM, SQLite (`shopsathi.db`) | Relational persistence, automated migrations & seeding |
-| **Data Validation** | Pydantic v2 | Request/response schema contracts and type safety |
-| **AI NLP & Actions** | Client-side Regex Classifier + REST Tool Calling | Multilingual intent detection (sub-0.05ms) |
-| **Voice & Speech** | W3C Web Speech API (`SpeechRecognition`, `SpeechSynthesis`) | Browser-native voice input and audio streaming |
-| **Testing** | Pytest, Httpx, Starlette TestClient, Node.js | Automated regression, security, and benchmark suites |
-| **DevOps & Cloud** | Docker (`python:3.12-slim`), Render Web Services, GitHub Actions | CI/CD pipeline and cloud container deployment |
+| **Operational Status** | **Active & Functional** | **Educational Demo Simulation Only** |
+| **Checkout Endpoint** | `POST /orders/checkout` (`payment_method="cod"`) | `POST /payments/demo/simulate` |
+| **Creates Real Order / Revenue?** | **Yes** (`orders` + `payments` tables) | **No** (logs solely to `demo_payment_attempts`) |
+| **Inventory Deduction** | Atomic (`stock >= qty`) at checkout; restored on cancel | None |
+| **Sensitive Credential Inputs** | None | None (`ConfigDict(extra="forbid")` rejects card/CVV/PIN with `422`) |
+| **Gateway Verification** | Admin marks `Paid` on delivery/collection | `POST /orders/payment/verify` intentionally disabled (`400 Bad Request`) |
+
+See [`docs/PAYMENTS_COD_DEMO.md`](docs/PAYMENTS_COD_DEMO.md).
 
 ---
 
-## 5. System Architecture
+## 8. Authentication, Security & Order Management
 
-ShopSathi AI employs a decoupled 3-tier architecture separating presentation, autonomous agent logic, application business rules, and relational persistence.
+- **Password & Token Security**: Passwords hashed via `bcrypt` (`rounds=10`); login/register issue `HS256` JWT tokens tracked against `revoked_tokens` (`jti`) on `POST /auth/logout`.
+- **Authorization & Isolation**: Private endpoints reject unauthenticated/guest requests (`401`) and cross-customer access (`403`). Admin endpoints verify `Customer.role == "admin"` from SQLite on every request (never trusting client headers).
+- **Cart & Atomic Checkout**: `POST /orders/checkout` computes `subtotal`, `discount_savings`, `delivery_fee` (`Free >= ₹499`, else `₹49`), and `total` server-side, enforces `idempotency_key` deduplication, snapshots delivery addresses into JSON, and rolls back automatically on insufficient stock.
+- **Secret Hygiene & Rate Limiting**: Sliding-window rate limiters (`30 req/min` default) guard `/ai/chat` and `/whatsapp/webhook`; `.env` and `*.db` files are ignored by `.gitignore`; XSS escaping is centralized in `frontend/src/utils/html.js`.
 
-```
-                        CUSTOMER INTERACTION LAYER
-               ┌──────────────────────────────────────────┐
-               │  Web Browser SPA (11 Views)              │
-               │  Chat Agent (Floating Slideout Drawer)   │
-               │  Voice Assistant (W3C Web Speech API)    │
-               └────────────────────┬─────────────────────┘
-                                    │ HTTP Requests
-                                    │ X-Customer-ID Header (Auth)
-                                    ▼
-                    SHOPSATHI FASTAPI BACKEND LAYER
-               ┌──────────────────────────────────────────┐
-               │  Routers: Products, Orders, Returns,     │
-               │           Refunds, Support, Analytics    │
-               │  Security: Customer isolation (401/403)  │
-               │  Business Rules: 7-day return policy     │
-               │  Tier-2 Human Escalation Pipeline        │
-               │  Structured Audit Logging                │
-               └────────────────────┬─────────────────────┘
-                                    │ SQLAlchemy ORM
-                                    ▼
-                       DATA PERSISTENCE LAYER
-               ┌──────────────────────────────────────────┐
-               │  SQLite Database (shopsathi.db)          │
-               │  7 Relational Tables                     │
-               │  Products, Orders, Customers, Returns,   │
-               │  Refunds, Support Tickets, Audit Logs    │
-               └──────────────────────────────────────────┘
-```
+See [`SECURITY.md`](SECURITY.md) for security design and vulnerability reporting.
 
-![ShopSathi AI Architecture Diagram](docs/assets/architecture.png)
+---
 
-### End-to-End Autonomous Request Flow
+## 9. System Architecture
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    actor Customer as Customer / Browser
-    participant AI as AI Engine (AiLauncher.js)
-    participant API as FastAPI Backend (Uvicorn)
-    participant DB as SQLite (SQLAlchemy)
+flowchart TB
+    subgraph Client ["Presentation Tier (Vite + Vanilla ES6 SPA — 15 Routes)"]
+        UI["Storefront, Cart, Checkout & Admin Views"]
+        AIUI["Floating AI Chat Drawer & W3C Voice Modal"]
+        Store["Reactive Store + utils/html.js"]
+    end
 
-    Customer->>AI: Types "Where is my order ORD1001?"
-    Note over AI: Local Intent Detection (0.012 ms)<br/>Intent: TRACKING, OrderID: ORD1001
-    AI->>API: GET /orders/ORD1001 [Header: X-Customer-ID: CUST101]
-    Note over API: Security check (verify ownership)<br/>X-Process-Time: ~4.0 ms
-    API->>DB: Query Order(order_id='ORD1001')
-    DB-->>API: Order record (Status: Out for Delivery)
-    API-->>AI: HTTP 200 JSON Response
-    Note over AI: Natural Language Formatting + Quick Action Buttons
-    AI-->>Customer: Displays status & delivery timeline
+    subgraph Server ["Application & AI Tier (FastAPI — 14 Modular Routers)"]
+        MW["CORS + X-Process-Time Header + Global Exception Handler"]
+        Auth["bcrypt + HS256 JWT + RevokedToken + require_admin + Sliding-Window RL"]
+        Biz["Orders (Atomic Stock / Idempotency) | COD & Demo Mode | Returns & Support"]
+        AI["gemini_service.py (google-genai: gemini-3.5-flash-lite) + Fallback Engine"]
+        WA["kipps_service.py (Postponed / Disabled Mocked Adapter Foundation)"]
+    end
+
+    subgraph Storage ["Persistence Tier (Dual SQLite Dev / Neon PostgreSQL Prod — 19 Tables)"]
+        DB[("SQLAlchemy 2.0 ORM + psycopg\nSQLite Default (WAL) | Neon PostgreSQL (SSL Pool)")]
+        SVG["Local SVG Assets (100 Product SVGs + 6 Category SVGs)"]
+    end
+
+    UI --> Store --> MW
+    AIUI --> MW
+    MW --> Auth --> Biz
+    Biz --> AI
+    Biz --> WA
+    Biz --> DB
+    UI --> SVG
 ```
 
 ---
 
-## 6. Frontend Modules & Views
+## 10. Database Overview
 
-The frontend is a modular Single Page Application featuring client-side hash routing:
+**ShopSathi AI** supports **dual database persistence** via **SQLAlchemy 2.0 ORM**:
+- **Local Development Default**: **SQLite (`shopsathi.db`)** when `DATABASE_URL` is unset, configured automatically with `PRAGMA journal_mode=WAL;`, `PRAGMA synchronous=NORMAL;`, `PRAGMA foreign_keys=ON;`, and `PRAGMA busy_timeout=5000;`.
+- **Zero-Cost Cloud Hosting**: **Neon Free Managed PostgreSQL** (`postgresql+psycopg://...`) with URL normalization (`postgres://` ➔ `postgresql+psycopg://`), `sslmode=require`, and cold-wake-up connection pooling (`pool_pre_ping=True`, `pool_size=5`, `pool_recycle=300`).
+- **Safe Non-Destructive Startup**: Dialect-agnostic `inspect()` migrations (`_ensure_column_migrations()`) preserve existing customer, product, and order records across restarts (`DISABLE_AUTO_SEED` supported). See [`docs/NEON_POSTGRES_SETUP.md`](docs/NEON_POSTGRES_SETUP.md).
 
-1. **Home (`#/`)**: Hero banner, quick-action navigation cards, value pillars, and floating AI launcher.
-2. **Products (`#/products`)**: Real-time debounced catalog search, category buttons, budget price slider, and in-stock badges.
-3. **Product Detail (`#/products/:id`)**: High-resolution gallery, specifications, return policy indicator, and "Add to Cart" action.
-4. **Cart (`#/cart`)**: Persistent `localStorage` item store, item removal, live total computation, and checkout trigger.
-5. **Checkout (`#/checkout`)**: Delivery address input, order summary, and simulated payment modes (COD, UPI, Card).
-6. **My Orders (`#/orders`)**: Real-time order list filtered by authenticated customer, with status badges across 52 orders.
-7. **Order Detail (`#/orders/:id`)**: 6-step visual delivery timeline (`Order Placed` ➔ `Confirmed` ➔ `Packed` ➔ `Shipped` ➔ `Out for Delivery` ➔ `Delivered`) with cancellation guards.
-8. **Returns & Refunds (`#/returns`)**: Return submission wizard (eligibility check, reason selector, submission) and live refund payout tracker.
-9. **Support Center (`#/support`)**: Ticket generation form, category selector, priority level, and human escalation trigger.
-10. **Customer Profile (`#/profile`)**: Profile identity, customer ID, email, phone, role badge, and active order count.
-11. **Login Switcher (`#/login`)**: Fast demo profile switcher (`CUST101` Mahendra Gurjar, `CUST102` Admin, `CUST103` HR, `CUST104` Team, `CUST105` Guest).
+- **Catalog & Views (`2`)**: `products`, `product_views`
+- **Identity & Auth (`3`)**: `customers`, `addresses`, `revoked_tokens`
+- **Commerce & Payments (`5`)**: `cart_items`, `orders`, `order_items`, `payments`, `demo_payment_attempts`
+- **Support & Auditing (`4`)**: `returns`, `refunds`, `support_tickets`, `audit_logs`
+- **AI Memory (`2`)**: `ai_conversations`, `ai_messages`
+- **WhatsApp Foundation (`3`)**: `whatsapp_preferences`, `whatsapp_messages`, `whatsapp_notification_logs`
 
----
-
-## 7. Backend REST API Modules
-
-The FastAPI backend exposes 18 modular endpoints mounted directly and under the `/api` alias:
-
-```
-FastAPI Application
-├── /health                        # GET: System uptime and health verification
-├── /products                      # GET, POST: Catalog listing and budget search
-├── /orders                        # GET, POST: Tracking, status timeline, cancellation
-├── /customers                     # GET: Customer profile and order history
-├── /returns                       # POST: Return eligibility and request creation
-├── /refunds                       # GET, POST: Payout status tracking
-├── /support                       # GET, POST: Support tickets and human escalation
-├── /analytics                     # GET: Observability metrics and execution audit logs
-├── /static                        # Static files: Operations & Admin Dashboard
-└── /app                           # Static files: Production Frontend SPA
-```
-
----
-
-## 8. Database Design & Entities
-
-The database utilizes **SQLAlchemy ORM** managing 7 relational tables:
-
-```mermaid
-erDiagram
-    CUSTOMER ||--o{ ORDER : places
-    CUSTOMER ||--o{ SUPPORT_TICKET : creates
-    PRODUCT ||--o{ ORDER : contains
-    ORDER ||--o| RETURN_REQUEST : generates
-    ORDER ||--o| REFUND : triggers
-    ORDER ||--o{ SUPPORT_TICKET : references
-
-    CUSTOMER {
-        string customer_id PK
-        string name
-        string email
-        string phone
-    }
-
-    PRODUCT {
-        string product_id PK
-        string name
-        string category
-        float price
-        text description
-        int stock
-        boolean returnable
-    }
-
-    ORDER {
-        string order_id PK
-        string customer_id FK
-        string product_id FK
-        int quantity
-        float amount
-        string status
-        datetime order_date
-        string expected_delivery
-        datetime delivered_date
-    }
-
-    RETURN_REQUEST {
-        string return_id PK
-        string order_id FK
-        string reason
-        string status
-        datetime created_at
-    }
-
-    REFUND {
-        string refund_id PK
-        string order_id FK
-        float amount
-        string status
-        datetime initiated_at
-        string expected_date
-    }
-
-    SUPPORT_TICKET {
-        string ticket_id PK
-        string customer_id FK
-        string order_id FK
-        string category
-        string priority
-        text description
-        string status
-        string assigned_to
-        text reason_for_escalation
-        datetime escalated_at
-        datetime created_at
-    }
-
-    AUDIT_LOG {
-        int id PK
-        string request_id
-        string customer_id
-        string intent
-        string function_called
-        text api_result
-        boolean success
-        boolean escalation
-        float response_time_ms
-        datetime timestamp
-    }
-```
-
----
-
-## 9. Chatbot & Voice Assistant Functionality
-
-### Multilingual Chat Agent
-The Chat Agent operates via an optimized in-browser regex intent classification engine in `AiLauncher.js`:
-* **Intent Detection Latency**: `0.001 – 0.040 ms` (V8 precompiled regex).
-* **Local Fast-Path Intents**: Greetings, capabilities, thanks, goodbye, and store policies respond in `0.05 – 0.35 ms`.
-* **Multilingual Coverage**: Full parsing for English, Hindi (Unicode Devanagari), and Hinglish (transliterated).
-* **Autonomous Tool Execution**: Calls backend REST endpoints directly (`/orders`, `/returns`, `/refunds`, `/support`, `/products`).
-* **Zero Hallucination**: Grounded 100% in live database JSON responses.
-
-### Real-Time Voice Assistant
-The Voice Assistant leverages the browser-native **W3C Web Speech API**:
-* **Speech Input**: `SpeechRecognition` / `webkitSpeechRecognition` with live speech-to-text transcript.
-* **Speech Output**: `window.speechSynthesis` with character spacing for alphanumeric IDs (`ORD1001` ➔ `O R D 1 0 0 1`, `₹2499` ➔ `2499 rupees`).
-* **Time-to-First-Audio**: Punctuation-based sentence chunking begins audio playback in under `140 ms`.
-* **Acoustic Mutex Lock**: Speech recognition is automatically stopped while audio is playing, eliminating self-hearing acoustic feedback loops.
-
----
-
-## 10. Authentication & Customer Data Privacy
-
-```mermaid
-flowchart TD
-    Req[Incoming HTTP Request] --> CheckAuth{Has X-Customer-ID?}
-    CheckAuth -- No / Empty --> PubCheck{Is Public Route?<br/>health, products}
-    PubCheck -- Yes --> Allow[Serve 200 OK]
-    PubCheck -- No --> Deny401[HTTP 401 Unauthorized]
-
-    CheckAuth -- Yes --> GuestCheck{Is CUST105 Guest?}
-    GuestCheck -- Yes --> Deny401
-    GuestCheck -- No --> OwnerCheck{Does Resource Belong<br/>to Customer?}
-    OwnerCheck -- No --> Deny403[HTTP 403 Forbidden<br/>Access Restricted]
-    OwnerCheck -- Yes --> Allow
-```
-
-1. **Header-Based Authentication**: Private customer endpoints require the `X-Customer-ID` header.
-2. **Strict Cross-Customer Isolation**: Attempting to query an order, return, refund, or ticket belonging to another customer returns **HTTP 403 Forbidden**.
-3. **Guest Session Protection**: Guest users (`CUST105`) can browse products, but cannot view orders or request returns without logging in (**HTTP 401 Unauthorized**).
-4. **Selective Cache Protection**: Catalog GET requests are cached in memory for 60 seconds (`0.002 ms` warm hits), but customer account data is **strictly never cached**.
-5. **Zero Client Secrets**: No API keys, database credentials, or private tokens are packaged into client bundles or public repositories.
+Complete schema tables and Mermaid ER diagram: [`docs/DATABASE.md`](docs/DATABASE.md) and [`docs/academic-submission/04_DATABASE_DESIGN.md`](docs/academic-submission/04_DATABASE_DESIGN.md).
 
 ---
 
 ## 11. Installation & Local Setup
 
 ### Prerequisites
-* Python 3.11 or 3.12
-* Node.js v18 or v20+
-* Git
+- **Python**: `3.11` or `3.12`
+- **Node.js**: `v18+` or `v20+`
+- **Git**
 
-### Step 1: Clone Repository
+### Step 1 — Clone & Create Virtual Environment
 ```bash
 git clone https://github.com/Mahendra7073/shopsathi-ai.git
 cd shopsathi-ai
-```
+git checkout phase4-payments-whatsapp
 
-### Step 2: Set Up Python Backend
-```bash
-# Create virtual environment
 python -m venv venv
+# Windows PowerShell: .\venv\Scripts\Activate.ps1
+# macOS / Linux:      source venv/bin/activate
 
-# Activate virtual environment
-# Windows:
-venv\Scripts\activate
-# Linux/macOS:
-source venv/bin/activate
-
-# Install dependencies
 pip install -r requirements.txt
 ```
 
-### Step 3: Configure Environment Variables
+### Step 2 — Environment Configuration (`.env`)
+Copy `.env.example` to `.env` in the repository root (`.env` and `*.db` are git-ignored):
 ```bash
 cp .env.example .env
 ```
 
-### Step 4: Run FastAPI Backend
-```bash
-python -m uvicorn app.main:app --reload --port 8000
-```
-On startup, `seed_db()` automatically creates `shopsathi.db` with 52 orders, 5 customer profiles, 6 products, 3 refunds, and 6 tickets.
+Key settings in [`.env.example`](.env.example):
+- `DATABASE_URL`: Defaults to local SQLite (`sqlite:///./shopsathi.db`); set to your private Neon PostgreSQL pooled URI (`?sslmode=require`) for cloud deployments.
+- `JWT_SECRET_KEY`: Generate a strong secret for non-dev environments (`python -c "import secrets; print(secrets.token_urlsafe(48))"`).
+- `GEMINI_API_KEY`: Optional Google AI Studio key (never commit to Git; leave blank to run with deterministic DB-grounded fallback).
+- `GEMINI_MODEL`: `gemini-3.5-flash-lite` (`AI_ENABLED=true`, `AI_TIMEOUT_SECONDS=12`, `AI_RATE_LIMIT_PER_MINUTE=30`).
+- `KIPPS_WHATSAPP_ENABLED`: `false` (postponed mocked WhatsApp foundation).
 
-### Step 5: (Optional) Run Frontend in Dev Mode
+### Step 3 — Build Frontend & Start Backend Locally
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run build
+cd ..
+
+python -m uvicorn app.main:app --reload --port 8000
 ```
-Frontend development server starts at `http://localhost:5173`.
-The production built SPA is also served directly by FastAPI at `http://localhost:8000/app/`.
+On startup, `seed_db()` initializes a fresh database with `100` products (`PRD101`–`PRD200`), `5` demo profiles, saved addresses, `52` orders, and `52` matching COD `Payment` records (while preserving already-populated databases without overwriting data).
+
+- **Storefront SPA**: http://localhost:8000/app/
+- **Admin Control Center**: http://localhost:8000/app/#/admin
+- **Swagger OpenAPI UI**: http://localhost:8000/docs
+- **Health Check**: http://localhost:8000/health
+- *(Optional frontend HMR dev server)*: `cd frontend && npm run dev` (http://localhost:5173)
+
+### Render Free + Neon PostgreSQL Deployment
+For zero-cost cloud hosting using **Render Free Web Service** + **Neon Free PostgreSQL**, see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), [`docs/NEON_POSTGRES_SETUP.md`](docs/NEON_POSTGRES_SETUP.md), and [`render.yaml`](render.yaml). Set `ENVIRONMENT=production`, a strong `JWT_SECRET_KEY` (`>= 32` chars), `DATABASE_URL` (Neon pooled URI with `?sslmode=require`), `ALLOWED_ORIGINS`, and `KIPPS_WHATSAPP_ENABLED=false` in the Render Dashboard.
 
 ---
 
-## 12. Testing & Verified Results
+## 12. Demo Evaluation Accounts (Local Seed Defaults)
 
-The repository features a multi-tiered automated testing suite with **145 total tests (100% pass rate)**:
+> Seeded strictly for local evaluation using default passwords from [`.env.example`](.env.example). **Never retain default credentials or sample secrets in public production deployments.**
+
+| Customer ID | Login Email | Seeded Password Default | Role | Purpose |
+|---|---|---|---|---|
+| `CUST101` | `mahendra.gurjar@shopsathi.ai` | `ShopSathi@123` (`DEMO_CUSTOMER_PASSWORD`) | `customer` | Primary shopper (`ORD1001`, address `ADDR101`) |
+| `CUST102` | `admin@shopsathi.ai` | `Admin@123` (`ADMIN_DEMO_PASSWORD`) | `admin` | Administrator access to `#/admin` & `/admin/*` |
+| `CUST103` | `hr@shopsathi.ai` | `ShopSathi@123` | `customer` | Eligible return (`ORD1003`) & ticket verification |
+| `CUST104` | `kailash@shopsathi.ai` | `ShopSathi@123` | `customer` | Order history testing |
+| `CUST105` | Guest Browse | — | `guest` | Catalog browsing only (`401` on protected routes) |
+
+---
+
+## 13. API Documentation & Verification Results
+
+- **Interactive Swagger UI**: `/docs` (OpenAPI 3.0) & `/redoc` across all **`14` FastAPI routers** (`health`, `auth`, `products`, `cart`, `orders`, `payments`, `customers`, `returns`, `refunds`, `support`, `ai`, `whatsapp`, `admin`, `analytics`), mirrored under `/api/*`.
+- **Written Endpoint Reference**: [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md)
+
+### Verified Automated Test Suites (`219 / 219` Checks Across Backend, QA & E2E)
+
+| Suite | Command | Verified Result | Notes |
+|---|---|---|---|
+| **Backend Pytest Suite** | `python -m pytest tests/ -v` | **120 / 120 passed** | Covers Catalog, Auth/JWT, Checkout/Payments (`4`), PostgreSQL & Cleanup (`5`), Prod Storage (`5`), AI (`9`), WhatsApp & Support (external Gemini/WhatsApp mocked) |
+| **Frontend AI & Voice QA** | `cd frontend && npm test` | **55 / 55 passed** | English/Hindi/Hinglish intents, `401`/`403` guards, W3C TTS & latency |
+| **Backend API Smoke Suite** | `python scripts/smoke_test.py` | **10 / 10 passed** | Health, `100` SKUs/`52` orders integrity & isolation |
+| **Playwright Storefront E2E** | `node frontend/tests/e2e_storefront.mjs` | **8 / 8 passed** | `1440px` to `320px` responsiveness & zero JS errors |
+| **Playwright Phase 2 E2E** | `node frontend/tests/e2e_phase2.mjs` | **10 / 10 passed** | Registration, cart sync, atomic checkout & Admin RBAC |
+| **Playwright Phase 3 AI E2E** | `node frontend/tests/e2e_phase3.mjs` | **10 / 10 passed** | Hinglish discovery, recommendations, compare & isolated sessions |
+| **Playwright Phase 4 COD/Demo E2E** | `node frontend/tests/e2e_phase4_payments.mjs` | **6 / 6 passed** | COD lifecycle vs. isolated `DEMO MODE` telemetry |
+| **Vite Production Build** | `cd frontend && npm run build` | **0 errors** | Clean production bundle in `frontend/dist/` (`32` modules) |
+
+---
+
+## 14. Project Folder Structure
 
 ```text
-======================================================================
-1. BACKEND PYTEST SUITE (80 Tests)
-   Command: pytest tests/ -v
-   Result:  80 passed, 1 warning in 1.82s (100% Pass)
-======================================================================
-2. FRONTEND AI AGENT QA SUITE (55 Tests)
-   Command: cd frontend && node test_ai_agent.js
-   Result:  🎯 QA TEST SUMMARY: 55 PASSED | 0 FAILED | 55 TOTAL
-======================================================================
-3. BACKEND API SMOKE TESTS (10 Scenarios)
-   Command: python scripts/smoke_test.py
-   Result:  🎯 All 10 Smoke Tests PASSED successfully!
-======================================================================
-4. LIVE BACKEND PERFORMANCE BENCHMARK (100 Requests)
-   Command: python scripts/benchmark_backend.py
-   Result:  100 / 100 HTTP 200 OK
-            Average Roundtrip Latency: 20.32 ms
-            Median Roundtrip Latency:  22.09 ms
-            p95 Roundtrip Latency:     34.77 ms
-            Target: 100% UNDER 500 ms (PASS)
-======================================================================
-5. FRONTEND VITE PRODUCTION BUILD
-   Command: cd frontend && npm run build
-   Result:  ✓ built in 460ms (130.03 kB JS bundle, 0 errors)
-======================================================================
-TOTAL AUTOMATED TESTS: 145 / 145 PASSED (100% GREEN)
-======================================================================
+ShopSathi-AI-Minor-Project/
+├── .github/workflows/ci.yml        # GitHub Actions CI definition
+├── app/
+│   ├── main.py                     # FastAPI initialization, CORS, middleware, 14 routers & /app/ mount
+│   ├── models.py                   # 19 SQLAlchemy ORM models & composite indexes
+│   ├── schemas.py                  # Pydantic v2 contracts
+│   ├── schemas_whatsapp.py         # Postponed WhatsApp/Kipps schemas
+│   ├── core/                       # database.py, security.py, rate_limit.py, logging_config.py
+│   ├── routers/                    # 14 modular REST routers
+│   ├── services/                   # catalog_seed, seed_data, order, payment, gemini,
+│   │                               # recommendation, comparison, ai_assistant, ai_insights, kipps, whatsapp
+│   └── static/                     # Legacy ops console + 100 product SVGs & 6 category SVGs
+├── frontend/
+│   ├── src/
+│   │   ├── main.js, router.js      # SPA bootstrap & 15 hash routes
+│   │   ├── store/index.js          # Cart, wishlist & JWT session store
+│   │   ├── services/api.js         # Centralized REST client
+│   │   ├── utils/html.js           # Shared XSS escaping helpers
+│   │   ├── components/             # Header, Footer, ProductCard, Modal, Toast, Logo, AiLauncher
+│   │   ├── pages/                  # 15 storefront & admin views
+│   │   └── styles/                 # Design tokens & responsive CSS
+│   ├── tests/                      # 55 AI/Voice QA tests + 4 Playwright E2E scripts (34 checks)
+│   └── dist/                       # Built Vite bundle served at /app/
+├── tests/                          # 16 Pytest modules (120 tests)
+├── scripts/                        # smoke_test.py, verify_postgres_db.py, benchmark_backend.py, generate_product_images.py, capture_latest_screenshots.js
+├── docs/
+│   ├── WIKI/                       # Complete GitHub Wiki documentation hub
+│   ├── academic-submission/        # 11-document B.Tech Minor Project submission & viva bundle
+│   ├── screenshots/latest/         # 26 application screenshots
+│   └── ...                         # API_REFERENCE.md, ARCHITECTURE.md, DATABASE.md, DEPLOYMENT.md, NEON_POSTGRES_SETUP.md, TROUBLESHOOTING.md
+├── .env.example                    # Safe environment configuration template
+├── .gitignore                      # Excludes .env, *.db, venv, node_modules, caches
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── requirements.txt                # Python dependencies (incl. FastAPI, SQLAlchemy, psycopg, google-genai)
+├── Dockerfile, Procfile, render.yaml
+└── README.md
 ```
 
 ---
 
-## 13. Live Deployment Links
-
-* 🛍️ **Production Web Application**: [https://shopsathi-ai.onrender.com/app/](https://shopsathi-ai.onrender.com/app/)
-* 📊 **Operations & Admin Dashboard**: [https://shopsathi-ai.onrender.com/static/index.html](https://shopsathi-ai.onrender.com/static/index.html)
-* 📖 **Interactive Swagger API Documentation**: [https://shopsathi-ai.onrender.com/docs](https://shopsathi-ai.onrender.com/docs)
-* 🩺 **Uptime Health Check API**: [https://shopsathi-ai.onrender.com/health](https://shopsathi-ai.onrender.com/health)
-* 🐙 **GitHub Repository**: [https://github.com/Mahendra7073/shopsathi-ai](https://github.com/Mahendra7073/shopsathi-ai)
-
-### Pre-Seeded Demo Login Personas
-
-| Customer ID | Name | Role | Purpose |
-|---|---|---|---|
-| `CUST101` | **Mahendra Gurjar** | Customer / Owner Demo | Primary demo profile (`ORD1001` Out for Delivery) |
-| `CUST102` | **ShopSathi Admin** | Administrator | Orders `ORD1002` (Delivered) & `ORD1005` (Processing) |
-| `CUST103` | **ShopSathi HR** | HR / Operations | Return testing profile (`ORD1003` Delivered within 7 days) |
-| `CUST104` | **ShopSathi Team** | Support Team | Order testing profile (`ORD1020` Packed, `ORD1050` Cancelled) |
-| `CUST105` | **Guest** | Guest Session | View-only storefront browsing (Account access blocked) |
-
----
-
-## 14. Screenshots of Working Application
-
-Genuine screenshots captured from the running application:
-
-| View | Screenshot | Route / Interface |
-|---|---|---|
-| **Home Page** | ![Home](docs/screenshots/latest/01-home.png) | `#/` |
-| **Product Catalog** | ![Products](docs/screenshots/latest/02-products.png) | `#/products` |
-| **Product Detail** | ![Product Detail](docs/screenshots/latest/03-product-detail.png) | `#/products/PROD001` |
-| **Shopping Cart** | ![Cart](docs/screenshots/latest/04-cart.png) | `#/cart` |
-| **Checkout Flow** | ![Checkout](docs/screenshots/latest/05-checkout.png) | `#/checkout` |
-| **Order History** | ![Orders](docs/screenshots/latest/06-orders.png) | `#/orders` |
-| **Order Timeline** | ![Order Detail](docs/screenshots/latest/07-order-detail.png) | `#/orders/ORD1001` |
-| **Returns & Policy** | ![Returns](docs/screenshots/latest/08-returns.png) | `#/returns` |
-| **Refund Tracker** | ![Refund Status](docs/screenshots/latest/09-refund-status.png) | `#/returns` |
-| **Customer Support** | ![Support](docs/screenshots/latest/10-support.png) | `#/support` |
-| **Customer Profile** | ![Profile](docs/screenshots/latest/11-profile.png) | `#/profile` |
-| **Profile Switcher** | ![Login](docs/screenshots/latest/12-login.png) | `#/login` |
-| **Chat Assistant** | ![Chat Agent](docs/screenshots/latest/13-chat-assistant.png) | Floating drawer (`#ai-panel`) |
-| **Voice Assistant** | ![Voice Agent](docs/screenshots/latest/14-voice-assistant.png) | Audio modal (`#ai-voice-panel`) |
-| **Admin Dashboard** | ![Admin](docs/screenshots/latest/15-admin-dashboard.png) | `/static/index.html` |
-| **Swagger API Docs** | ![Swagger](docs/screenshots/latest/16-swagger-docs.png) | `/docs` |
-| **Mobile Home** | ![Mobile Home](docs/screenshots/latest/17-mobile-home.png) | Mobile viewport (375×812) |
-| **Mobile Orders** | ![Mobile Orders](docs/screenshots/latest/18-mobile-orders.png) | Mobile viewport (375×812) |
-
----
-
-## 15. Limitations & Future Scope
+## 15. Known Limitations & Future Enhancements
 
 ### Current Limitations
-1. **Rule-Based NLP Intent Engine**: Unstructured queries outside supported intents fall back to guided navigation prompts rather than open-domain conversation.
-2. **Browser Voice Dependency**: The Voice Assistant relies on the W3C Web Speech API, which requires browser microphone permissions and functions most reliably in Chromium browsers.
-3. **Single-Node SQLite**: Suitable for minor project evaluation and single-instance deployments; high-concurrency production requires PostgreSQL.
+- **COD Only for Real Orders**: Online Payment is strictly an educational `DEMO MODE` simulator; live payment gateways (Razorpay/Stripe/Paytm) are not connected.
+- **WhatsApp / Kipps.AI Postponed**: External WhatsApp dispatch runs in `mocked_adapter_foundation` mode (`KIPPS_WHATSAPP_ENABLED=false`) pending official provider credentials.
+- **Free-Tier Cold Starts & In-Memory Rate Limits**: Render Free services spin down after idle periods (~15m) and Neon Free scales compute to zero (~5m), causing brief cold wake-ups; rate limits run in single-instance memory (migrate to Redis for multi-worker scaling).
+- **Browser Voice API Dependency**: Live microphone recognition requires Chromium browsers and microphone permissions.
 
-### Future Scope
-1. **Google Gemini LLM Integration**: Incorporate server-side Google Gemini Flash models as an optional hybrid intelligence layer for open-ended conversation.
-2. **Multi-Modal Vision Inspection**: Allow customers to upload packaging photos for automated damage classification and instant return approval.
-3. **Omni-Channel Messaging**: Integrate the ShopSathi assistant into official WhatsApp Business and Telegram bots.
-4. **Live WebRTC Audio Handoff**: Enable direct browser-to-browser voice transfer from the AI Voice Assistant to a human support supervisor.
-5. **Real Payment Gateway**: Integrate Razorpay or Stripe for real credit card and UPI transactions.
-
----
-
-## 16. Repository Structure
-
-```
-ShopSathi-AI-Minor-Project/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                # Automated GitHub Actions CI workflow (Backend + Frontend)
-├── app/                          # FastAPI backend application
-│   ├── main.py                   # App initialization, CORS, middleware, router mount
-│   ├── models.py                 # 7 SQLAlchemy ORM database models
-│   ├── schemas.py                # Pydantic v2 validation contracts
-│   ├── core/                     # Core infrastructure & system dependencies
-│   │   ├── database.py           # SQLAlchemy database engine and sessionmaker
-│   │   ├── security.py           # Customer authentication & API key enforcement
-│   │   └── logging_config.py     # Structured audit logging & observability
-│   ├── services/                 # Business & data initialization services
-│   │   └── seed_data.py          # Initial dataset seeding (52 orders, 5 profiles)
-│   ├── static/                   # Interactive Admin & Operations Dashboard
-│   │   ├── index.html
-│   │   ├── style.css
-│   │   └── app.js
-│   └── routers/                  # 8 modular REST API routers
-│       ├── health.py             # GET /health
-│       ├── products.py           # Product catalog & price filtering
-│       ├── orders.py             # Order tracking & cancellation
-│       ├── customers.py          # Customer profile & account orders
-│       ├── returns.py            # Return eligibility & creation
-│       ├── refunds.py            # Refund status tracking
-│       ├── support.py            # Support tickets & human escalation
-│       └── analytics.py          # Observability & AI metrics
-├── frontend/                     # Vite Single Page Application (SPA)
-│   ├── index.html                # Application entry HTML
-│   ├── vite.config.js            # Vite build configuration
-│   ├── package.json              # Frontend manifest with npm test
-│   ├── package-lock.json         # Dependency lockfile
-│   ├── test_ai_agent.js          # Root delegation entry point for QA test suite
-│   ├── tests/                    # Frontend test suite
-│   │   └── test_ai_agent.js      # 55-test Chat & Voice Agent automated QA suite
-│   ├── public/
-│   │   └── favicon.svg           # Application favicon
-│   ├── dist/                     # Production build (served by backend /app/)
-│   │   ├── index.html
-│   │   ├── favicon.svg
-│   │   └── assets/
-│   │       ├── index-D-L9Uho_.css
-│   │       └── index-CxDOEQ9m.js
-│   └── src/                      # Frontend JavaScript source
-│       ├── main.js               # Bootstrap & route mounting
-│       ├── router.js             # Client-side hash router
-│       ├── store/                # Reactive state management
-│       │   └── index.js          # Cart, user session & local state
-│       ├── services/
-│       │   └── api.js            # Centralized API service with catalog caching
-│       ├── components/           # Category-wise modular UI components
-│       │   ├── common/           # Reusable atomic UI (Logo, Modal, Toast)
-│       │   ├── layout/           # Page structural components (Header, Footer)
-│       │   └── ai/               # AI Assistant interface (AiLauncher)
-│       ├── pages/                # 11 complete views (Home, Cart, Orders, etc.)
-│       └── styles/               # Global design tokens and component styles
-├── tests/                        # Pytest automated test suite (80 tests)
-│   ├── conftest.py               # Shared fixtures & test database setup
-│   ├── test_health.py
-│   ├── test_products.py
-│   ├── test_orders.py
-│   ├── test_customers.py
-│   ├── test_returns.py
-│   ├── test_refunds.py
-│   ├── test_support.py
-│   ├── test_security.py
-│   └── test_analytics.py
-├── scripts/                      # Operational & verification scripts
-│   ├── benchmark_backend.py      # 100-request live backend performance benchmark
-│   ├── capture_latest_screenshots.js # Playwright screenshot capture automation
-│   └── smoke_test.py             # Backend health, database & security smoke tests
-├── docs/                         # Academic documentation & QA audits
-│   ├── ARCHITECTURE.md           # System architecture, data flow & security design
-│   ├── DEPLOYMENT.md             # Render, Docker & local deployment guides
-│   ├── API_TEST_COMMANDS.md      # Copy-pasteable curl & PowerShell test commands
-│   ├── CODEBASE_STRUCTURE_REPORT.md # Comprehensive codebase restructuring report
-│   ├── FINAL_POST_RESTRUCTURE_VERIFICATION.md # Final post-restructuring verification audit
-│   ├── PRE_PUSH_AUDIT.md         # Final pre-push verification audit report
-│   ├── VOICE_ASSISTANT_PERFORMANCE_QA.md  # Voice Agent latency & benchmark audit
-│   ├── CHAT_VOICE_AGENT_QA_REPORT.md      # End-to-end Chat & Voice QA audit report
-│   ├── REPOSITORY_CLEANUP_REPORT.md       # Repository file audit & cleanup log
-│   ├── SHOP_SATHI_KNOWLEDGE_BASE.md       # Domain rules, return policies & FAQs
-│   ├── SCREENSHOTS.md            # Screenshot catalog with visual walkthrough
-│   ├── assets/                   # Architecture diagram images
-│   ├── screenshots/              # Application screenshots
-│   │   └── latest/               # 18 genuine high-resolution screenshots
-│   ├── WIKI/                     # 20 detailed GitHub wiki pages
-│   └── archive/                  # Legacy hackathon documentation (historical record)
-├── .env.example                  # Environment configuration template
-├── .gitignore                    # Git ignore rules (venv, node_modules, *.db, cache)
-├── requirements.txt              # Python production dependencies (7 packages)
-├── Dockerfile                    # Containerization manifest
-├── Procfile                      # Render/Heroku process configuration
-├── render.yaml                   # Infrastructure-as-Code deployment specification
-└── README.md                     # Master B.Tech Minor Project documentation
-```
+### Future Enhancements
+- Connect verified live merchant payment gateway webhooks cleanly when KYC credentials are provisioned.
+- Enable live Kipps.AI WhatsApp dispatch (`KIPPS_WHATSAPP_ENABLED=true`) with approved Business templates.
+- Back rate limiting and response caching with managed Redis for multi-worker horizontal scaling.
 
 ---
 
-## 17. Academic Evaluation & Credits
+## 16. Academic Documentation & Project Wiki
 
-This project was conceived, designed, and implemented as an academic **Minor Project** under the **Bachelor of Technology in Computer Science and Engineering** curriculum at **MBM University, Jodhpur**.
+### Complete Minor Project Submission Bundle (`docs/academic-submission/`)
+- [01 — Project Abstract](docs/academic-submission/01_PROJECT_ABSTRACT.md)
+- [02 — Project Report](docs/academic-submission/02_PROJECT_REPORT.md)
+- [03 — System Architecture](docs/academic-submission/03_SYSTEM_ARCHITECTURE.md)
+- [04 — Database Design](docs/academic-submission/04_DATABASE_DESIGN.md)
+- [05 — DFD & UML Diagrams](docs/academic-submission/05_DFD_AND_UML_DIAGRAMS.md)
+- [06 — Module Description](docs/academic-submission/06_MODULE_DESCRIPTION.md)
+- [07 — Testing & Results](docs/academic-submission/07_TESTING_AND_RESULTS.md)
+- [08 — Setup & Installation](docs/academic-submission/08_SETUP_AND_INSTALLATION.md)
+- [09 — Viva Questions & Answers (56 Q&As)](docs/academic-submission/09_VIVA_QUESTIONS_AND_ANSWERS.md)
+- [10 — Demo Presentation Guide](docs/academic-submission/10_DEMO_PRESENTATION_GUIDE.md)
+- [11 — Screenshot Index (26 Views)](docs/academic-submission/11_SCREENSHOT_INDEX.md)
 
-**Developers & Contributors:**
-* **Mahendra Gurjar** — Roll No. 24UCSE4018, B.Tech CSE (Semester VII)
-* **Kailash** — Roll No. 24UCSE4014, B.Tech CSE (Semester VII)
+### Developer Guides & Offline Wiki
+- **Project Wiki Hub**: [`docs/WIKI/Home.md`](docs/WIKI/Home.md)
+- **Developer & Hosting Docs**: [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) · [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) · [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) · [`docs/NEON_POSTGRES_SETUP.md`](docs/NEON_POSTGRES_SETUP.md)
 
-*Developed for academic and educational evaluation.*
+---
+
+## 17. Contributing, License Status & Credits
+
+### Contributing
+Contributions, bug reports, and improvements are welcome—see [`CONTRIBUTING.md`](CONTRIBUTING.md) for coding conventions and the complete automated test workflow.
+
+### License Status
+> **Notice:** No open-source `LICENSE` file has been added to this repository yet. All rights currently remain with the authors pending explicit license selection (e.g., MIT or Apache-2.0).
+
+### Author & Academic Credits
+Developed as a **B.Tech Computer Science & Engineering Minor Project (Semester VII)** at **MBM University, Jodhpur**:
+- **Mahendra Gurjar** (`24UCSE4018`) — [GitHub](https://github.com/Mahendra7073/shopsathi-ai)
+- **Kailash** (`24UCSE4014`)

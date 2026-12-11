@@ -1,3 +1,4 @@
+import logging
 import os
 import time
 from fastapi import FastAPI, Request, APIRouter
@@ -5,19 +6,31 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.core.security import validate_production_security
 from app.services.seed_data import seed_db
 from app.routers import (
     health,
+    auth,
+    cart,
     orders,
+    payments,
     customers,
     products,
     returns,
     refunds,
     support,
     analytics,
+    admin,
+    ai,
+    whatsapp,
 )
 
-# Initialize database and seed demo data on startup
+logger = logging.getLogger("shopsathi.main")
+
+# Fail fast in production if required JWT security configuration is missing
+validate_production_security()
+
+# Initialize database and idempotently seed only if empty
 seed_db()
 
 app = FastAPI(
@@ -28,14 +41,29 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
-# Configurable CORS setup
-allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "*")
-origins = [origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()]
+
+def parse_allowed_origins(raw_origins: str | None = None, environment: str | None = None):
+    env_mode = (environment if environment is not None else os.getenv("ENVIRONMENT", "development")).strip().lower()
+    raw = raw_origins if raw_origins is not None else os.getenv("ALLOWED_ORIGINS", "*" if env_mode != "production" else "")
+    origins_list = [origin.strip() for origin in (raw or "").split(",") if origin.strip()]
+    if not origins_list:
+        if env_mode == "production":
+            logger.warning("ALLOWED_ORIGINS is empty in production; CORS cross-origin requests will be restricted.")
+            return [], False
+        origins_list = ["*"]
+    if "*" in origins_list:
+        if env_mode == "production":
+            logger.warning("ALLOWED_ORIGINS contains wildcard '*' in production; credentials disabled and explicit origins recommended.")
+        return origins_list, False
+    return origins_list, True
+
+
+origins, cors_allow_credentials = parse_allowed_origins()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins if origins else ["*"],
-    allow_credentials=True,
+    allow_origins=origins,
+    allow_credentials=cors_allow_credentials,
     allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=["X-Process-Time"],
@@ -64,13 +92,19 @@ async def global_exception_handler(request: Request, exc: Exception):
 # Include Routers (Direct + /api prefix alias)
 routers = [
     health.router,
+    auth.router,
+    cart.router,
     orders.router,
+    payments.router,
     customers.router,
     products.router,
     returns.router,
     refunds.router,
     support.router,
     analytics.router,
+    admin.router,
+    ai.router,
+    whatsapp.router,
 ]
 
 for r in routers:

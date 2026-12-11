@@ -43,12 +43,17 @@
 }
 
 .btn-outline {
-  background: transparent;
+  background: var(--color-bg-card);
   color: var(--color-primary);
   border: 1.5px solid var(--color-primary);
 }
 .btn-outline:hover:not(:disabled) {
   background: var(--color-primary-50);
+}
+.btn-outline.active {
+  background: var(--color-primary-50);
+  border-color: var(--color-primary-hover);
+  font-weight: 700;
 }
 
 .btn-ghost {

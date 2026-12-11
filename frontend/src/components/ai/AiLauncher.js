@@ -13,8 +13,18 @@ import {
   getSupportTicket,
   escalateSupportTicket,
   getLastApiMetrics,
+  sendAiChat,
+  getAiStatus,
+  getAiConversations,
+  getAiConversationDetail,
+  deleteAiConversation,
+  resolveImageUrl,
+  FALLBACK_PRODUCT_IMAGE,
 } from '../../services/api.js';
-import { getCurrentUser, isAuthenticated } from '../../store/index.js';
+import { getCurrentUser, isAuthenticated, subscribe } from '../../store/index.js';
+import { escapeHtml } from '../../utils/html.js';
+import { addToCartSynced } from '../common/ProductCard.js';
+import { showToast } from '../common/Toast.js';
 
 // ============================================================================
 // Precompiled Regular Expressions for High-Performance Intent Matching (<50ms)
@@ -45,7 +55,7 @@ const REGEX_POLICY = /\b(policy|rule|rules|shartein|terms|return\s*policy|refund
 
 const REGEX_PRICE = /(?:under|below|less\s*than|within|₹|rs\.?)\s*(\d+)/i;
 const REGEX_PRICE_ALT = /(\d+)\s*(?:rs|rupees|tak|se\s*kam)/i;
-const REGEX_CATALOG_FILTER = /\b(shoe|shoes|sneaker|footwear|running|headphone|headphones|earphone|earphones|shirt|shirts|cloth|clothes|fashion|watch|smartwatch|bottle|bottles|pillow|pillows|product|products|item|items|find|search|under|below|budget|sasta|dikh|dikhao|batao|chahiye|joote|joota|kapde|kapda|botal|takiya|phone|phones|mobile|mobiles|best|available|popular)\b/i;
+const REGEX_CATALOG_FILTER = /\b(shoe|shoes|sneaker|footwear|running|headphone|headphones|earphone|earphones|shirt|shirts|cloth|clothes|fashion|watch|smartwatch|bottle|bottles|pillow|pillows|kettle|fryer|trimmer|serum|sunscreen|skincare|beauty|yoga|dumbbell|dumbbells|cricket|badminton|sports|fitness|keyboard|mouse|speaker|backpack|sunglasses|kurta|hoodie|jeans|product|products|item|items|find|search|under|below|budget|sasta|dikh|dikhao|batao|chahiye|joote|joota|kapde|kapda|botal|takiya|phone|phones|mobile|mobiles|best|available|popular)\b/i;
 const REGEX_CATALOG_UNICODE = /(जूते|कपड़े|कपड़े|बोतल|तकिया)/u;
 const REGEX_SEARCH_STRIP = /(?:show|me|find|search|please|give|under|below|less than|within|rs\.?|₹|\d+|tak|se kam|kuch|achha|achhe|ache|batao|dikhao|chahiye|product|saman|best|available|top|popular)/gi;
 
@@ -238,7 +248,7 @@ export async function processAgentQuery(queryText) {
     try {
       const order = await getOrderStatus(orderId);
       return buildResult(
-        `Aapka order **${order.order_id}** (${order.product_name}) filhaal **${order.status}** hai.\n\n📅 Expected Delivery: **${order.expected_delivery || 'Soon'}**\n💰 Amount: ₹${order.amount.toLocaleString('en-IN')}\n📍 Shipping Partner: BlueDart Express`,
+        `Aapka order **${order.order_id}** (${order.product_name}) filhaal **${order.status}** hai.\n\n📅 Expected Delivery: **${order.expected_delivery || 'Soon'}**\n💰 Amount: ₹${order.amount.toLocaleString('en-IN')}\n📍 Shipping Partner: ${order.courier_name || 'BlueDart Express'}`,
         [
           { label: `View Timeline for ${order.order_id}`, url: `#/orders/${order.order_id}` }
         ]
@@ -389,8 +399,12 @@ export async function processAgentQuery(queryText) {
       cat = 'Electronics';
     } else if (lower.includes('shirt') || lower.includes('cloth') || lower.includes('clothes') || lower.includes('fashion') || lower.includes('apparel') || lower.includes('casual') || lower.includes('kapde') || lower.includes('tshirt') || lower.includes('kurta') || lower.includes('कपड़े') || lower.includes('कपड़े')) {
       cat = 'Fashion';
-    } else if (lower.includes('bottle') || lower.includes('pillow') || lower.includes('foam') || lower.includes('botal') || lower.includes('takiya') || lower.includes('home') || lower.includes('बोतल') || lower.includes('तकिया')) {
+    } else if (lower.includes('bottle') || lower.includes('pillow') || lower.includes('foam') || lower.includes('botal') || lower.includes('takiya') || lower.includes('home') || lower.includes('बोतल') || lower.includes('तकिया') || lower.includes('kettle') || lower.includes('fryer') || lower.includes('lamp') || lower.includes('kitchen')) {
       cat = 'Home';
+    } else if (lower.includes('serum') || lower.includes('sunscreen') || lower.includes('face wash') || lower.includes('trimmer') || lower.includes('dryer') || lower.includes('skincare') || lower.includes('beauty') || lower.includes('perfume') || lower.includes('moisturizer')) {
+      cat = 'Beauty & Personal Care';
+    } else if (lower.includes('yoga') || lower.includes('dumbbell') || lower.includes('cricket') || lower.includes('badminton') || lower.includes('gym') || lower.includes('fitness') || lower.includes('sports') || lower.includes('football') || lower.includes('skipping')) {
+      cat = 'Sports & Fitness';
     }
 
     const searchTerms = raw.replace(REGEX_SEARCH_STRIP, '').trim();
@@ -540,45 +554,46 @@ export function renderAiLauncher() {
         <div class="flex items-center gap-3">
           ${logoIcon(28)}
           <div>
-            <h4 style="margin:0;font-size:0.95rem;">ShopSathi Chat Agent</h4>
+            <h4 style="margin:0;font-size:0.95rem;">ShopSathi Smart AI</h4>
             <div class="flex items-center gap-1">
-              <span class="badge badge-success" style="font-size:0.65rem;padding:2px 6px;">● Online</span>
-              <span style="font-size:0.65rem;color:var(--color-text-tertiary);">Interactive Assistant</span>
+              <span class="badge badge-success" id="ai-engine-badge" style="font-size:0.65rem;padding:2px 6px;">● Smart Grounded AI</span>
             </div>
           </div>
         </div>
         <div class="flex gap-1 items-center">
-          <button class="btn-icon" id="ai-panel-voice" aria-label="Switch to voice" title="Switch to Real-Time Voice" style="color:var(--color-accent);">${micIcon(18)}</button>
-          <button class="btn-icon" id="ai-panel-close" aria-label="Close" style="font-size:1.3rem;opacity:0.6;">&times;</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="ai-new-chat-btn" title="New Conversation" style="font-size:0.72rem;padding:4px 7px;">New</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="ai-history-btn" title="Conversation History" style="font-size:0.72rem;padding:4px 7px;">History</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="ai-clear-chat-btn" title="Clear Current Conversation" style="font-size:0.72rem;padding:4px 7px;color:var(--color-error);">Clear</button>
+          <button type="button" class="btn-icon" id="ai-panel-voice" aria-label="Switch to voice" title="Switch to Real-Time Voice" style="color:var(--color-accent);">${micIcon(18)}</button>
+          <button type="button" class="btn-icon" id="ai-panel-close" aria-label="Close" style="font-size:1.3rem;opacity:0.6;">&times;</button>
         </div>
       </div>
-      <div class="ai-panel-body" id="ai-chat-body">
-        <div class="ai-message ai-message-bot">
-          <div class="ai-avatar">${logoIcon(24)}</div>
-          <div class="ai-bubble">
-            <p>Namaste! I'm <strong>ShopSathi</strong>, your smart shopping & support assistant. 🙏</p>
-            <p style="margin-top:8px;">You can ask me in English, Hindi, or Hinglish to:</p>
-            <ul style="margin-top:6px;padding-left:16px;font-size:0.85rem;line-height:1.6;">
-              <li>Track order: <em>"Mera order ORD1001 kaha hai?"</em></li>
-              <li>Return product: <em>"ORD1003 return karna hai"</em></li>
-              <li>Check refund: <em>"ORD1004 ka refund status kya hai?"</em></li>
-              <li>Search products: <em>"Show running shoes under 2000"</em></li>
-              <li>Check ticket: <em>"Status of ticket TKT9001"</em></li>
-              <li>Human support: <em>"Payment issue, talk to human agent"</em></li>
-            </ul>
-          </div>
+
+      <!-- History Drawer -->
+      <div class="ai-history-drawer" id="ai-history-drawer" style="display:none;"></div>
+
+      <div class="ai-panel-body" id="ai-chat-body"></div>
+
+      <!-- Compare Selection Bar (when user selects 2 products inside chat) -->
+      <div class="ai-compare-bar" id="ai-compare-bar" style="display:none;">
+        <span id="ai-compare-bar-text" class="text-xs"></span>
+        <div class="flex gap-1">
+          <button type="button" class="btn btn-primary btn-sm" id="ai-run-compare-btn" style="font-size:0.72rem;padding:3px 10px;">Compare Now</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="ai-clear-compare-btn" style="font-size:0.72rem;padding:3px 6px;">&times;</button>
         </div>
       </div>
+
       <div class="ai-panel-chips">
-        <button class="ai-chip" data-msg="Where is my order ORD1001?">📦 Track ORD1001</button>
-        <button class="ai-chip" data-msg="ORD1003 return karna hai, size small hai">↩️ Return ORD1003</button>
-        <button class="ai-chip" data-msg="Check refund status for ORD1004">💰 Refund ORD1004</button>
-        <button class="ai-chip" data-msg="Show me running shoes under 2000">👟 Shoes under ₹2000</button>
-        <button class="ai-chip" data-msg="Check ticket status TKT9001">🎫 Ticket TKT9001</button>
+        <button type="button" class="ai-chip" data-msg="I need running shoes under ₹3,000">👟 Shoes &lt; ₹3,000</button>
+        <button type="button" class="ai-chip" data-msg="5000 ke andar achhe headphones dikhao">🎧 Headphones &lt; ₹5k</button>
+        <button type="button" class="ai-chip" data-msg="Recommend a gift for my brother">🎁 Gift ideas</button>
+        <button type="button" class="ai-chip" data-msg="Compare PRD101 vs PRD113">⚖️ Compare Audio</button>
+        <button type="button" class="ai-chip" data-msg="Mera order kaha tak pahuncha?">📦 Order Status</button>
+        <button type="button" class="ai-chip" data-msg="Show skincare products under 700">✨ Skincare</button>
       </div>
       <div class="ai-panel-input">
-        <input type="text" id="ai-chat-input" class="form-input" placeholder="Type in English, Hindi, or Hinglish..." aria-label="Chat message">
-        <button class="btn btn-primary btn-icon" id="ai-send-btn" aria-label="Send">
+        <input type="text" id="ai-chat-input" class="form-input" placeholder="Ask in English, Hindi, or Hinglish..." aria-label="Chat message">
+        <button type="button" class="btn btn-primary btn-icon" id="ai-send-btn" aria-label="Send">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
       </div>
@@ -737,17 +752,209 @@ export function renderAiLauncher() {
   });
 
   // ==========================================
-  // Interactive Chat Agent Logic
+  // Interactive Conversational AI Chat Logic
   // ==========================================
   const chatInput = wrapper.querySelector('#ai-chat-input');
   const chatBody = wrapper.querySelector('#ai-chat-body');
   const sendBtn = wrapper.querySelector('#ai-send-btn');
+  const historyDrawer = wrapper.querySelector('#ai-history-drawer');
+  const compareBar = wrapper.querySelector('#ai-compare-bar');
+  const compareBarText = wrapper.querySelector('#ai-compare-bar-text');
+  const engineBadge = wrapper.querySelector('#ai-engine-badge');
+
+  let activeConversationId = null;
+  let lastFailedMessage = null;
+  let selectedCompareIds = [];
+
+  function renderWelcomeBubble() {
+    const user = getCurrentUser();
+    const greetingName = (isAuthenticated() && user?.name) ? `, <strong>${escapeHtml(user.name.split(' ')[0])}</strong>` : '';
+    chatBody.innerHTML = `
+      <div class="ai-message ai-message-bot" id="ai-welcome-bubble">
+        <div class="ai-avatar">${logoIcon(24)}</div>
+        <div class="ai-bubble">
+          <p>Namaste${greetingName}! I'm <strong>ShopSathi AI</strong>, your smart shopping &amp; order assistant.</p>
+          <p style="margin-top:6px;font-size:0.82rem;color:var(--color-text-secondary);">Ask in English, Hindi, or Hinglish for:</p>
+          <ul style="margin-top:6px;padding-left:16px;font-size:0.82rem;line-height:1.55;">
+            <li>Smart discovery: <em>"Running shoes under ₹3,000"</em> or <em>"Gift for brother"</em></li>
+            <li>Comparisons: <em>"Compare PRD101 vs PRD113"</em></li>
+            <li>Orders &amp; returns: <em>"Mera order ORD1001 kaha hai?"</em></li>
+          </ul>
+        </div>
+      </div>`;
+  }
+
+  renderWelcomeBubble();
+
+  // Check safe backend Gemini/AI status without ever exposing secrets
+  getAiStatus()
+    .then((st) => {
+      if (engineBadge && st) {
+        engineBadge.textContent = st.gemini_configured ? `● Gemini (${st.model})` : '● Smart Grounded AI';
+      }
+    })
+    .catch(() => {});
+
+  // Isolate panel state automatically when user logs in/out
+  subscribe((ev) => {
+    if (ev === 'user-changed') {
+      activeConversationId = null;
+      selectedCompareIds = [];
+      updateCompareBar();
+      renderWelcomeBubble();
+      if (historyDrawer) historyDrawer.style.display = 'none';
+    }
+  });
+
+  function updateCompareBar() {
+    if (!compareBar || !compareBarText) return;
+    if (selectedCompareIds.length === 0) {
+      compareBar.style.display = 'none';
+      return;
+    }
+    compareBar.style.display = 'flex';
+    compareBarText.textContent = selectedCompareIds.length === 1
+      ? `Selected ${selectedCompareIds[0]} — pick 1 more to compare`
+      : `Ready to compare: ${selectedCompareIds.join(' vs ')}`;
+  }
+
+  function renderRecommendationCardsHtml(products) {
+    if (!Array.isArray(products) || products.length === 0) return '';
+    return `
+      <div class="ai-rec-grid">
+        ${products.map(p => {
+          const safeJson = JSON.stringify(p).replace(/'/g, '&#39;');
+          const inStock = (p.stock || 0) > 0;
+          return `
+            <div class="ai-rec-card" data-pid="${escapeHtml(p.product_id)}">
+              <a href="#/products/${escapeHtml(p.product_id)}" class="ai-rec-img-link">
+                <img src="${resolveImageUrl(p.image_url)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='${FALLBACK_PRODUCT_IMAGE}';" />
+              </a>
+              <div class="ai-rec-meta">
+                <a href="#/products/${escapeHtml(p.product_id)}" class="ai-rec-title">${escapeHtml(p.name)}</a>
+                <div class="ai-rec-sub">
+                  <strong>₹${Number(p.price).toLocaleString('en-IN')}</strong>
+                  ${p.mrp > p.price ? `<span class="ai-rec-mrp">₹${Number(p.mrp).toLocaleString('en-IN')}</span>` : ''}
+                  <span class="ai-rec-rating">★ ${Number(p.rating || 4.4).toFixed(1)}</span>
+                </div>
+                ${p.reason ? `<div class="ai-rec-reason">${escapeHtml(p.reason)}</div>` : ''}
+                <div class="ai-rec-actions">
+                  <button type="button" class="btn btn-primary btn-sm ai-rec-add-btn" data-product='${safeJson}' ${!inStock ? 'disabled' : ''}>
+                    ${inStock ? '+ Cart' : 'Out'}
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm ai-rec-compare-btn" data-pid="${escapeHtml(p.product_id)}">
+                    Compare
+                  </button>
+                </div>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function renderComparisonCardHtml(comp) {
+    if (!comp || !Array.isArray(comp.products) || comp.products.length < 2) return '';
+    const cols = comp.products;
+    const specKeys = (comp.spec_keys || []).slice(0, 4);
+    return `
+      <div class="ai-compare-card">
+        <div class="ai-compare-header">Product Comparison</div>
+        <div class="ai-compare-table-wrap">
+          <table class="ai-compare-table">
+            <thead>
+              <tr>
+                <th>Spec</th>
+                ${cols.map(c => `<th><a href="#/products/${escapeHtml(c.product_id)}">${escapeHtml(c.name.slice(0, 22))}</a></th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Price</td>
+                ${cols.map(c => `<td><strong>₹${Number(c.price).toLocaleString('en-IN')}</strong>${c.discount_percent > 0 ? ` <span class="text-success">(${c.discount_percent}% off)</span>` : ''}</td>`).join('')}
+              </tr>
+              <tr>
+                <td>Rating</td>
+                ${cols.map(c => `<td>${c.rating != null ? `★ ${c.rating}` : 'N/A'}</td>`).join('')}
+              </tr>
+              <tr>
+                <td>Stock</td>
+                ${cols.map(c => `<td>${c.in_stock ? `${c.stock} left` : 'Out of stock'}</td>`).join('')}
+              </tr>
+              <tr>
+                <td>Brand</td>
+                ${cols.map(c => `<td>${escapeHtml(c.brand || 'Not specified')}</td>`).join('')}
+              </tr>
+              ${specKeys.map(k => `
+                <tr>
+                  <td>${escapeHtml(k)}</td>
+                  ${cols.map(c => `<td>${escapeHtml(c.specifications?.[k] || 'Not specified')}</td>`).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function bindMessageInteractiveButtons(botMsgEl) {
+    botMsgEl.querySelectorAll('.ai-rec-add-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const product = JSON.parse(btn.dataset.product);
+        btn.disabled = true;
+        const ok = await addToCartSynced(product, 1);
+        btn.disabled = (product.stock || 0) <= 0;
+        if (ok) showToast(`${product.name} added to cart`, 'success');
+      });
+    });
+
+    botMsgEl.querySelectorAll('.ai-rec-compare-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pid = btn.dataset.pid;
+        if (!selectedCompareIds.includes(pid)) {
+          if (selectedCompareIds.length >= 2) selectedCompareIds.shift();
+          selectedCompareIds.push(pid);
+        } else {
+          selectedCompareIds = selectedCompareIds.filter(x => x !== pid);
+        }
+        updateCompareBar();
+      });
+    });
+  }
+
+  function appendBotPayload({ text, products = [], comparison = null, actions = [], usedGemini = false, fallbackReason = null }) {
+    const botMsg = document.createElement('div');
+    botMsg.className = 'ai-message ai-message-bot';
+    const formattedHtml = markdownToHtml(text);
+    const cardsHtml = renderRecommendationCardsHtml(products);
+    const compHtml = renderComparisonCardHtml(comparison);
+    const actionsHtml = (actions && actions.length > 0)
+      ? `<div class="ai-bubble-actions" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${actions.map(a => `<a href="${escapeHtml(a.url)}" class="btn btn-outline btn-sm" style="font-size:0.75rem;padding:4px 8px;">${escapeHtml(a.label)}</a>`).join('')}
+        </div>`
+      : '';
+    const modeTag = usedGemini
+      ? `<div class="ai-source-note">Powered by Gemini (Catalog Grounded)</div>`
+      : (fallbackReason && fallbackReason !== 'missing_api_key' ? `<div class="ai-source-note">Grounded Catalog Fallback (${escapeHtml(fallbackReason)})</div>` : '');
+
+    botMsg.innerHTML = `
+      <div class="ai-avatar">${logoIcon(24)}</div>
+      <div class="ai-bubble">
+        ${formattedHtml}
+        ${cardsHtml}
+        ${compHtml}
+        ${actionsHtml}
+        ${modeTag}
+      </div>`;
+    chatBody.appendChild(botMsg);
+    bindMessageInteractiveButtons(botMsg);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
 
   async function sendMessage(text) {
     if (!text || !text.trim()) return;
     const cleanText = text.trim();
+    lastFailedMessage = null;
 
-    // Append user message
     const userMsg = document.createElement('div');
     userMsg.className = 'ai-message ai-message-user';
     userMsg.innerHTML = `<div class="ai-bubble">${escapeHtml(cleanText)}</div>`;
@@ -755,57 +962,166 @@ export function renderAiLauncher() {
     chatInput.value = '';
     chatBody.scrollTop = chatBody.scrollHeight;
 
-    // Typing bubble
     const typingEl = document.createElement('div');
     typingEl.className = 'ai-message ai-message-bot';
     typingEl.innerHTML = `<div class="ai-avatar">${logoIcon(24)}</div><div class="ai-bubble ai-typing"><span></span><span></span><span></span></div>`;
     chatBody.appendChild(typingEl);
     chatBody.scrollTop = chatBody.scrollHeight;
 
-    // Execute through agent logic
     try {
-      const response = await processAgentQuery(cleanText);
+      const response = await sendAiChat({
+        message: cleanText,
+        conversationId: activeConversationId,
+      });
       typingEl.remove();
-
-      const botMsg = document.createElement('div');
-      botMsg.className = 'ai-message ai-message-bot';
-
-      let formattedHtml = markdownToHtml(response.text);
-      let actionsHtml = '';
-      if (response.actions && response.actions.length > 0) {
-        actionsHtml = `<div class="ai-bubble-actions" style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
-          ${response.actions.map(a => `<a href="${a.url}" class="btn btn-outline btn-sm" style="font-size:0.75rem;padding:4px 8px;">${a.label}</a>`).join('')}
-        </div>`;
+      if (response.conversation_id) {
+        activeConversationId = response.conversation_id;
+      }
+      appendBotPayload({
+        text: response.reply,
+        products: response.products,
+        comparison: response.comparison,
+        actions: response.actions,
+        usedGemini: response.used_gemini,
+        fallbackReason: response.fallback_reason,
+      });
+    } catch (err) {
+      // Graceful fallback to deterministic client agent when backend unavailable unless rate-limited (429)
+      if (err.status !== 429 && err.status !== 403) {
+        try {
+          const localRes = await processAgentQuery(cleanText);
+          typingEl.remove();
+          appendBotPayload({
+            text: localRes.text,
+            actions: localRes.actions,
+            usedGemini: false,
+            fallbackReason: 'offline_fallback',
+          });
+          return;
+        } catch {
+          // Proceed to clean retry UI
+        }
       }
 
-      botMsg.innerHTML = `
-        <div class="ai-avatar">${logoIcon(24)}</div>
-        <div class="ai-bubble">
-          ${formattedHtml}
-          ${actionsHtml}
-        </div>`;
-      chatBody.appendChild(botMsg);
-      chatBody.scrollTop = chatBody.scrollHeight;
-    } catch (err) {
       typingEl.remove();
+      lastFailedMessage = cleanText;
       const errEl = document.createElement('div');
       errEl.className = 'ai-message ai-message-bot';
       errEl.innerHTML = `
         <div class="ai-avatar">${logoIcon(24)}</div>
         <div class="ai-bubble" style="border-left:3px solid var(--color-error);">
-          <p>Sorry, I encountered an issue processing that. Please try again or check your connection.</p>
+          <p>${escapeHtml(err.message || 'Sorry, I encountered an issue processing that.')}</p>
+          <div class="ai-retry-row" style="margin-top:8px;">
+            <button type="button" class="btn btn-outline btn-sm ai-retry-btn">↻ Retry</button>
+          </div>
         </div>`;
+      errEl.querySelector('.ai-retry-btn')?.addEventListener('click', () => {
+        errEl.remove();
+        if (lastFailedMessage) sendMessage(lastFailedMessage);
+      });
       chatBody.appendChild(errEl);
       chatBody.scrollTop = chatBody.scrollHeight;
     }
   }
+
+  wrapper.querySelector('#ai-run-compare-btn')?.addEventListener('click', async () => {
+    if (selectedCompareIds.length < 2) {
+      showToast('Select 2 products to compare', 'info');
+      return;
+    }
+    const ids = [...selectedCompareIds];
+    selectedCompareIds = [];
+    updateCompareBar();
+    await sendMessage(`Compare ${ids.join(' vs ')}`);
+  });
+
+  wrapper.querySelector('#ai-clear-compare-btn')?.addEventListener('click', () => {
+    selectedCompareIds = [];
+    updateCompareBar();
+  });
+
+  wrapper.querySelector('#ai-new-chat-btn')?.addEventListener('click', () => {
+    activeConversationId = null;
+    selectedCompareIds = [];
+    updateCompareBar();
+    renderWelcomeBubble();
+    if (historyDrawer) historyDrawer.style.display = 'none';
+    showToast('Started new conversation', 'info');
+  });
+
+  wrapper.querySelector('#ai-clear-chat-btn')?.addEventListener('click', async () => {
+    const targetId = activeConversationId;
+    activeConversationId = null;
+    selectedCompareIds = [];
+    updateCompareBar();
+    renderWelcomeBubble();
+    if (targetId) {
+      try {
+        await deleteAiConversation(targetId);
+      } catch {
+        // Ignore if already deleted
+      }
+    }
+    if (historyDrawer) historyDrawer.style.display = 'none';
+    showToast('Conversation cleared', 'info');
+  });
+
+  wrapper.querySelector('#ai-history-btn')?.addEventListener('click', async () => {
+    if (!historyDrawer) return;
+    if (historyDrawer.style.display !== 'none') {
+      historyDrawer.style.display = 'none';
+      return;
+    }
+    historyDrawer.style.display = 'block';
+    historyDrawer.innerHTML = `<div class="text-xs text-secondary" style="padding:8px 12px;">Loading conversations...</div>`;
+    try {
+      const list = await getAiConversations();
+      if (!list || list.length === 0) {
+        historyDrawer.innerHTML = `<div class="text-xs text-secondary" style="padding:8px 12px;">No saved conversations yet.</div>`;
+        return;
+      }
+      historyDrawer.innerHTML = `
+        <div class="ai-history-list">
+          ${list.map(c => `
+            <button type="button" class="ai-history-item" data-cid="${escapeHtml(c.conversation_id)}">
+              <span>${escapeHtml(c.title)}</span>
+              <span class="text-xs text-secondary">${c.message_count} msgs</span>
+            </button>
+          `).join('')}
+        </div>`;
+      historyDrawer.querySelectorAll('.ai-history-item').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const cid = btn.dataset.cid;
+          try {
+            const detail = await getAiConversationDetail(cid);
+            activeConversationId = detail.conversation_id;
+            historyDrawer.style.display = 'none';
+            chatBody.innerHTML = '';
+            for (const m of detail.messages) {
+              if (m.role === 'user') {
+                const u = document.createElement('div');
+                u.className = 'ai-message ai-message-user';
+                u.innerHTML = `<div class="ai-bubble">${escapeHtml(m.content)}</div>`;
+                chatBody.appendChild(u);
+              } else {
+                appendBotPayload({ text: m.content });
+              }
+            }
+          } catch (err) {
+            showToast(err.message || 'Unable to load conversation', 'error');
+          }
+        });
+      });
+    } catch (err) {
+      historyDrawer.innerHTML = `<div class="text-xs text-secondary" style="padding:8px 12px;">Unable to load history.</div>`;
+    }
+  });
 
   sendBtn.addEventListener('click', () => sendMessage(chatInput.value));
   chatInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') sendMessage(chatInput.value);
   });
 
-  // Chat chips
   wrapper.querySelectorAll('.ai-panel-chips .ai-chip').forEach(chip => {
     chip.addEventListener('click', () => sendMessage(chip.dataset.msg));
   });
@@ -1196,19 +1512,25 @@ export function renderAiLauncher() {
   });
 
   // Listen for global open requests
-  window.addEventListener('open-ai-panel', () => {
+  window.addEventListener('open-ai-panel', (e) => {
+    const detail = e?.detail || {};
+    if (detail.mode === 'voice') {
+      openVoice();
+      return;
+    }
+    if (detail.mode === 'chat') {
+      openChat();
+      if (detail.prefill && chatInput) {
+        chatInput.value = `Tell me about ${detail.prefill}`;
+        chatInput.focus();
+      }
+      return;
+    }
     if (chatOpen || voiceOpen) return;
     openMenu();
   });
 
   return wrapper;
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
 }
 
 function markdownToHtml(md) {

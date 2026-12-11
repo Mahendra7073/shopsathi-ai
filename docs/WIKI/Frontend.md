@@ -1,54 +1,39 @@
-# Frontend Application
+# Frontend Architecture
 
-## 🖥️ Architecture & Design System
-
-The ShopSathi frontend is a high-performance, single-page application built with **Vite** and **Vanilla JavaScript ES6** using custom CSS design tokens:
-
-* **Primary Palette**: Primary `#2563EB`, Dark `#0F172A`, Accent `#06B6D4`, Success `#16A34A`, Warning `#F59E0B`, Error `#DC2626`, Background `#F8FAFC`.
-* **Typography**: Inter (Google Fonts) with standardized scale tokens.
-* **Build Tooling**: Vite v6.4 (Production build time: ~460ms).
+The **ShopSathi AI** frontend is built with **Vanilla JavaScript (ES6 Modules)** and bundled by **Vite** into `frontend/dist/` (served automatically by FastAPI at `/app/`).
 
 ---
 
-## 📄 11 Verified Application Views
-
-1. **Home (`#/`)**: Hero banner, quick-action cards, live system counters, and dual AI launcher.
-2. **Products (`#/products`)**: Real-time debounced catalog search, category buttons, budget slider, and stock indicators.
-3. **Product Detail (`#/products/:id`)**: High-resolution gallery, specifications, 7-day policy tags, and quantity selector.
-4. **Cart (`#/cart`)**: Persistent `localStorage` store, live subtotal & tax computation, item removal, and checkout trigger.
-5. **Checkout (`#/checkout`)**: Delivery address input, order summary, and payment mode selector (COD, UPI, Card).
-6. **My Orders (`#/orders`)**: Real-time order lookup, customer order history, and status filter dropdown across 52 orders.
-7. **Order Detail (`#/orders/:id`)**: Visual delivery timeline (`Order Placed` ➔ `Confirmed` ➔ `Packed` ➔ `Shipped` ➔ `Out for Delivery` ➔ `Delivered`) with cancellation actions.
-8. **Returns & Refunds (`#/returns`)**: 4-step return wizard (order input, eligibility check, reason selection, submission) and refund status tracker.
-9. **Support Center (`#/support`)**: Quick-action navigation cards, ticket creation form, status checker, and human escalation trigger.
-10. **Customer Profile (`#/profile`)**: Profile identity, role badges, customer ID, order counts, and navigation shortcuts.
-11. **Login Switcher (`#/login`)**: Fast demo profile switcher (Mahendra Gurjar, ShopSathi Admin, ShopSathi HR, ShopSathi Team, Guest) and custom ID login.
+## Design System & Visual Identity
+- **Palette**: Primary Blue `#2563EB`, Hover `#1D4ED8`, Deep Navy `#0F172A`, Cyan Accent `#06B6D4`, Surface Background `#F8FAFC`, White Cards `#FFFFFF`, Borders `#E2E8F0`.
+- **Responsive Breakpoints**: Tested across `1440px`, `1280px`, `768px`, `375px`, and `320px` viewports using CSS grid (4-column desktop / 2-column mobile catalog) and mobile bottom navigation.
 
 ---
 
-## 📱 Mobile Responsiveness
-All views are fully responsive with **zero horizontal scrolling** across:
-* **Desktop**: `1920×1080`
-* **Laptop**: `1366×768`
-* **Tablet**: `768×1024`
-* **Mobile**: `375×812` (iPhone / Android)
+## All `15` Registered SPA Views (`frontend/src/router.js`)
+
+| Route Pattern | Module | Description |
+|---|---|---|
+| `#/` | `Home.js` | Hero banner, 6 category cards, Deal of the Day, Trending, Best Sellers, AI promo |
+| `#/products` | `Products.js` | 100-item catalog grid, sidebar facet filters, sorting, search & pagination |
+| `#/products/:id` | `ProductDetail.js` | Gallery, discount savings, specs, demo pincode check, AI Similar/Compare/FBT |
+| `#/cart` | `Cart.js` | Server/localStorage synced shopping cart with stock-capped quantities |
+| `#/wishlist` | `Wishlist.js` | Persistent saved items with one-click Move to Cart |
+| `#/checkout` | `Checkout.js` | Saved addresses, real **COD** placement, isolated **Online Payment `DEMO MODE`** |
+| `#/order-confirmation/:id` | `OrderConfirmation.js` | Saved order breakdown & COD payment status badge |
+| `#/orders` | `Orders.js` | Authenticated customer order history |
+| `#/orders/:id` | `OrderDetail.js` | Delivery timeline, tracking metadata & eligible order cancellation |
+| `#/returns` | `Returns.js` | 7-day return eligibility validator, return wizard & refund tracker |
+| `#/support` | `Support.js` | Customer ticket creation & Tier-2 human escalation |
+| `#/profile` | `Profile.js` | Profile details, Indian PIN address book CRUD & WhatsApp preference toggle |
+| `#/login` | `Login.js` | JWT email/password login, customer registration & quick demo profiles |
+| `#/info/:slug` | `Info.js` | About, Contact, Privacy Policy, Terms & Return Policy info pages |
+| `#/admin` | `AdminDashboard.js` | Admin RBAC portal (Overview, Products, Orders, Payments/Demo, Customers, AI Insights, WhatsApp) |
 
 ---
 
-## 📂 Category-Wise Directory Structure
-
-The frontend is strictly structured by feature domain and component responsibility:
-
-`	ext
-frontend/src/
-├── components/
-│   ├── common/       # Reusable atomic UI (Logo.js, Modal.js, Toast.js)
-│   ├── layout/       # Application scaffolding (Header.js, Footer.js)
-│   └── ai/           # Floating trigger, chat panel & voice HUD (AiLauncher.js)
-├── pages/            # 11 full-page view components (Home, Products, Orders, etc.)
-├── services/         # api.js — Centralized HTTP requests & catalog caching
-├── store/            # index.js — Reactive state store with localStorage persistence
-├── styles/           # Design system tokens and component CSS
-├── router.js         # Client-side hash routing
-└── main.js           # Single entry-point bootstrap
-`
+## Key Frontend Modules
+- `frontend/src/services/api.js`: Centralized fetch client injecting `Authorization: Bearer <token>`, `X-Customer-ID`, and `X-AI-Session` headers, normalizing 401 expiry and resolving static image paths (`resolveImageUrl`).
+- `frontend/src/store/index.js`: Reactive state store managing session state, cart sync (`POST /cart/sync`), and wishlist persistence.
+- `frontend/src/utils/html.js`: Shared `escapeHtml()` and `escapeAttr()` utilities preventing XSS across rendered product cards, checkout details, and AI chat bubbles.
+- `frontend/src/components/ai/AiLauncher.js`: Persistent chat drawer & W3C Web Speech Voice modal with grounded cards, spec comparison, conversation history, and retry controls.

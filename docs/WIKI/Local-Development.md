@@ -1,77 +1,50 @@
-# Local Development Guide
+# Getting Started & Local Development Guide
 
-## 💻 Prerequisites
-* Python 3.11 or 3.12
-* Node.js v18 or v20+
-* Git
+## Prerequisites
+- **Python**: `3.11` or `3.12`
+- **Node.js**: `v18+` or `v20+`
+- **Git**
 
 ---
 
-## 🛠️ Step-by-Step Local Setup
+## 1. Clone & Set Up Backend Environment
 
-### 1. Clone & Set Up Backend Environment
 ```bash
-# Clone the repository
 git clone https://github.com/Mahendra7073/shopsathi-ai.git
 cd shopsathi-ai
+git checkout phase4-payments-whatsapp
 
-# Create and activate Python virtual environment
 python -m venv venv
-# On Windows:
-.\venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
+# Windows PowerShell: .\venv\Scripts\Activate.ps1
+# macOS / Linux:      source venv/bin/activate
 
-# Install backend dependencies
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment Variables
-Copy `.env.example` to `.env`:
+## 2. Configure `.env` Safely
+
 ```bash
 cp .env.example .env
 ```
+- Keep `.env` local only (`.gitignore` excludes `.env`, `.env.*`, and `*.db`).
+- Leave `GEMINI_API_KEY=` blank to run deterministic DB-grounded fallback mode, or supply a Google AI Studio key alongside `GEMINI_MODEL=gemini-3.5-flash-lite`.
+- Leave `KIPPS_WHATSAPP_ENABLED=false` (postponed mocked WhatsApp foundation).
 
-### 3. Run FastAPI Backend Server
-```bash
-python -m uvicorn app.main:app --reload --port 8000
-```
-* **Production SPA on FastAPI**: [http://localhost:8000/app/](http://localhost:8000/app/)
-* **Interactive Admin Dashboard**: [http://localhost:8000/static/index.html](http://localhost:8000/static/index.html)
-* **Interactive Swagger Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
-* **Health Check**: [http://localhost:8000/health](http://localhost:8000/health)
+## 3. Build Frontend SPA & Start Backend
 
-### 4. Run Frontend Development Server (Optional)
-In a separate terminal:
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run build
+cd ..
+
+python -m uvicorn app.main:app --reload --port 8000
 ```
-* **Frontend Dev Server**: [http://localhost:5173](http://localhost:5173)
+On first run, `seed_db()` initializes `shopsathi.db` with `19` tables, `100` products (`PRD101`–`PRD200`), `5` demo profiles, and `52` orders.
 
----
+- **Storefront SPA**: http://localhost:8000/app/
+- **Admin Portal**: http://localhost:8000/app/#/admin
+- **Swagger API Docs**: http://localhost:8000/docs
+- **Health Probe**: http://localhost:8000/health
 
-## 🧪 Running Verification Test Suites
-
-### 1. Backend Pytest Suite (80 Tests)
-```bash
-pytest tests/ -v
-```
-
-### 2. Frontend AI Agent Automated Suite (55 Tests)
-```bash
-cd frontend
-node test_ai_agent.js
-```
-
-### 3. Backend API Smoke Tests (10 Tests)
-```bash
-python scripts/smoke_test.py
-```
-
-### 4. Live Latency Benchmark (100 Requests)
-```bash
-python scripts/benchmark_backend.py
-```
-Total: **145 / 145 automated tests (100% pass rate)**.
+*(Optional Vite hot-reload server: run `cd frontend && npm run dev` on port `5173` alongside Uvicorn.)*
