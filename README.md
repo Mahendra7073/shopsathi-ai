@@ -169,8 +169,8 @@ flowchart TB
         WA["kipps_service.py (Postponed / Disabled Mocked Adapter Foundation)"]
     end
 
-    subgraph Storage ["Persistence Tier (SQLite shopsathi.db — 19 Tables)"]
-        DB[("SQLAlchemy 2.0 ORM\nWAL Journal + Foreign Keys ON + Composite Indexes")]
+    subgraph Storage ["Persistence Tier (Dual SQLite Dev / Neon PostgreSQL Prod — 19 Tables)"]
+        DB[("SQLAlchemy 2.0 ORM + psycopg\nSQLite Default (WAL) | Neon PostgreSQL (SSL Pool)")]
         SVG["Local SVG Assets (100 Product SVGs + 6 Category SVGs)"]
     end
 
@@ -187,7 +187,10 @@ flowchart TB
 
 ## 10. Database Overview
 
-**ShopSathi AI** runs **SQLAlchemy 2.0 ORM** over **SQLite (`shopsathi.db`)** with `PRAGMA journal_mode=WAL;`, `PRAGMA synchronous=NORMAL;`, `PRAGMA foreign_keys=ON;`, composite query indexes (`orders`, `support_tickets`, `whatsapp_messages`), and non-destructive schema upgrades (`_ensure_column_migrations()`):
+**ShopSathi AI** supports **dual database persistence** via **SQLAlchemy 2.0 ORM**:
+- **Local Development Default**: **SQLite (`shopsathi.db`)** when `DATABASE_URL` is unset, configured automatically with `PRAGMA journal_mode=WAL;`, `PRAGMA synchronous=NORMAL;`, `PRAGMA foreign_keys=ON;`, and `PRAGMA busy_timeout=5000;`.
+- **Zero-Cost Cloud Hosting**: **Neon Free Managed PostgreSQL** (`postgresql+psycopg://...`) with URL normalization (`postgres://` ➔ `postgresql+psycopg://`), `sslmode=require`, and cold-wake-up connection pooling (`pool_pre_ping=True`, `pool_size=5`, `pool_recycle=300`).
+- **Safe Non-Destructive Startup**: Dialect-agnostic `inspect()` migrations (`_ensure_column_migrations()`) preserve existing customer, product, and order records across restarts (`DISABLE_AUTO_SEED` supported). See [`docs/NEON_POSTGRES_SETUP.md`](docs/NEON_POSTGRES_SETUP.md).
 
 - **Catalog & Views (`2`)**: `products`, `product_views`
 - **Identity & Auth (`3`)**: `customers`, `addresses`, `revoked_tokens`
@@ -227,6 +230,7 @@ cp .env.example .env
 ```
 
 Key settings in [`.env.example`](.env.example):
+- `DATABASE_URL`: Defaults to local SQLite (`sqlite:///./shopsathi.db`); set to your private Neon PostgreSQL pooled URI (`?sslmode=require`) for cloud deployments.
 - `JWT_SECRET_KEY`: Generate a strong secret for non-dev environments (`python -c "import secrets; print(secrets.token_urlsafe(48))"`).
 - `GEMINI_API_KEY`: Optional Google AI Studio key (never commit to Git; leave blank to run with deterministic DB-grounded fallback).
 - `GEMINI_MODEL`: `gemini-3.5-flash-lite` (`AI_ENABLED=true`, `AI_TIMEOUT_SECONDS=12`, `AI_RATE_LIMIT_PER_MINUTE=30`).
@@ -317,13 +321,13 @@ ShopSathi-AI-Minor-Project/
 │   ├── WIKI/                       # Complete GitHub Wiki documentation hub
 │   ├── academic-submission/        # 11-document B.Tech Minor Project submission & viva bundle
 │   ├── screenshots/latest/         # 26 application screenshots
-│   └── ...                         # API_REFERENCE.md, ARCHITECTURE.md, DATABASE.md, DEPLOYMENT.md, TROUBLESHOOTING.md
+│   └── ...                         # API_REFERENCE.md, ARCHITECTURE.md, DATABASE.md, DEPLOYMENT.md, NEON_POSTGRES_SETUP.md, TROUBLESHOOTING.md
 ├── .env.example                    # Safe environment configuration template
 ├── .gitignore                      # Excludes .env, *.db, venv, node_modules, caches
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── SECURITY.md
-├── requirements.txt                # 10 Python packages
+├── requirements.txt                # Python dependencies (incl. FastAPI, SQLAlchemy, psycopg, google-genai)
 ├── Dockerfile, Procfile, render.yaml
 └── README.md
 ```
@@ -335,13 +339,13 @@ ShopSathi-AI-Minor-Project/
 ### Current Limitations
 - **COD Only for Real Orders**: Online Payment is strictly an educational `DEMO MODE` simulator; live payment gateways (Razorpay/Stripe/Paytm) are not connected.
 - **WhatsApp / Kipps.AI Postponed**: External WhatsApp dispatch runs in `mocked_adapter_foundation` mode (`KIPPS_WHATSAPP_ENABLED=false`) pending official provider credentials.
-- **Single-Node SQLite & In-Memory Rate Limits**: Intended for single-instance hosting; high-concurrency production requires PostgreSQL + Redis.
+- **Free-Tier Cold Starts & In-Memory Rate Limits**: Render Free services spin down after idle periods (~15m) and Neon Free scales compute to zero (~5m), causing brief cold wake-ups; rate limits run in single-instance memory (migrate to Redis for multi-worker scaling).
 - **Browser Voice API Dependency**: Live microphone recognition requires Chromium browsers and microphone permissions.
 
 ### Future Enhancements
 - Connect verified live merchant payment gateway webhooks cleanly when KYC credentials are provisioned.
 - Enable live Kipps.AI WhatsApp dispatch (`KIPPS_WHATSAPP_ENABLED=true`) with approved Business templates.
-- Migrate persistence to PostgreSQL and rate-limiting state to Redis for multi-worker cloud deployments.
+- Back rate limiting and response caching with managed Redis for multi-worker horizontal scaling.
 
 ---
 
@@ -362,7 +366,7 @@ ShopSathi-AI-Minor-Project/
 
 ### Developer Guides & Offline Wiki
 - **Project Wiki Hub**: [`docs/WIKI/Home.md`](docs/WIKI/Home.md)
-- **Developer Docs**: [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) · [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) · [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
+- **Developer & Hosting Docs**: [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`SECURITY.md`](SECURITY.md) · [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) · [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) · [`docs/NEON_POSTGRES_SETUP.md`](docs/NEON_POSTGRES_SETUP.md)
 
 ---
 

@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Security
-from sqlalchemy import text
+from sqlalchemy import update
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
@@ -37,6 +37,19 @@ from app.services.payment_service import (
 from app.services.whatsapp_service import notify_order_event
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
+
+
+def build_atomic_stock_decrement_stmt(product_id: str, quantity: int):
+    """Dialect-agnostic conditional stock deduction compatible with both SQLite and PostgreSQL."""
+    return (
+        update(Product)
+        .where(
+            Product.product_id == product_id,
+            Product.is_active.is_(True),
+            Product.stock >= quantity,
+        )
+        .values(stock=Product.stock - quantity)
+    )
 
 
 def _generate_order_id(db: Session) -> str:
@@ -211,13 +224,7 @@ def checkout_order(
             if not prod or not prod.is_active:
                 raise HTTPException(status_code=404, detail=f"Product {pid} not found or unavailable.")
 
-            res = db.execute(
-                text(
-                    "UPDATE products SET stock = stock - :qty "
-                    "WHERE product_id = :pid AND is_active = 1 AND stock >= :qty"
-                ),
-                {"qty": qty, "pid": pid},
-            )
+            res = db.execute(build_atomic_stock_decrement_stmt(pid, qty))
             if res.rowcount != 1:
                 db.rollback()
                 current_stock = int(prod.stock or 0)

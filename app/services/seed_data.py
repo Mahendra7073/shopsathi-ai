@@ -1,7 +1,7 @@
 import json
 import os
 from datetime import datetime, timedelta, timezone
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from app.core.database import SessionLocal, engine, Base
 from app.core.security import hash_password
 from app.models import (
@@ -18,65 +18,86 @@ from app.models import (
 from app.services.catalog_seed import get_100_catalog_products
 
 
+def _ddl_type_for_dialect(logical_type: str, dialect_name: str) -> str:
+    """Map logical column types safely across SQLite and PostgreSQL."""
+    is_pg = (dialect_name or "").lower() == "postgresql"
+    mapping = {
+        "str": "VARCHAR",
+        "text": "TEXT",
+        "float": "DOUBLE PRECISION" if is_pg else "FLOAT",
+        "float_0": "DOUBLE PRECISION DEFAULT 0.0" if is_pg else "FLOAT DEFAULT 0.0",
+        "float_4_4": "DOUBLE PRECISION DEFAULT 4.4" if is_pg else "FLOAT DEFAULT 4.4",
+        "int_0": "INTEGER DEFAULT 0",
+        "bool_true": "BOOLEAN DEFAULT TRUE" if is_pg else "BOOLEAN DEFAULT 1",
+        "bool_false": "BOOLEAN DEFAULT FALSE" if is_pg else "BOOLEAN DEFAULT 0",
+        "datetime": "TIMESTAMP" if is_pg else "DATETIME",
+        "role_customer": "VARCHAR DEFAULT 'customer'",
+        "cod": "VARCHAR DEFAULT 'cod'",
+        "pending": "VARCHAR DEFAULT 'Pending'",
+    }
+    return mapping.get(logical_type, "VARCHAR")
+
+
 def _ensure_column_migrations(target_engine) -> None:
-    """Backward-compatible schema upgrade for existing SQLite databases."""
+    """Backward-compatible, dialect-safe schema upgrade for SQLite and PostgreSQL."""
+    dialect_name = target_engine.dialect.name
     table_columns = {
         "products": {
-            "subcategory": "VARCHAR",
-            "brand": "VARCHAR",
-            "mrp": "FLOAT",
-            "rating": "FLOAT DEFAULT 4.4",
-            "review_count": "INTEGER DEFAULT 0",
-            "image_url": "VARCHAR",
-            "specifications": "TEXT",
-            "tags": "VARCHAR",
-            "is_featured": "BOOLEAN DEFAULT 0",
-            "is_active": "BOOLEAN DEFAULT 1",
+            "subcategory": "str",
+            "brand": "str",
+            "mrp": "float",
+            "rating": "float_4_4",
+            "review_count": "int_0",
+            "image_url": "str",
+            "specifications": "text",
+            "tags": "str",
+            "is_featured": "bool_false",
+            "is_active": "bool_true",
         },
         "customers": {
-            "password_hash": "VARCHAR",
-            "role": "VARCHAR DEFAULT 'customer'",
-            "is_active": "BOOLEAN DEFAULT 1",
-            "created_at": "DATETIME",
+            "password_hash": "str",
+            "role": "role_customer",
+            "is_active": "bool_true",
+            "created_at": "datetime",
         },
         "orders": {
-            "subtotal": "FLOAT",
-            "discount_amount": "FLOAT DEFAULT 0.0",
-            "delivery_fee": "FLOAT DEFAULT 0.0",
-            "payment_method": "VARCHAR DEFAULT 'cod'",
-            "payment_status": "VARCHAR DEFAULT 'Pending'",
-            "payment_reference": "VARCHAR",
-            "shipping_address": "TEXT",
-            "tracking_number": "VARCHAR",
-            "courier_name": "VARCHAR",
-            "idempotency_key": "VARCHAR",
-            "updated_at": "DATETIME",
+            "subtotal": "float",
+            "discount_amount": "float_0",
+            "delivery_fee": "float_0",
+            "payment_method": "cod",
+            "payment_status": "pending",
+            "payment_reference": "str",
+            "shipping_address": "text",
+            "tracking_number": "str",
+            "courier_name": "str",
+            "idempotency_key": "str",
+            "updated_at": "datetime",
         },
     }
-    try:
-        with target_engine.connect() as conn:
-            for table_name, columns in table_columns.items():
-                result = conn.execute(text(f"PRAGMA table_info({table_name})"))
-                existing_cols = {row[1] for row in result.fetchall()}
-                if not existing_cols:
-                    continue
-                for col_name, col_type in columns.items():
-                    if col_name not in existing_cols:
-                        conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_type}"))
-            for idx_sql in (
-                "CREATE INDEX IF NOT EXISTS ix_orders_payment ON orders (payment_method, payment_status)",
-                "CREATE INDEX IF NOT EXISTS ix_orders_date ON orders (order_date)",
-                "CREATE INDEX IF NOT EXISTS ix_tickets_cust_status ON support_tickets (customer_id, status)",
-                "CREATE INDEX IF NOT EXISTS ix_tickets_category ON support_tickets (category)",
-                "CREATE INDEX IF NOT EXISTS ix_wa_msg_dir_created ON whatsapp_messages (direction, created_at)",
-            ):
-                try:
-                    conn.execute(text(idx_sql))
-                except Exception:
-                    pass
-            conn.commit()
-    except Exception:
-        pass
+    index_specs = [
+        ("orders", "ix_orders_payment", "(payment_method, payment_status)"),
+        ("orders", "ix_orders_date", "(order_date)"),
+        ("support_tickets", "ix_tickets_cust_status", "(customer_id, status)"),
+        ("support_tickets", "ix_tickets_category", "(category)"),
+        ("whatsapp_messages", "ix_wa_msg_dir_created", "(direction, created_at)"),
+    ]
+    insp = inspect(target_engine)
+    with target_engine.begin() as conn:
+        for table_name, columns in table_columns.items():
+            if not insp.has_table(table_name):
+                continue
+            existing_cols = {col["name"] for col in insp.get_columns(table_name)}
+            for col_name, logical_type in columns.items():
+                if col_name not in existing_cols:
+                    ddl_type = _ddl_type_for_dialect(logical_type, dialect_name)
+                    conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {ddl_type}"))
+
+        for tbl_name, idx_name, cols_expr in index_specs:
+            if not insp.has_table(tbl_name):
+                continue
+            existing_idxs = {idx["name"] for idx in insp.get_indexes(tbl_name)}
+            if idx_name not in existing_idxs:
+                conn.execute(text(f"CREATE INDEX IF NOT EXISTS {idx_name} ON {tbl_name} {cols_expr}"))
 
 
 def _sync_100_catalog_products(db) -> int:
@@ -189,6 +210,7 @@ def seed_db(db_engine=None, db_session=None):
 
     try:
         now = datetime.now(timezone.utc)
+        now_naive = now.replace(tzinfo=None)
         order_count = db.query(Order).count()
         product_count = db.query(Product).count()
         customer_count = db.query(Customer).count()
@@ -201,10 +223,10 @@ def seed_db(db_engine=None, db_session=None):
             # Sync relative return-window dates strictly for known seeded demo IDs if present
             ord1003 = db.query(Order).filter(Order.order_id == "ORD1003").first()
             if ord1003:
-                ord1003.delivered_date = now - timedelta(days=2)
+                ord1003.delivered_date = now_naive - timedelta(days=2)
             ord1002 = db.query(Order).filter(Order.order_id == "ORD1002").first()
             if ord1002:
-                ord1002.delivered_date = now - timedelta(days=12)
+                ord1002.delivered_date = now_naive - timedelta(days=12)
 
             db.commit()
             print(

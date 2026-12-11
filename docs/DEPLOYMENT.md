@@ -1,93 +1,73 @@
-# ShopSathi AI — Production Deployment, Persistent Storage & Backup Guide
+# ShopSathi AI — Deployment Architecture & Free Hosting Guide
 
-This guide covers safe Render Web Service deployment for **ShopSathi AI** (`shopsathi-ai-backend`), persistent SQLite configuration on `/var/data/shopsathi.db`, mandatory environment variables, and database backup/restoration procedures.
-
----
-
-## 1. Persistent SQLite Storage on Render (`render.yaml`)
-
-SQLite is a file-based database. Render's default container filesystem is ephemeral and resets across redeploys. Therefore:
-
-1. **Render Plan Requirement**: Persistent disks on Render require a **paid plan** (e.g., `starter`) and single-instance hosting (`1` instance; SQLite does not support horizontal multi-instance file sharing). **Render Free Tier does NOT support persistent disks.**
-2. **Mount Configuration ([`render.yaml`](../render.yaml))**:
-   - Service Name: `shopsathi-ai-backend` (`type: web`, `runtime: python`, `plan: starter`)
-   - Disk Mount Path: `/var/data` (`sizeGB: 1`, `name: shopsathi-data`)
-   - SQLAlchemy URL: `DATABASE_URL=sqlite:////var/data/shopsathi.db` *(4 slashes for absolute POSIX path `/var/data/shopsathi.db`)*
-   - Health Check Path: `/health`
-3. **Application Directory & Seeding Guarantees (`app/core/database.py`, `app/services/seed_data.py`)**:
-   - `ensure_sqlite_directory()` parses `DATABASE_URL` via SQLAlchemy `make_url()` and creates parent directories cleanly before SQLite initializes.
-   - `configure_sqlite_pragmas()` enforces `PRAGMA journal_mode=WAL;`, `PRAGMA synchronous=NORMAL;`, `PRAGMA foreign_keys=ON;`, and `PRAGMA busy_timeout=5000;`.
-   - `seed_db()` preserves all existing customers, products, orders, payments, returns, and refunds on startup, applying only additive column/index migrations—never wiping an already-populated database (or skip seeding on an empty DB via `DISABLE_AUTO_SEED=true`).
+ShopSathi AI supports **zero-cost cloud deployment** using **Render Free Web Service** + **Neon Free Managed PostgreSQL**, while keeping **local SQLite (`shopsathi.db`)** as the zero-config default for local development.
 
 ---
 
-## 2. Production Environment Variables (Names & Instructions Only)
+## 1. Free Hosting Architecture Overview
 
-Configure these variables directly inside the **Render Dashboard -> Environment** (never store real secrets in `.env.example`, Git commits, or `render.yaml`):
-
-| Variable Name | Required in Prod | Safe Configuration Guidance |
-|---|---|---|
-| `ENVIRONMENT` | **Yes** | Set to `production`. Enables strict JWT secret validation on startup. |
-| `JWT_SECRET_KEY` | **Yes** | Strong random secret (`>= 32` characters, e.g., generated via `python -c "import secrets; print(secrets.token_urlsafe(48))"`). Startup fails fast with `RuntimeError` if missing or placeholder. |
-| `DATABASE_URL` | **Yes** | `sqlite:////var/data/shopsathi.db` (matching Render Persistent Disk `mountPath: /var/data`), or managed PostgreSQL URI for multi-worker scaling. |
-| `ALLOWED_ORIGINS` | **Yes** | Set explicit HTTPS origin(s), e.g., `https://shopsathi-ai.onrender.com`. Avoid wildcard `*` in production; if `*` is used, `allow_credentials` is disabled automatically. |
-| `GEMINI_API_KEY` | Optional | Your Google AI Studio key. Leave empty if only deterministic DB-grounded fallback is desired. Never expose to frontend code. |
-| `GEMINI_MODEL` | Yes (defaulted) | `gemini-3.5-flash-lite` (alongside `AI_ENABLED=true`, `AI_TIMEOUT_SECONDS=12`, `AI_RATE_LIMIT_PER_MINUTE=30`). |
-| `KIPPS_WHATSAPP_ENABLED` | **Keep `false`** | Keep disabled (`false`) unless official Kipps.AI credentials and endpoints are provisioned. |
-| `SHOP_SATHI_API_KEY` | Optional | Leave empty unless requiring an extra `X-API-Key` header on API requests. |
+| Environment | Compute | Database | Persistence & Behavior |
+|---|---|---|---|
+| **Local Development** | Local Python `uvicorn` (`:8000`) | **SQLite** (`sqlite:///./shopsathi.db`, default when `DATABASE_URL` unset) | File stored locally; git-ignored; `WAL` + `foreign_keys=ON` enabled automatically |
+| **Production (Free Tier)** | **Render Free Web Service** (`plan: free`, Docker / Python) | **Neon Free PostgreSQL** (`DATABASE_URL` in Render Environment) | Managed PostgreSQL data survives Render container restarts/redeploys with zero paid disk required |
 
 ---
 
-## 3. Manual Render Dashboard Verification Checklist
+## 2. Database Compatibility (`app/core/database.py`, `app/services/seed_data.py`)
 
-Before deploying from `main`, confirm in **Render Dashboard -> `shopsathi-ai-backend`**:
-1. **Plan & Disks**: Verify a paid instance plan is active and a persistent disk named `shopsathi-data` is mounted at `/var/data`.
-2. **Branch & Commands**: Verify connected branch is `main`, Build Command is `pip install -r requirements.txt`, Start Command is `python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT`, and Health Check Path is `/health`.
-3. **Environment Variables**: Verify all variables in Section 2 are set securely (`ENVIRONMENT=production`, strong `JWT_SECRET_KEY`, `DATABASE_URL=sqlite:////var/data/shopsathi.db`, explicit `ALLOWED_ORIGINS`, `KIPPS_WHATSAPP_ENABLED=false`).
-4. **Frontend Build**: Ensure `frontend/dist/` is freshly built (`cd frontend && npm run build`) so FastAPI serves the SPA cleanly at `/app/`.
+- **Dual-Driver Support**: SQLAlchemy 2.0 + `psycopg[binary]>=3.2.0` works seamlessly with both SQLite and PostgreSQL.
+- **URL Normalization**: `normalize_database_url()` rewrites `postgres://` and `postgresql://` cleanly into `postgresql+psycopg://` without logging credentials.
+- **Neon SSL & Free-Tier Pooling**: Remote PostgreSQL URLs automatically enforce `sslmode=require` (when omitted) plus `connect_timeout=10`, `pool_pre_ping=True`, `pool_size=5`, `max_overflow=5`, and `pool_recycle=300` to recover cleanly when Neon scales to zero.
+- **Idempotent Non-Destructive Startup**: `seed_db()` inspects existing tables using SQLAlchemy `inspect()` (dialect-safe across SQLite & PostgreSQL), applies additive migrations cleanly, preserves existing populated databases regardless of record count, and respects `DISABLE_AUTO_SEED=true`.
 
 ---
 
-## 4. Database Backup & Restoration Procedure (Before Migration / Redeploy)
+## 3. Render Free Service Configuration ([`render.yaml`](../render.yaml))
 
-Never perform a manual migration or filesystem move on a populated SQLite database without first taking and verifying an online backup inside Render Shell (requires persistent disk + Shell access):
+- **Service Name**: `shopsathi-ai-backend` (`type: web`, `runtime: python`, `plan: free`)
+- **Build Command**: `pip install -r requirements.txt`
+- **Start Command**: `python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Health Check Path**: `/health`
+- **Docker Alternative**: [`Dockerfile`](../Dockerfile) (`python:3.12-slim`) installs `requirements.txt` (including `psycopg[binary]` wheels) and runs the same Uvicorn entrypoint cleanly.
 
-### Step A — Verify Existing DB Location & Integrity
+---
+
+## 4. Production Environment Variables (Names & Guidance Only)
+
+Configure these directly in **Render Dashboard -> Environment** (never commit real secrets):
+
+| Variable Name | Recommended Production Setting |
+|---|---|
+| `DATABASE_URL` | Private **Neon Free PostgreSQL pooled URI** (`?sslmode=require`) — see [NEON_POSTGRES_SETUP.md](NEON_POSTGRES_SETUP.md) |
+| `ENVIRONMENT` | `production` *(enforces strong `JWT_SECRET_KEY` on startup)* |
+| `JWT_SECRET_KEY` | Strong random secret `>= 32` characters (`python -c "import secrets; print(secrets.token_urlsafe(48))"`) |
+| `ALLOWED_ORIGINS` | `https://shopsathi-ai.onrender.com` *(explicit HTTPS origin)* |
+| `KIPPS_WHATSAPP_ENABLED` | `false` *(postponed mocked adapter foundation)* |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+| `GEMINI_API_KEY` | *(Optional)* Google AI Studio key; deterministic fallback stays operational when omitted |
+| `AI_ENABLED` | `true` |
+| `DISABLE_AUTO_SEED` | `false` on first clean Neon init (switches automatically to non-destructive preservation once data exists) |
+
+---
+
+## 5. Free-Tier Limitations & Cold Starts
+1. **Render Free Web Service Sleep**: Free web instances spin down after ~15 minutes of inactivity; the first request after idle takes ~20–50 seconds to cold-start.
+2. **Neon Free Scale-to-Zero**: Neon compute pauses after ~5 minutes of idle time and wakes automatically on query; `pool_pre_ping=True` prevents stale connection errors.
+3. **Never Auto-Migrate Old Ephemeral SQLite Automatically**: Keep old local/legacy SQLite isolated unless explicitly backed up and manually imported under owner supervision.
+
+---
+
+## 6. Database Backup & Recovery
+- **Neon PostgreSQL**: See Section 9 of [NEON_POSTGRES_SETUP.md](NEON_POSTGRES_SETUP.md) (`pg_dump` logical export using Neon direct URL + Neon Console instant Branch snapshots).
+- **Local SQLite**: Run `sqlite3 shopsathi.db ".backup 'shopsathi-backup.db'"` and verify with `PRAGMA integrity_check;`.
+
+---
+
+## 7. Production Smoke Verification After Deploy
 ```bash
-ls -lh /var/data/shopsathi.db
-sqlite3 /var/data/shopsathi.db "PRAGMA integrity_check;"
-sqlite3 /var/data/shopsathi.db "SELECT COUNT(*) AS customers FROM customers; SELECT COUNT(*) AS orders FROM orders;"
+curl https://<YOUR-RENDER-URL>/health
+curl https://<YOUR-RENDER-URL>/products
+curl https://<YOUR-RENDER-URL>/ai/status
+curl https://<YOUR-RENDER-URL>/payments/mode
+curl https://<YOUR-RENDER-URL>/whatsapp/status
 ```
-
-### Step B — Take Safe Online WAL Backup
-Use SQLite's online `.backup` command (never plain `cp` while writes/WAL files are active unless the server is stopped):
-```bash
-mkdir -p /var/data/backups
-sqlite3 /var/data/shopsathi.db ".backup '/var/data/backups/shopsathi-backup-$(date +%Y%m%d-%H%M%S).db'"
-sqlite3 /var/data/backups/shopsathi-backup-*.db "PRAGMA integrity_check;"
-```
-*(Render also provides automatic daily persistent disk snapshots retained per Render plan settings.)*
-
-### Step C — Restore Procedure (If Needed)
-```bash
-# Stop backend writes / shell maintenance mode first, preserve broken file, then restore:
-mv /var/data/shopsathi.db /var/data/shopsathi.db.corrupt.$(date +%s)
-sqlite3 /var/data/backups/<chosen-backup>.db ".backup '/var/data/shopsathi.db'"
-sqlite3 /var/data/shopsathi.db "PRAGMA integrity_check;"
-sqlite3 /var/data/shopsathi.db "SELECT COUNT(*) FROM customers; SELECT COUNT(*) FROM orders;"
-```
-
----
-
-## 5. Production Smoke Verification After Deploy
-
-```bash
-curl https://<YOUR_PUBLIC_URL>/health
-curl https://<YOUR_PUBLIC_URL>/ai/status
-curl https://<YOUR_PUBLIC_URL>/payments/mode
-curl https://<YOUR_PUBLIC_URL>/whatsapp/status
-```
-Expected verification boundaries:
-- `/payments/mode` confirms `functional_methods: ["cod"]` and `online_payment_mode: "DEMO_ONLY"`.
-- `/whatsapp/status` confirms `enabled: false` and `mode: "mocked_adapter_foundation"`.
-- `/admin/dashboard` rejects unauthenticated requests (`401`) and non-admin tokens (`403`).

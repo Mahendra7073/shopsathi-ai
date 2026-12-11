@@ -278,3 +278,81 @@ def test_ai_rate_limiting_and_admin_insights_protection(client, monkeypatch):
     assert any(v["product_id"] == "PRD101" and v["views"] >= 1 for v in ins["most_viewed"])
     assert len(ins["category_demand"]) > 0
     assert "executive_summary" in ins
+
+
+def test_recommendations_query_and_chat_deterministic_fallback_without_gemini(client, monkeypatch):
+    """Regression: /ai/recommendations returns 'items' and /ai/chat returns 'products' even when Gemini is unavailable."""
+    reset_rate_limits()
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setenv("AI_ENABLED", "true")
+
+    rec = client.post("/ai/recommendations", json={"query": "headphones under 5000", "limit": 3})
+    assert rec.status_code == 200
+    rec_data = rec.json()
+    items = rec_data.get("items", [])
+    assert 1 <= len(items) <= 3
+    assert all(p["category"] == "Electronics" and p["price"] <= 5000 and p["stock"] > 0 for p in items)
+
+    chat = client.post(
+        "/ai/chat",
+        json={"message": "headphones under 5000", "use_gemini": True},
+        headers={"X-AI-Session": "sess-fallback-reg"},
+    )
+    assert chat.status_code == 200
+    chat_data = chat.json()
+    assert chat_data["used_gemini"] is False
+    assert chat_data["fallback_used"] is True
+    assert len(chat_data["products"]) >= 1
+    assert all(p["price"] <= 5000 and p["stock"] > 0 for p in chat_data["products"])
+
+
+def test_ai_chat_gemini_success_and_error_fallback(client, monkeypatch):
+    """Regression: /ai/chat uses grounded DB products on both Gemini success and Gemini SDK error fallback."""
+    reset_rate_limits()
+    monkeypatch.setenv("GEMINI_API_KEY", "fake_key_for_regression")
+    monkeypatch.setenv("AI_ENABLED", "true")
+
+    def fake_generate_content(model, contents, config):
+        if config.response_mime_type == "application/json":
+            return SimpleNamespace(
+                text='{"intent": "product_search", "language": "en", "category": "Electronics", "max_price": 5000, "keywords": "headphones", "follow_up_needed": false}'
+            )
+        return SimpleNamespace(
+            text="Here are top in-stock headphones under ₹5,000 from the ShopSathi catalog."
+        )
+
+    class SuccessClient:
+        def __init__(self, **kwargs):
+            self.models = SimpleNamespace(generate_content=fake_generate_content)
+
+    monkeypatch.setattr(gemini_service.genai, "Client", SuccessClient)
+    ok_res = client.post(
+        "/ai/chat",
+        json={"message": "headphones under 5000", "use_gemini": True},
+        headers={"X-AI-Session": "sess-gem-ok"},
+    )
+    assert ok_res.status_code == 200
+    ok_data = ok_res.json()
+    assert ok_data["used_gemini"] is True
+    assert ok_data["fallback_used"] is False
+    assert len(ok_data["products"]) >= 1
+    assert all(p["price"] <= 5000 and p["stock"] > 0 for p in ok_data["products"])
+
+    class FailingClient:
+        def __init__(self, **kwargs):
+            def boom(*args, **kwargs):
+                raise RuntimeError("429 quota exceeded")
+            self.models = SimpleNamespace(generate_content=boom)
+
+    monkeypatch.setattr(gemini_service.genai, "Client", FailingClient)
+    fb_res = client.post(
+        "/ai/chat",
+        json={"message": "headphones under 5000", "use_gemini": True},
+        headers={"X-AI-Session": "sess-gem-err"},
+    )
+    assert fb_res.status_code == 200
+    fb_data = fb_res.json()
+    assert fb_data["used_gemini"] is False
+    assert fb_data["fallback_used"] is True
+    assert len(fb_data["products"]) >= 1
+    assert "fake_key_for_regression" not in fb_data["reply"]
