@@ -86,3 +86,164 @@ def test_checkout_stock_update_and_migration_ddl_are_postgres_safe():
     assert _ddl_type_for_dialect("float", "postgresql") == "DOUBLE PRECISION"
     assert _ddl_type_for_dialect("bool_true", "sqlite") == "BOOLEAN DEFAULT 1"
     assert _ddl_type_for_dialect("datetime", "sqlite") == "DATETIME"
+
+
+def test_verify_postgres_cleanup_on_success_and_no_double_restore(client):
+    from app.core.database import Base
+    from app.models import (
+        AuditLog,
+        CartItem,
+        Customer,
+        Order,
+        OrderItem,
+        Payment,
+        Product,
+        WhatsAppMessage,
+        WhatsAppNotificationLog,
+    )
+    from scripts.verify_postgres_db import (
+        cleanup_verification_artifacts,
+        run_verification_with_cleanup,
+    )
+    from tests.conftest import TestingSessionLocal, test_engine
+
+    # Create an unrelated earlier-run customer to ensure cleanup strictly isolates the current run
+    db = TestingSessionLocal()
+    earlier_cid = "CUSTEARLIER1"
+    if not db.query(Customer).filter(Customer.customer_id == earlier_cid).first():
+        db.add(
+            Customer(
+                customer_id=earlier_cid,
+                name="Earlier Runner",
+                phone="9876500000",
+                email="pgtest_earlier_run@example.com",
+                role="customer",
+                is_active=True,
+            )
+        )
+        db.commit()
+    before_stock = int(db.query(Product).filter(Product.product_id == "PRD101").first().stock)
+    db.close()
+
+    try:
+        result = run_verification_with_cleanup(
+            client=client,
+            session_factory=TestingSessionLocal,
+            db_engine=test_engine,
+            base_metadata=Base.metadata,
+            require_postgres=False,
+        )
+        state = result["state"]
+        cleanup = result["cleanup"]
+
+        assert cleanup["customer_deleted"] == 1
+        assert cleanup["order_deleted"] == 1
+        assert cleanup["stock_restored_qty"] == 1
+        assert state.stock_restored is True
+
+        # Calling cleanup a second time must never double-restore stock
+        second_cleanup = cleanup_verification_artifacts(TestingSessionLocal, state)
+        assert second_cleanup["customer_deleted"] == 0
+        assert second_cleanup["order_deleted"] == 0
+        assert second_cleanup["stock_restored_qty"] == 0
+
+        check_db = TestingSessionLocal()
+        try:
+            assert int(check_db.query(Product).filter(Product.product_id == "PRD101").first().stock) == before_stock
+            assert check_db.query(Customer).filter(Customer.customer_id == state.customer_id).first() is None
+            assert check_db.query(Order).filter(Order.order_id == state.order_id).first() is None
+            assert check_db.query(OrderItem).filter(OrderItem.order_id == state.order_id).count() == 0
+            assert check_db.query(Payment).filter(Payment.order_id == state.order_id).count() == 0
+            assert check_db.query(CartItem).filter(CartItem.customer_id == state.customer_id).count() == 0
+            assert check_db.query(AuditLog).filter(AuditLog.customer_id == state.customer_id).count() == 0
+            assert check_db.query(WhatsAppMessage).filter(WhatsAppMessage.customer_id == state.customer_id).count() == 0
+            assert (
+                check_db.query(WhatsAppNotificationLog)
+                .filter(WhatsAppNotificationLog.order_id == state.order_id)
+                .count()
+                == 0
+            )
+            # Demo records and earlier synthetic records must remain untouched
+            assert check_db.query(Customer).filter(Customer.customer_id == "CUST101").first() is not None
+            assert check_db.query(Order).filter(Order.order_id == "ORD1001").first() is not None
+            assert check_db.query(Customer).filter(Customer.customer_id == earlier_cid).first() is not None
+        finally:
+            check_db.close()
+    finally:
+        cleanup_db = TestingSessionLocal()
+        cleanup_db.query(Customer).filter(Customer.customer_id == earlier_cid).delete(synchronize_session=False)
+        cleanup_db.commit()
+        cleanup_db.close()
+
+
+def test_verify_postgres_cleanup_on_failure_and_preserves_primary_error(client, capsys):
+    import pytest
+    from app.core.database import Base
+    from app.models import Customer, Order, Payment, Product
+    from scripts.verify_postgres_db import run_verification_with_cleanup
+    from tests.conftest import TestingSessionLocal, test_engine
+
+    db = TestingSessionLocal()
+    before_stock = int(db.query(Product).filter(Product.product_id == "PRD101").first().stock)
+    db.close()
+
+    captured_state = {}
+
+    def fail_after_checkout(state):
+        captured_state["state"] = state
+        raise AssertionError("simulated post-checkout failure")
+
+    with pytest.raises(AssertionError, match="simulated post-checkout failure"):
+        run_verification_with_cleanup(
+            client=client,
+            session_factory=TestingSessionLocal,
+            db_engine=test_engine,
+            base_metadata=Base.metadata,
+            require_postgres=False,
+            post_checkout_hook=fail_after_checkout,
+        )
+
+    failed_state = captured_state["state"]
+    assert failed_state.stock_restored is True
+
+    check_db = TestingSessionLocal()
+    try:
+        assert int(check_db.query(Product).filter(Product.product_id == "PRD101").first().stock) == before_stock
+        assert check_db.query(Customer).filter(Customer.customer_id == failed_state.customer_id).first() is None
+        assert check_db.query(Order).filter(Order.order_id == failed_state.order_id).first() is None
+        assert check_db.query(Payment).filter(Payment.order_id == failed_state.order_id).count() == 0
+    finally:
+        check_db.close()
+
+    # If cleanup itself errors during a primary failure, original failure must still propagate
+    captured_broken = {}
+
+    def fail_primary(state):
+        captured_broken["state"] = state
+        raise AssertionError("primary verification failure")
+
+    def broken_cleanup(_sf, _state):
+        raise RuntimeError("simulated cleanup error")
+
+    with pytest.raises(AssertionError, match="primary verification failure"):
+        run_verification_with_cleanup(
+            client=client,
+            session_factory=TestingSessionLocal,
+            db_engine=test_engine,
+            base_metadata=Base.metadata,
+            require_postgres=False,
+            post_checkout_hook=fail_primary,
+            cleanup_fn=broken_cleanup,
+        )
+
+    err_out = capsys.readouterr().err
+    assert "[CLEANUP ERROR]" in err_out
+    assert "simulated cleanup error" in err_out
+
+    # Clean up the leftover synthetic record from the intentionally broken_cleanup test case
+    from scripts.verify_postgres_db import cleanup_verification_artifacts
+
+    cleanup_summary = cleanup_verification_artifacts(TestingSessionLocal, captured_broken["state"])
+    assert cleanup_summary["customer_deleted"] == 1
+    assert cleanup_summary["order_deleted"] == 1
+    assert cleanup_summary["stock_restored_qty"] == 1
