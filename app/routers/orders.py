@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.core.database import get_db
 from app.core.logging_config import log_api_call
 from app.core.security import verify_api_key, require_current_customer
-from app.models import Address, CartItem, Customer, Order, OrderItem, Payment, Product
+from app.models import Address, CartItem, Customer, Order, OrderItem, Product
 from app.schemas import (
     CheckoutRequest,
     OrderCancelRequest,

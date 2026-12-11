@@ -5,7 +5,7 @@ from typing import Any, Dict, List
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.models import Order, OrderItem, Product, ProductView
+from app.models import Order, Product, ProductView
 from app.services.gemini_service import generate_grounded_reply_with_gemini
 
 
