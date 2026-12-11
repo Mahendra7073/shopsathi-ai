@@ -143,10 +143,34 @@ document.addEventListener('DOMContentLoaded', () => {
         inputsContainer.innerHTML = inputsMap[selected] || '';
     }
 
+    function escapeHtml(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function getAuthHeaders(extra = {}) {
+        const tokenInput = document.getElementById('admin-bearer-token');
+        const token = (tokenInput ? tokenInput.value.trim() : '') || localStorage.getItem('shopsathi_auth_token') || '';
+        const headers = { ...extra };
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+        return headers;
+    }
+
     async function loadAnalytics() {
         try {
-            const res = await fetch('/analytics/summary');
-            if (!res.ok) return;
+            const res = await fetch('/analytics/summary', { headers: getAuthHeaders() });
+            if (!res.ok) {
+                document.getElementById('audit-log-rows').innerHTML =
+                    '<tr><td colspan="5" class="text-center">Administrator Bearer token required to view analytics logs.</td></tr>';
+                return;
+            }
             const data = await res.json();
 
             document.getElementById('metric-total').textContent = data.total_requests;
@@ -157,11 +181,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const rowsHtml = data.recent_logs.map(log => `
                 <tr>
-                    <td><strong>${log.intent || log.function_called}</strong><br><small style="color:#94a3b8">${log.function_called}</small></td>
+                    <td><strong>${escapeHtml(log.intent || log.function_called)}</strong><br><small style="color:#94a3b8">${escapeHtml(log.function_called)}</small></td>
                     <td><span class="tag ${log.success ? 'tag-success' : 'tag-danger'}">${log.success ? 'Success' : 'Error'}</span></td>
                     <td><span class="tag ${log.escalation ? 'tag-warning' : 'tag-success'}">${log.escalation ? 'Yes (Human)' : 'No (AI)'}</span></td>
-                    <td>${log.response_time_ms} ms</td>
-                    <td><small style="color:#94a3b8">${new Date(log.timestamp).toLocaleTimeString()}</small></td>
+                    <td>${escapeHtml(log.response_time_ms)} ms</td>
+                    <td><small style="color:#94a3b8">${escapeHtml(new Date(log.timestamp).toLocaleTimeString())}</small></td>
                 </tr>
             `).join('');
 
@@ -271,30 +295,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            let reqCustomerId = document.getElementById('input-customer-id') ? document.getElementById('input-customer-id').value.trim() : null;
-            if (!reqCustomerId) {
-                const oidInput = document.getElementById('input-order-id') ? document.getElementById('input-order-id').value.trim().toUpperCase() : null;
-                const tidInput = document.getElementById('input-ticket-id') ? document.getElementById('input-ticket-id').value.trim().toUpperCase() : null;
-                const orderOwners = {
-                    'ORD1001': 'CUST101', 'ORD1004': 'CUST101', 'ORD1006': 'CUST101', 'ORD1010': 'CUST101',
-                    'ORD1002': 'CUST102', 'ORD1005': 'CUST102', 'ORD1011': 'CUST102',
-                    'ORD1003': 'CUST103', 'ORD1007': 'CUST103',
-                    'ORD1008': 'CUST104', 'ORD1014': 'CUST104',
-                };
-                const ticketOwners = {
-                    'TKT9001': 'CUST102', 'TKT9002': 'CUST101', 'TKT9003': 'CUST103'
-                };
-                if (oidInput && orderOwners[oidInput]) reqCustomerId = orderOwners[oidInput];
-                else if (tidInput && ticketOwners[tidInput]) reqCustomerId = ticketOwners[tidInput];
-                else reqCustomerId = 'CUST101';
-            }
-
             const options = {
                 method,
-                headers: {
+                headers: getAuthHeaders({
                     'Content-Type': 'application/json',
-                    'X-Customer-ID': reqCustomerId
-                }
+                }),
             };
 
             if (body) options.body = body;

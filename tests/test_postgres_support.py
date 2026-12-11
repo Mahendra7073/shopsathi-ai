@@ -66,7 +66,9 @@ def test_postgres_engine_pooling_and_full_schema_ddl_compilation():
             assert idx_ddl.startswith(("CREATE INDEX ", "CREATE UNIQUE INDEX "))
             compiled_indexes.append(idx.name)
 
-    assert len(compiled_tables) == 19
+    assert len(compiled_tables) == 34
+    for expected_tbl in ("roles", "permissions", "role_permissions", "staff_members", "inventory_movements", "security_audit_logs"):
+        assert expected_tbl in compiled_tables
     assert "ix_orders_payment" in compiled_indexes
     assert "ix_tickets_cust_status" in compiled_indexes
     assert "ix_wa_msg_dir_created" in compiled_indexes

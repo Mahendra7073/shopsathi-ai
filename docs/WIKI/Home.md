@@ -4,7 +4,7 @@
 > *An AI-powered Indian e-commerce platform, intelligent shopping assistant, and customer support system built as a **B.Tech CSE Minor Project** at **MBM University, Jodhpur**.*
 
 **Developers:** Mahendra Gurjar (`24UCSE4018`) & Kailash (`24UCSE4014`)
-**Repository:** [https://github.com/Mahendra7073/shopsathi-ai](https://github.com/Mahendra7073/shopsathi-ai) (`phase4-payments-whatsapp` branch)
+**Repository:** [https://github.com/Mahendra7073/shopsathi-ai](https://github.com/Mahendra7073/shopsathi-ai) (`main` branch)
 
 ---
 
@@ -18,9 +18,9 @@
 
 ### 2. Application Layers & Data Model
 - [Frontend Architecture](Frontend.md) — Vite + Vanilla ES6 SPA (`15` routes), state store, catalog UI, and XSS safety
-- [Backend Architecture & API](Backend-API.md) — `14` FastAPI routers, Pydantic v2 contracts, and OpenAPI docs
-- [Database Schema & ERD](Database.md) — `19` SQLAlchemy tables, composite indexes, Mermaid ERD, and idempotent seeding
-- [Authentication & Security](Security.md) — bcrypt, HS256 JWT, token revocation, RBAC, IDOR guards, and rate limiting
+- [Backend Architecture & API](Backend-API.md) — `16` FastAPI routers, Pydantic v2 contracts, and OpenAPI docs
+- [Database Schema & ERD](Database.md) — `34` SQLAlchemy tables, composite indexes, Mermaid ERD, and idempotent seeding
+- [Authentication & Security](Security.md) — bcrypt, HS256 JWT, 15-role/31-permission RBAC, audit logs, and rate limiting
 
 ### 3. E-Commerce, AI & Operations Modules
 - [Cart, Checkout & Order Lifecycle](Order-and-Return-Workflow.md) — Atomic stock locking, cancellations, and 7-day return policy
@@ -37,7 +37,7 @@
 ### 5. Setup, Verification, Limitations & Academic Defense
 - [Getting Started & Local Development](Local-Development.md) — Prerequisites, `.env` setup, DB seeding, and local startup
 - [Demo Scenarios](Demo-Scenarios.md) — Verified evaluation accounts and pre-seeded test orders (`ORD1001`–`ORD1052`)
-- [Testing & Verification](Testing-and-Verification.md) — `219 / 219` checks across Pytest, Smoke, AI QA, and Playwright E2E
+- [Testing & Verification](Testing-and-Verification.md) — `235 / 235` checks across Pytest, Smoke, AI QA, and Playwright E2E
 - [Deployment Guide](Deployment.md) — Render (`render.yaml`), Docker (`Dockerfile`), and production environment setup
 - [Troubleshooting](Troubleshooting.md) — Fixes for common setup, auth, Gemini fallback, and SQLite lock issues
 - [Limitations & Future Scope](Future-Scope.md) — Payment deferral, postponed WhatsApp, and scaling roadmap

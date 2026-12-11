@@ -185,6 +185,17 @@ def _resolve_customer_from_bearer(
     return customer
 
 
+def _is_production_env() -> bool:
+    return (os.getenv("ENVIRONMENT", "development") or "development").strip().lower() == "production"
+
+
+def _allow_legacy_header_auth() -> bool:
+    """Legacy X-Customer-ID fallback is strictly forbidden in production."""
+    if _is_production_env():
+        return False
+    return (os.getenv("ALLOW_LEGACY_HEADER_AUTH", "true") or "true").strip().lower() != "false"
+
+
 def get_current_customer(
     credentials: Optional[HTTPAuthorizationCredentials] = Security(bearer_scheme),
     x_customer_id: Optional[str] = Header(None, alias="X-Customer-ID"),
@@ -193,11 +204,15 @@ def get_current_customer(
     """
     Extracts authenticated customer identity:
     1. Prefers Authorization: Bearer <JWT> when provided.
-    2. Preserves X-Customer-ID fallback for existing Kipps/legacy integration tests.
+    2. Allows X-Customer-ID fallback strictly in non-production environments
+       for legacy dev/test compatibility; rejected in production.
     Guest (CUST105) or deactivated accounts are rejected.
     """
     if credentials is not None:
         return _resolve_customer_from_bearer(credentials, db)
+
+    if not _allow_legacy_header_auth():
+        return None
 
     if not x_customer_id or not x_customer_id.strip():
         return None
@@ -243,14 +258,42 @@ def require_jwt_customer(
 
 def require_admin(
     current_customer: Customer = Depends(require_jwt_customer),
+    db: Session = Depends(get_db),
 ) -> Customer:
     """
-    Requires a JWT-authenticated active user whose database role is 'admin'.
-    Never trusts any role claim supplied by the client; reads DB Customer.role directly.
+    Requires a JWT-authenticated active administrator or active staff member with
+    at least one RBAC permission. Never trusts any client-supplied role claim.
     """
-    if (current_customer.role or "").lower() != "admin":
+    from app.services.rbac_service import resolve_staff_access
+
+    access = resolve_staff_access(db, current_customer)
+    if not access["has_admin_access"]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Administrator privileges required to access this resource.",
+            detail="Administrator or staff privileges required to access this resource.",
         )
     return current_customer
+
+
+def require_permission(permission_code: str):
+    """Dependency factory enforcing a specific RBAC permission on the server."""
+    def _checker(
+        current_customer: Customer = Depends(require_jwt_customer),
+        db: Session = Depends(get_db),
+    ) -> Customer:
+        from app.services.rbac_service import resolve_staff_access
+
+        access = resolve_staff_access(db, current_customer)
+        if not access["has_admin_access"]:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Staff or administrator privileges required to access this resource.",
+            )
+        if not access["is_super_admin"] and permission_code not in access["permissions"]:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Permission '{permission_code}' is required for this action.",
+            )
+        return current_customer
+
+    return _checker

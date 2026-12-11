@@ -2,17 +2,30 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from app.core.database import get_db
-from app.models import AuditLog, ReturnRequest, Refund, Order
+from app.core.security import require_permission
+from app.models import AuditLog, Customer, ReturnRequest, Refund, Order
 from app.schemas import AnalyticsSummaryResponse
+from app.services.rbac_service import resolve_staff_access
 
 router = APIRouter(prefix="/analytics", tags=["Analytics & Observability"])
 
-@router.get("/summary", response_model=AnalyticsSummaryResponse, summary="Retrieve real-time observability & AI analytics metrics")
-def get_analytics_summary(db: Session = Depends(get_db)):
+
+@router.get(
+    "/summary",
+    response_model=AnalyticsSummaryResponse,
+    summary="Retrieve real-time observability & AI analytics metrics (Audit permission required)",
+)
+def get_analytics_summary(
+    db: Session = Depends(get_db),
+    current_actor: Customer = Depends(require_permission("audit_logs.view")),
+):
     """
     Get aggregated system performance metrics, resolution vs escalation stats, and recent execution logs.
-    Used for system monitoring, observability, and academic project demonstration.
+    Restricted to staff roles carrying the granular `audit_logs.view` permission.
     """
+    access = resolve_staff_access(db, current_actor)
+    include_customer_id = bool(access.get("is_super_admin"))
+
     total_requests = db.query(AuditLog).count()
     escalated_count = db.query(AuditLog).filter(AuditLog.escalation == True).count()
     resolved_by_ai = max(0, total_requests - escalated_count)
@@ -27,10 +40,11 @@ def get_analytics_summary(db: Session = Depends(get_db)):
 
     formatted_logs = []
     for log in recent_logs:
+        cid_val = log.customer_id if include_customer_id else (f"{log.customer_id[:4]}***" if log.customer_id else None)
         formatted_logs.append({
             "id": log.id,
             "request_id": log.request_id,
-            "customer_id": log.customer_id,
+            "customer_id": cid_val,
             "intent": log.intent,
             "function_called": log.function_called,
             "success": log.success,

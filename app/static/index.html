@@ -63,6 +63,11 @@
                 </div>
                 <div class="card-body">
                     <div class="form-group">
+                        <label for="admin-bearer-token">Admin Bearer JWT (Required):</label>
+                        <input type="password" id="admin-bearer-token" class="form-control" placeholder="Paste Administrator Bearer token (sign in at /app/#/login)">
+                    </div>
+
+                    <div class="form-group">
                         <label for="function-select">Select Function to Call:</label>
                         <select id="function-select" class="form-control">
                             <option value="check_order_status">1. check_order_status (GET /orders/{order_id})</option>

@@ -13,8 +13,11 @@ from app.models import (
     ReturnRequest,
     Refund,
     SupportTicket,
+    Supplier,
+    InternalNotification,
 )
 from app.services.catalog_seed import get_100_catalog_products
+from app.services.rbac_service import ensure_rbac_seed
 
 
 def _ddl_type_for_dialect(logical_type: str, dialect_name: str) -> str:
@@ -27,6 +30,7 @@ def _ddl_type_for_dialect(logical_type: str, dialect_name: str) -> str:
         "float_0": "DOUBLE PRECISION DEFAULT 0.0" if is_pg else "FLOAT DEFAULT 0.0",
         "float_4_4": "DOUBLE PRECISION DEFAULT 4.4" if is_pg else "FLOAT DEFAULT 4.4",
         "int_0": "INTEGER DEFAULT 0",
+        "int_10": "INTEGER DEFAULT 10",
         "bool_true": "BOOLEAN DEFAULT TRUE" if is_pg else "BOOLEAN DEFAULT 1",
         "bool_false": "BOOLEAN DEFAULT FALSE" if is_pg else "BOOLEAN DEFAULT 0",
         "datetime": "TIMESTAMP" if is_pg else "DATETIME",
@@ -50,6 +54,9 @@ def _ensure_column_migrations(target_engine) -> None:
             "image_url": "str",
             "specifications": "text",
             "tags": "str",
+            "cost_price": "float",
+            "reorder_level": "int_10",
+            "sku": "str",
             "is_featured": "bool_false",
             "is_active": "bool_true",
         },
@@ -70,7 +77,22 @@ def _ensure_column_migrations(target_engine) -> None:
             "tracking_number": "str",
             "courier_name": "str",
             "idempotency_key": "str",
+            "internal_notes": "text",
             "updated_at": "datetime",
+        },
+        "returns": {
+            "admin_notes": "text",
+            "reviewed_by": "str",
+            "reviewed_at": "datetime",
+        },
+        "refunds": {
+            "admin_notes": "text",
+            "processed_by": "str",
+            "processed_at": "datetime",
+        },
+        "support_tickets": {
+            "internal_notes": "text",
+            "resolved_at": "datetime",
         },
     }
     index_specs = [
@@ -218,6 +240,7 @@ def seed_db(db_engine=None, db_session=None):
         if order_count > 0 or product_count > 0 or customer_count > 0:
             added_products = _sync_100_catalog_products(db)
             _sync_customer_auth_and_addresses(db)
+            ensure_rbac_seed(db)
 
             # Sync relative return-window dates strictly for known seeded demo IDs if present
             ord1003 = db.query(Order).filter(Order.order_id == "ORD1003").first()
@@ -511,7 +534,47 @@ def seed_db(db_engine=None, db_session=None):
         ]
         db.add_all(tickets)
 
+        if db.query(Supplier).count() == 0:
+            db.add_all([
+                Supplier(
+                    supplier_id="SUP101",
+                    name="Apex Electronics Distributors",
+                    contact_person="Rajesh Mehta",
+                    phone="9829011223",
+                    email="supply@apexelectronics.in",
+                    city="Jaipur",
+                    gst_number="08AABCA1234F1Z5",
+                    status="active",
+                    created_at=now_naive,
+                ),
+                Supplier(
+                    supplier_id="SUP102",
+                    name="Bharatiya Lifestyle & Apparel Supply",
+                    contact_person="Sunita Verma",
+                    phone="9811022334",
+                    email="orders@bharatiyalifestyle.in",
+                    city="Delhi",
+                    gst_number="07AABCB5678G1Z2",
+                    status="active",
+                    created_at=now_naive,
+                ),
+            ])
+        if db.query(InternalNotification).count() == 0:
+            db.add(
+                InternalNotification(
+                    notification_id="NOTIF_BOOT_1",
+                    category="system",
+                    severity="info",
+                    title="Enterprise Admin Control Center Ready",
+                    message="RBAC (15 roles, 31 permissions), Inventory Ledger, HRMS, and Finance modules initialized.",
+                    action_tab="overview",
+                    is_read=False,
+                    created_at=now_naive,
+                )
+            )
+
         db.commit()
+        ensure_rbac_seed(db)
         print(f"Database successfully seeded! {len(orders)} orders, {len(customers)} customers, {len(products)} products, {len(refunds)} refunds, {len(tickets)} tickets.")
     except Exception as e:
         print(f"Error seeding database: {e}")

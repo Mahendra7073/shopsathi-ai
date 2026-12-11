@@ -3,18 +3,27 @@
  * Secure live management portal for Metrics, Inventory/Products, Orders & Customers.
  */
 import {
+  addAdminOrderNote,
   createAdminProduct,
   deleteAdminProduct,
+  downloadAuthorizedCsv,
   formatCategoryDisplay,
   getAdminAiInsights,
+  getAdminAiOpsOverview,
   getAdminCategories,
+  getAdminCrmCustomers,
   getAdminCustomerOrders,
   getAdminCustomers,
   getAdminDashboard,
+  getAdminNotifications,
+  getAdminOrderInvoice,
   getAdminOrders,
   getAdminPaymentsOverview,
   getAdminProducts,
+  getAdminRbacMe,
   getAdminWhatsAppOverview,
+  getEnterpriseOverview,
+  markAllAdminNotificationsRead,
   retryAdminWhatsAppMessage,
   updateAdminCodPayment,
   updateAdminCustomerStatus,
@@ -22,9 +31,76 @@ import {
   updateAdminProduct,
   updateAdminProductStock,
 } from '../services/api.js';
-import { isAdmin, isAuthenticated } from '../store/index.js';
+import {
+  getCurrentUser,
+  hasAnyPermission,
+  hasPermission,
+  isAdmin,
+  isAuthenticated,
+  logout,
+} from '../store/index.js';
 import { showToast } from '../components/common/Toast.js';
 import { escapeHtml, escapeAttr } from '../utils/html.js';
+import {
+  renderAnalyticsChartsSection,
+  renderFinanceSection,
+  renderInventorySection,
+  renderReturnsRefundsSection,
+} from './admin/enterpriseSections.js';
+import {
+  renderAuditLogsSettingsSection,
+  renderHrSection,
+  renderNotificationsApprovalsSection,
+  renderStaffRbacSection,
+  renderSupportQueueSection,
+} from './admin/operationsSections.js';
+
+const ADMIN_NAV_GROUPS = [
+  {
+    group: 'Executive & BI',
+    items: [
+      { id: 'overview', label: 'Overview', icon: '📊', perms: ['dashboard.view'] },
+      { id: 'analytics', label: 'Analytics & 16 Charts', icon: '📈', perms: ['analytics.view'] },
+    ],
+  },
+  {
+    group: 'Commerce & ERP',
+    items: [
+      { id: 'products', label: 'Products & Pricing', icon: '📦', perms: ['products.view'] },
+      { id: 'inventory', label: 'Inventory & Suppliers', icon: '🏭', perms: ['inventory.view'] },
+      { id: 'orders', label: 'Sales & Orders', icon: '🛒', perms: ['orders.view'] },
+      { id: 'payments', label: 'Payments & Demo', icon: '💳', perms: ['finance.view', 'orders.refund'] },
+      { id: 'returns', label: 'Returns & Refunds', icon: '↩️', perms: ['returns.manage', 'finance.view'] },
+    ],
+  },
+  {
+    group: 'CRM, Support & AI',
+    items: [
+      { id: 'customers', label: 'Customer CRM', icon: '👥', perms: ['customers.view'] },
+      { id: 'support', label: 'Support Queue', icon: '🎧', perms: ['support.view'] },
+      { id: 'whatsapp', label: 'WhatsApp Support', icon: '💬', perms: ['support.manage', 'support.view'] },
+      { id: 'ai-insights', label: 'AI Insights & Ops', icon: '🤖', perms: ['ai_ops.view'] },
+    ],
+  },
+  {
+    group: 'Finance, People & Security',
+    items: [
+      { id: 'finance', label: 'Finance & Expenses', icon: '💰', perms: ['finance.view'] },
+      { id: 'staff', label: 'Staff & RBAC Roles', icon: '🛡️', perms: ['staff.view', 'roles.manage'] },
+      { id: 'hr', label: 'HRMS & Attendance', icon: '🗓️', perms: ['hr.view'] },
+      { id: 'notifications', label: 'Alerts & Approvals', icon: '🔔', perms: ['dashboard.view', 'notifications.manage'] },
+      { id: 'audit-logs', label: 'Security Audit Logs', icon: '📜', perms: ['audit_logs.view'] },
+      { id: 'settings', label: 'Security Posture', icon: '⚙️', perms: ['settings.manage'] },
+    ],
+  },
+];
+
+function formatDeltaBadge(deltaPct) {
+  if (deltaPct === null || deltaPct === undefined) return '';
+  const num = Number(deltaPct);
+  const cls = num >= 0 ? 'ea-delta-up' : 'ea-delta-down';
+  return `<span class="${cls}">${num >= 0 ? '▲' : '▼'} ${Math.abs(num).toFixed(1)}% vs prev</span>`;
+}
 
 const ORDER_STATUSES = [
   'Pending',
@@ -70,9 +146,19 @@ export async function renderAdminDashboard(container) {
 
   let activeTab = 'overview';
   let dashboard = null;
+  let enterpriseOverview = null;
+  let rbacMe = null;
+  let notificationsState = { unread_count: 0, items: [] };
   let categories = [];
 
-  // Filter states
+  // Enterprise shell & filter states
+  const dateState = { preset: '30d', dateFrom: '', dateTo: '', granularity: 'daily' };
+  let adminTheme = (typeof localStorage !== 'undefined' && localStorage.getItem('shopsathi_admin_theme')) || 'light';
+  let sidebarCollapsed = false;
+  let mobileNavOpen = false;
+  let notifPopoverOpen = false;
+  let globalSearch = '';
+
   const prodState = { query: '', category: '', lowStockOnly: false, page: 1 };
   const orderState = { query: '', status: 'ALL', paymentMethod: 'ALL', paymentStatus: 'ALL', dateFrom: '', dateTo: '', page: 1 };
   let custQuery = '';
@@ -80,19 +166,23 @@ export async function renderAdminDashboard(container) {
   let editingProduct = null;
   let showAddForm = false;
   let selectedOrder = null;
+  let selectedInvoice = null;
   let selectedCustomerOrders = null;
 
   container.innerHTML = `
     <div class="page-content">
       <div class="container">
-        <div class="loading-container"><div class="spinner spinner-lg"></div><p>Loading Admin Dashboard...</p></div>
+        <div class="loading-container"><div class="spinner spinner-lg"></div><p>Loading Enterprise Admin Control Center...</p></div>
       </div>
     </div>`;
 
   try {
-    [dashboard, categories] = await Promise.all([
+    [dashboard, enterpriseOverview, categories, rbacMe, notificationsState] = await Promise.all([
       getAdminDashboard(10),
+      getEnterpriseOverview(dateState).catch(() => null),
       getAdminCategories().catch(() => []),
+      getAdminRbacMe().catch(() => null),
+      getAdminNotifications().catch(() => ({ unread_count: 0, items: [] })),
     ]);
   } catch (err) {
     container.innerHTML = `
@@ -109,77 +199,265 @@ export async function renderAdminDashboard(container) {
     return;
   }
 
+  function getVisibleNavGroups() {
+    return ADMIN_NAV_GROUPS.map((grp) => ({
+      group: grp.group,
+      items: grp.items.filter((item) => hasAnyPermission(item.perms)),
+    })).filter((grp) => grp.items.length > 0);
+  }
+
+  function findActiveNavLabel() {
+    for (const grp of ADMIN_NAV_GROUPS) {
+      const hit = grp.items.find((it) => it.id === activeTab);
+      if (hit) return `${grp.group} / ${hit.label}`;
+    }
+    return 'Executive Overview';
+  }
+
+  async function refreshAllDashboardData() {
+    [dashboard, enterpriseOverview, notificationsState] = await Promise.all([
+      getAdminDashboard(10),
+      getEnterpriseOverview(dateState).catch(() => null),
+      getAdminNotifications().catch(() => ({ unread_count: 0, items: [] })),
+    ]);
+  }
+
   async function renderShell() {
+    const visibleGroups = getVisibleNavGroups();
+    const visibleIds = visibleGroups.flatMap((g) => g.items.map((i) => i.id));
+    if (visibleIds.length && !visibleIds.includes(activeTab)) {
+      activeTab = visibleIds[0];
+    }
+
+    const user = getCurrentUser();
+    const roleLabel = rbacMe?.role_name || user?.staff_role_name || (user?.role === 'admin' ? 'Super Admin' : 'Staff');
+    const kpis = enterpriseOverview?.kpis || {};
+    const trail = findActiveNavLabel();
+    const activeTitle = trail.split(' / ').pop() || 'Overview';
+
     container.innerHTML = `
-      <div class="page-content">
-        <div class="container">
-          <div class="admin-header">
-            <div>
-              <span class="badge badge-primary" style="margin-bottom:6px;">Admin Portal</span>
-              <h1>ShopSathi Control Center</h1>
-              <p class="text-secondary text-sm">Real-time database metrics, inventory control, order fulfillment &amp; customer management.</p>
+      <div class="ea-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${mobileNavOpen ? 'mobile-nav-open' : ''}" data-admin-theme="${escapeAttr(adminTheme)}">
+        <div class="ea-drawer-backdrop" id="ea-drawer-backdrop"></div>
+
+        <aside class="ea-sidebar" aria-label="Enterprise Admin Navigation">
+          <div class="ea-sidebar-header">
+            <div class="ea-brand-text">
+              <div class="ea-brand-title">ShopSathi Enterprise</div>
+              <div class="ea-brand-sub">${escapeHtml(roleLabel)}</div>
             </div>
-            <div class="flex gap-2">
-              <button type="button" class="btn btn-outline btn-sm" id="admin-refresh-btn">Refresh Data</button>
-              <a href="#/products" class="btn btn-ghost btn-sm">View Storefront →</a>
-            </div>
+            <button type="button" class="ea-icon-btn" id="ea-collapse-sidebar" title="Toggle sidebar" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.12);">☰</button>
           </div>
+          <nav class="ea-sidebar-nav" role="tablist">
+            ${visibleGroups.map((grp) => `
+              <div class="ea-nav-group-title">${escapeHtml(grp.group)}</div>
+              ${grp.items.map((item) => `
+                <button type="button"
+                  class="ea-nav-btn admin-tab ${activeTab === item.id ? 'active' : ''}"
+                  data-tab="${escapeAttr(item.id)}">
+                  <span class="ea-nav-icon">${item.icon}</span>
+                  <span class="ea-nav-label">${escapeHtml(item.label)}${item.id === 'orders' ? ` (${dashboard.total_orders})` : item.id === 'customers' ? ` (${dashboard.total_customers})` : ''}</span>
+                </button>`).join('')}
+            `).join('')}
+          </nav>
+        </aside>
 
-          <!-- KPI Metrics Cards -->
-          <section class="admin-kpi-grid" id="admin-kpi-grid">
-            <div class="card admin-kpi-card">
-              <span class="kpi-label">Total Revenue</span>
-              <strong class="kpi-value">₹${Number(dashboard.total_revenue || 0).toLocaleString('en-IN')}</strong>
-              <span class="kpi-sub">Excluding cancelled/returned</span>
+        <div class="ea-main">
+          <header class="ea-topbar">
+            <div class="ea-topbar-left">
+              <button type="button" class="ea-icon-btn ea-mobile-only" id="ea-mobile-menu-btn" aria-label="Open navigation">☰</button>
+              <div class="ea-breadcrumb">
+                <span class="ea-breadcrumb-trail">Admin Control Center / ${escapeHtml(trail)}</span>
+                <span class="ea-breadcrumb-title">${escapeHtml(activeTitle)}</span>
+              </div>
             </div>
-            <div class="card admin-kpi-card">
-              <span class="kpi-label">Total Orders</span>
-              <strong class="kpi-value">${dashboard.total_orders}</strong>
-              <span class="kpi-sub">${dashboard.pending_orders} pending • ${dashboard.delivered_orders} delivered</span>
-            </div>
-            <div class="card admin-kpi-card">
-              <span class="kpi-label">Catalog Products</span>
-              <strong class="kpi-value">${dashboard.total_products}</strong>
-              <span class="kpi-sub">${dashboard.active_products} active SKUs</span>
-            </div>
-            <div class="card admin-kpi-card">
-              <span class="kpi-label">Registered Customers</span>
-              <strong class="kpi-value">${dashboard.total_customers}</strong>
-              <span class="kpi-sub">${dashboard.active_customers} active accounts</span>
-            </div>
-            <div class="card admin-kpi-card ${dashboard.low_stock_count > 0 ? 'kpi-alert' : ''}">
-              <span class="kpi-label">Low-Stock Alerts (&le;${dashboard.low_stock_threshold})</span>
-              <strong class="kpi-value">${dashboard.low_stock_count}</strong>
-              <span class="kpi-sub">Active items needing restock</span>
-            </div>
-          </section>
 
-          <!-- Navigation Tabs -->
-          <div class="admin-tabs" role="tablist">
-            <button type="button" class="admin-tab ${activeTab === 'overview' ? 'active' : ''}" data-tab="overview">Overview</button>
-            <button type="button" class="admin-tab ${activeTab === 'products' ? 'active' : ''}" data-tab="products">Products &amp; Inventory</button>
-            <button type="button" class="admin-tab ${activeTab === 'orders' ? 'active' : ''}" data-tab="orders">Orders (${dashboard.total_orders})</button>
-            <button type="button" class="admin-tab ${activeTab === 'payments' ? 'active' : ''}" data-tab="payments">Payments &amp; Demo</button>
-            <button type="button" class="admin-tab ${activeTab === 'whatsapp' ? 'active' : ''}" data-tab="whatsapp">WhatsApp Support</button>
-            <button type="button" class="admin-tab ${activeTab === 'customers' ? 'active' : ''}" data-tab="customers">Customers (${dashboard.total_customers})</button>
-            <button type="button" class="admin-tab ${activeTab === 'ai-insights' ? 'active' : ''}" data-tab="ai-insights">AI Insights</button>
+            <div class="ea-topbar-right">
+              <input type="search" id="ea-global-search" class="ea-search-input" value="${escapeAttr(globalSearch)}" placeholder="Quick search SKU / Order / Customer..." style="min-width:190px;">
+              <select id="ea-date-preset" class="ea-select" title="Date Window">
+                <option value="today" ${dateState.preset === 'today' ? 'selected' : ''}>Today</option>
+                <option value="7d" ${dateState.preset === '7d' ? 'selected' : ''}>Last 7 Days</option>
+                <option value="30d" ${dateState.preset === '30d' ? 'selected' : ''}>Last 30 Days</option>
+                <option value="90d" ${dateState.preset === '90d' ? 'selected' : ''}>Last 90 Days</option>
+                <option value="all" ${dateState.preset === 'all' ? 'selected' : ''}>All Time</option>
+              </select>
+              <input type="date" id="ea-date-from" class="ea-date-input" value="${escapeAttr(dateState.dateFrom)}" title="Custom Start Date">
+              <input type="date" id="ea-date-to" class="ea-date-input" value="${escapeAttr(dateState.dateTo)}" title="Custom End Date">
+              <button type="button" class="ea-icon-btn" id="ea-notif-btn" title="Notifications">
+                🔔 ${notificationsState.unread_count > 0 ? `<span class="ea-badge-count">${notificationsState.unread_count}</span>` : ''}
+              </button>
+              <button type="button" class="ea-icon-btn" id="ea-theme-toggle" title="Toggle Dark/Light Theme">
+                ${adminTheme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="admin-refresh-btn">Refresh</button>
+              <a href="#/products" class="btn btn-ghost btn-sm">Storefront →</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="ea-logout-btn">Logout</button>
+            </div>
+          </header>
+
+          ${notifPopoverOpen ? `
+            <div class="ea-notif-popover" id="ea-notif-popover">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-size:0.88rem;">Notifications (${notificationsState.unread_count})</strong>
+                <button type="button" class="btn btn-ghost btn-sm" id="ea-popover-read-all">Mark read</button>
+              </div>
+              ${(notificationsState.items || []).slice(0, 6).map((n) => `
+                <div style="padding:8px 0;border-bottom:1px solid var(--ea-border);font-size:0.8rem;">
+                  <strong>${escapeHtml(n.title)}</strong>
+                  <div style="color:var(--ea-muted);margin-top:2px;">${escapeHtml(n.message)}</div>
+                </div>`).join('') || '<p style="font-size:0.8rem;color:var(--ea-muted);">No alerts.</p>'}
+              <button type="button" class="btn btn-primary btn-sm" id="ea-open-notif-tab" style="width:100%;margin-top:10px;">Open Alerts &amp; Approvals</button>
+            </div>` : ''}
+
+          <div class="ea-content">
+            <!-- Executive KPI Strip (Preserves legacy #admin-kpi-grid IDs + delta comparison) -->
+            <section class="ea-kpi-grid" id="admin-kpi-grid">
+              <div class="ea-kpi-card">
+                <span class="ea-kpi-label">Total Revenue (${escapeHtml(enterpriseOverview?.window_label || 'All')})</span>
+                <strong class="ea-kpi-value">₹${Number(dashboard.total_revenue || 0).toLocaleString('en-IN')}</strong>
+                <span class="ea-kpi-sub">
+                  <span>Window: ₹${Number(kpis.gross_revenue?.value ?? dashboard.total_revenue ?? 0).toLocaleString('en-IN')}</span>
+                  ${formatDeltaBadge(kpis.gross_revenue?.delta_pct)}
+                </span>
+              </div>
+              <div class="ea-kpi-card">
+                <span class="ea-kpi-label">Total Orders</span>
+                <strong class="ea-kpi-value">${dashboard.total_orders}</strong>
+                <span class="ea-kpi-sub">
+                  <span>${dashboard.pending_orders} pending • ${dashboard.delivered_orders} delivered</span>
+                  ${formatDeltaBadge(kpis.orders?.delta_pct)}
+                </span>
+              </div>
+              <div class="ea-kpi-card">
+                <span class="ea-kpi-label">Avg Order Value &amp; Net</span>
+                <strong class="ea-kpi-value">₹${Number(kpis.aov?.value || 0).toLocaleString('en-IN')}</strong>
+                <span class="ea-kpi-sub">
+                  <span>Net: ₹${Number(kpis.net_revenue?.value || 0).toLocaleString('en-IN')}</span>
+                  ${formatDeltaBadge(kpis.aov?.delta_pct)}
+                </span>
+              </div>
+              <div class="ea-kpi-card">
+                <span class="ea-kpi-label">Registered Customers</span>
+                <strong class="ea-kpi-value">${dashboard.total_customers}</strong>
+                <span class="ea-kpi-sub">
+                  <span>${dashboard.active_customers} active accounts</span>
+                  ${formatDeltaBadge(kpis.new_customers?.delta_pct)}
+                </span>
+              </div>
+              <div class="ea-kpi-card ${dashboard.low_stock_count > 0 ? 'kpi-alert' : ''}">
+                <span class="ea-kpi-label">Low-Stock Alerts (&le;${dashboard.low_stock_threshold})</span>
+                <strong class="ea-kpi-value">${dashboard.low_stock_count}</strong>
+                <span class="ea-kpi-sub">
+                  <span>${dashboard.active_products}/${dashboard.total_products} active SKUs</span>
+                  <span>Conv: ${kpis.conversion_rate?.available ? `${kpis.conversion_rate.value}%` : 'N/A'}</span>
+                </span>
+              </div>
+            </section>
+
+            <div id="admin-tab-body"></div>
           </div>
-
-          <div id="admin-tab-body"></div>
         </div>
       </div>`;
 
+    container.querySelector('#ea-collapse-sidebar')?.addEventListener('click', () => {
+      sidebarCollapsed = !sidebarCollapsed;
+      container.querySelector('.ea-shell')?.classList.toggle('sidebar-collapsed', sidebarCollapsed);
+    });
+
+    container.querySelector('#ea-mobile-menu-btn')?.addEventListener('click', () => {
+      mobileNavOpen = !mobileNavOpen;
+      container.querySelector('.ea-shell')?.classList.toggle('mobile-nav-open', mobileNavOpen);
+    });
+
+    container.querySelector('#ea-drawer-backdrop')?.addEventListener('click', () => {
+      mobileNavOpen = false;
+      container.querySelector('.ea-shell')?.classList.remove('mobile-nav-open');
+    });
+
+    container.querySelector('#ea-theme-toggle')?.addEventListener('click', () => {
+      adminTheme = adminTheme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('shopsathi_admin_theme', adminTheme); } catch {}
+      renderShell();
+    });
+
+    container.querySelector('#ea-notif-btn')?.addEventListener('click', () => {
+      notifPopoverOpen = !notifPopoverOpen;
+      renderShell();
+    });
+
+    container.querySelector('#ea-popover-read-all')?.addEventListener('click', async () => {
+      await markAllAdminNotificationsRead().catch(() => {});
+      notificationsState = await getAdminNotifications().catch(() => ({ unread_count: 0, items: [] }));
+      notifPopoverOpen = false;
+      renderShell();
+    });
+
+    container.querySelector('#ea-open-notif-tab')?.addEventListener('click', async () => {
+      notifPopoverOpen = false;
+      activeTab = 'notifications';
+      await renderShell();
+    });
+
+    container.querySelector('#ea-date-preset')?.addEventListener('change', async (e) => {
+      dateState.preset = e.target.value;
+      dateState.dateFrom = '';
+      dateState.dateTo = '';
+      await refreshAllDashboardData();
+      await renderShell();
+    });
+
+    const handleCustomDateChange = async () => {
+      const df = container.querySelector('#ea-date-from')?.value || '';
+      const dt = container.querySelector('#ea-date-to')?.value || '';
+      dateState.dateFrom = df;
+      dateState.dateTo = dt;
+      if (df && dt) {
+        if (dt < df) {
+          showToast('End date must be on or after start date.', 'warning');
+          return;
+        }
+        await refreshAllDashboardData();
+        await renderShell();
+      }
+    };
+    container.querySelector('#ea-date-from')?.addEventListener('change', handleCustomDateChange);
+    container.querySelector('#ea-date-to')?.addEventListener('change', handleCustomDateChange);
+
+    container.querySelector('#ea-global-search')?.addEventListener('keydown', async (e) => {
+      if (e.key !== 'Enter') return;
+      const q = e.target.value.trim();
+      globalSearch = q;
+      if (q.toUpperCase().startsWith('ORD')) {
+        orderState.query = q;
+        orderState.page = 1;
+        activeTab = 'orders';
+      } else if (q.toUpperCase().startsWith('CUST')) {
+        custQuery = q;
+        activeTab = 'customers';
+      } else {
+        prodState.query = q;
+        prodState.page = 1;
+        activeTab = 'products';
+      }
+      await renderShell();
+    });
+
+    container.querySelector('#ea-logout-btn')?.addEventListener('click', () => {
+      logout();
+      window.location.hash = '#/login';
+    });
+
     container.querySelector('#admin-refresh-btn')?.addEventListener('click', async () => {
-      dashboard = await getAdminDashboard(10);
+      await refreshAllDashboardData();
       await renderShell();
       showToast('Dashboard metrics refreshed', 'info');
     });
 
-    container.querySelectorAll('.admin-tab').forEach(btn => {
+    container.querySelectorAll('.admin-tab').forEach((btn) => {
       btn.addEventListener('click', async () => {
         activeTab = btn.dataset.tab;
-        container.querySelectorAll('.admin-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
-        await renderTabBody();
+        mobileNavOpen = false;
+        notifPopoverOpen = false;
+        await renderShell();
       });
     });
 
@@ -193,18 +471,36 @@ export async function renderAdminDashboard(container) {
 
     if (activeTab === 'overview') {
       await renderOverviewTab(body);
+    } else if (activeTab === 'analytics') {
+      await renderAnalyticsChartsSection(body, dateState);
     } else if (activeTab === 'products') {
       await renderProductsTab(body);
+    } else if (activeTab === 'inventory') {
+      await renderInventorySection(body);
     } else if (activeTab === 'orders') {
       await renderOrdersTab(body);
     } else if (activeTab === 'payments') {
       await renderPaymentsTab(body);
-    } else if (activeTab === 'whatsapp') {
-      await renderWhatsAppTab(body);
+    } else if (activeTab === 'returns') {
+      await renderReturnsRefundsSection(body);
     } else if (activeTab === 'customers') {
       await renderCustomersTab(body);
+    } else if (activeTab === 'support') {
+      await renderSupportQueueSection(body);
+    } else if (activeTab === 'whatsapp') {
+      await renderWhatsAppTab(body);
     } else if (activeTab === 'ai-insights') {
       await renderAiInsightsTab(body);
+    } else if (activeTab === 'finance') {
+      await renderFinanceSection(body);
+    } else if (activeTab === 'staff') {
+      await renderStaffRbacSection(body);
+    } else if (activeTab === 'hr') {
+      await renderHrSection(body);
+    } else if (activeTab === 'notifications') {
+      await renderNotificationsApprovalsSection(body);
+    } else if (activeTab === 'audit-logs' || activeTab === 'settings') {
+      await renderAuditLogsSettingsSection(body, activeTab);
     }
   }
 
@@ -641,13 +937,33 @@ export async function renderAdminDashboard(container) {
             <input type="date" id="admin-ord-to" class="form-input" value="${escapeAttr(orderState.dateTo)}" title="To Date" style="max-width:145px;">
           </div>
           <button type="button" class="btn btn-ghost btn-sm" id="admin-ord-reset">Reset</button>
+          ${hasPermission('reports.export') ? `<button type="button" class="btn btn-primary btn-sm" id="admin-ord-export-csv">Export CSV</button>` : ''}
         </div>
+
+        ${selectedInvoice ? `
+          <div class="card" style="background:var(--color-bg);margin-bottom:var(--space-5);padding:var(--space-5);" id="admin-invoice-modal">
+            <div class="flex items-center justify-between" style="margin-bottom:var(--space-3);">
+              <h3>Tax Invoice ${escapeHtml(selectedInvoice.invoice_number)}</h3>
+              <div class="flex gap-2">
+                <button type="button" class="btn btn-primary btn-sm" id="ao-print-invoice">Print Invoice</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="close-invoice-modal">Close</button>
+              </div>
+            </div>
+            <p class="text-sm"><strong>Seller:</strong> ${escapeHtml(selectedInvoice.seller?.name || 'ShopSathi AI Retail')} (${escapeHtml(selectedInvoice.seller?.city || '')})</p>
+            <p class="text-sm"><strong>Billed To:</strong> ${escapeHtml(selectedInvoice.customer?.name || '')} (${escapeHtml(selectedInvoice.customer?.customer_id || '')}) · ${escapeHtml(selectedInvoice.customer?.email || '')}</p>
+            <p class="text-sm" style="margin-top:6px;"><strong>Total:</strong> ₹${Number(selectedInvoice.order?.amount || 0).toLocaleString('en-IN')} (${escapeHtml(selectedInvoice.payment_disclaimer || '')})</p>
+            <div class="text-xs text-secondary" style="margin-top:6px;">Items: ${(selectedInvoice.order?.items || []).map(it => `${escapeHtml(it.product_name)} ×${it.quantity} (₹${it.line_total})`).join(', ') || `${escapeHtml(selectedInvoice.order?.product_name || '')} ×${selectedInvoice.order?.quantity || 1}`}</div>
+          </div>
+        ` : ''}
 
         ${selectedOrder ? `
           <div class="card" style="background:var(--color-bg);margin-bottom:var(--space-5);padding:var(--space-5);" id="admin-order-inspector">
             <div class="flex items-center justify-between" style="margin-bottom:var(--space-3);">
               <h3>Manage Order ${escapeHtml(selectedOrder.order_id)}</h3>
-              <button type="button" class="btn btn-ghost btn-sm" id="close-ord-inspector">Close</button>
+              <div class="flex gap-2">
+                <button type="button" class="btn btn-secondary btn-sm" id="ao-view-invoice-btn">View Invoice</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="close-ord-inspector">Close</button>
+              </div>
             </div>
             <div class="order-detail-grid">
               <div>
@@ -684,6 +1000,10 @@ export async function renderAdminDashboard(container) {
                   <input type="text" id="ao-tracking" class="form-input" value="${escapeAttr(selectedOrder.tracking_number || '')}" placeholder="e.g. DL892101">
                 </div>
                 <button type="submit" class="btn btn-primary" id="ao-save-btn">Update Order</button>
+              </form>
+              <form id="ao-note-form" class="flex gap-2" style="margin-top:var(--space-3);flex-wrap:wrap;width:100%;">
+                <input type="text" id="ao-note-input" class="form-input" placeholder="Add internal admin note..." style="flex:1;min-width:220px;" required>
+                <button type="submit" class="btn btn-outline btn-sm">Add Internal Note</button>
               </form>
             </div>
           </div>
@@ -777,7 +1097,50 @@ export async function renderAdminDashboard(container) {
       orderState.dateTo = '';
       orderState.page = 1;
       selectedOrder = null;
+      selectedInvoice = null;
       await renderOrdersTab(body);
+    });
+
+    body.querySelector('#admin-ord-export-csv')?.addEventListener('click', async () => {
+      try {
+        await downloadAuthorizedCsv('/admin/orders/export.csv', 'shopsathi_orders_report.csv');
+        showToast('Orders CSV downloaded.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    body.querySelector('#ao-view-invoice-btn')?.addEventListener('click', async () => {
+      if (!selectedOrder) return;
+      try {
+        selectedInvoice = await getAdminOrderInvoice(selectedOrder.order_id);
+        await renderOrdersTab(body);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    body.querySelector('#close-invoice-modal')?.addEventListener('click', async () => {
+      selectedInvoice = null;
+      await renderOrdersTab(body);
+    });
+
+    body.querySelector('#ao-print-invoice')?.addEventListener('click', () => {
+      if (typeof window !== 'undefined' && window.print) window.print();
+    });
+
+    body.querySelector('#ao-note-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedOrder) return;
+      const noteText = body.querySelector('#ao-note-input')?.value?.trim();
+      if (!noteText) return;
+      try {
+        await addAdminOrderNote(selectedOrder.order_id, noteText);
+        showToast('Internal order note saved.', 'success');
+        body.querySelector('#ao-note-input').value = '';
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     });
 
     body.querySelector('#ao-mark-cod-paid-btn')?.addEventListener('click', async () => {
@@ -990,17 +1353,23 @@ export async function renderAdminDashboard(container) {
 
   async function renderCustomersTab(body) {
     let customers = [];
+    let crmList = [];
     try {
-      customers = await getAdminCustomers(custQuery);
+      [customers, crmList] = await Promise.all([
+        getAdminCustomers(custQuery),
+        getAdminCrmCustomers(custQuery, 'ALL').catch(() => []),
+      ]);
     } catch (err) {
       body.innerHTML = `<div class="card"><p class="text-secondary">${escapeHtml(err.message)}</p></div>`;
       return;
     }
+    const segmentByCid = new Map(crmList.map((r) => [r.customer_id, r.segment]));
 
     body.innerHTML = `
       <div class="card">
-        <div class="admin-toolbar">
+        <div class="admin-toolbar" style="justify-content:space-between;">
           <input type="search" id="admin-cust-search" class="form-input" value="${escapeAttr(custQuery)}" placeholder="Search customer name, email, phone, ID..." style="max-width:320px;">
+          ${hasPermission('customers.export') ? `<button type="button" class="btn btn-primary btn-sm" id="admin-cust-export-csv">Export CRM CSV</button>` : ''}
         </div>
 
         ${selectedCustomerOrders ? `
@@ -1053,14 +1422,17 @@ export async function renderAdminDashboard(container) {
                     <div class="text-sm">${escapeHtml(c.email)}</div>
                     <div class="text-secondary" style="font-size:0.75rem;">${escapeHtml(c.phone)}</div>
                   </td>
-                  <td><span class="badge ${c.role === 'admin' ? 'badge-warning' : 'badge-neutral'}">${escapeHtml(c.role)}</span></td>
+                  <td>
+                    <span class="badge ${c.role === 'admin' ? 'badge-warning' : 'badge-neutral'}">${escapeHtml(c.role)}</span>
+                    ${segmentByCid.get(c.customer_id) ? `<span class="badge badge-primary" style="margin-left:4px;">${escapeHtml(segmentByCid.get(c.customer_id))}</span>` : ''}
+                  </td>
                   <td>${c.order_count}</td>
                   <td>₹${Number(c.total_spent).toLocaleString('en-IN')}</td>
                   <td><span class="badge ${c.is_active ? 'badge-success' : 'badge-error'}">${c.is_active ? 'Active' : 'Disabled'}</span></td>
                   <td>
                     <div class="flex gap-1">
                       <button type="button" class="btn btn-outline btn-sm view-cust-orders-btn" data-cid="${c.customer_id}">Orders</button>
-                      ${c.customer_id !== 'CUST102'
+                      ${c.customer_id !== 'CUST102' && hasPermission('customers.edit')
                         ? `<button type="button" class="btn btn-ghost btn-sm toggle-cust-status-btn" data-cid="${c.customer_id}" data-next="${!c.is_active}">${c.is_active ? 'Disable' : 'Activate'}</button>`
                         : ''}
                     </div>
@@ -1071,6 +1443,15 @@ export async function renderAdminDashboard(container) {
           </table>
         </div>
       </div>`;
+
+    body.querySelector('#admin-cust-export-csv')?.addEventListener('click', async () => {
+      try {
+        await downloadAuthorizedCsv('/admin/crm/export.csv', 'shopsathi_customers_crm.csv');
+        showToast('Customer CRM CSV downloaded.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
 
     let searchTimer = null;
     body.querySelector('#admin-cust-search')?.addEventListener('input', (e) => {
@@ -1117,8 +1498,12 @@ export async function renderAdminDashboard(container) {
 
   async function renderAiInsightsTab(body) {
     let insights;
+    let aiOps = null;
     try {
-      insights = await getAdminAiInsights(true);
+      [insights, aiOps] = await Promise.all([
+        getAdminAiInsights(true),
+        getAdminAiOpsOverview().catch(() => null),
+      ]);
     } catch (err) {
       body.innerHTML = `<div class="card"><p class="text-secondary">${escapeHtml(err.message || 'Unable to load AI Insights')}</p></div>`;
       return;
@@ -1126,6 +1511,12 @@ export async function renderAdminDashboard(container) {
 
     const trend = insights.sales_trend || {};
     body.innerHTML = `
+      ${aiOps ? `
+        <div class="ea-kpi-grid" style="margin-bottom:var(--space-5);">
+          <div class="ea-kpi-card"><span class="ea-kpi-label">Gemini Model</span><div class="ea-kpi-value" style="font-size:1.1rem;">${escapeHtml(aiOps.ai_config?.model || 'N/A')}</div><span class="ea-kpi-sub">Configured: ${aiOps.ai_config?.gemini_configured ? 'Yes' : 'Fallback'}</span></div>
+          <div class="ea-kpi-card"><span class="ea-kpi-label">AI Conversations</span><div class="ea-kpi-value">${aiOps.conversations_total}</div><span class="ea-kpi-sub">${aiOps.messages_total} total messages</span></div>
+          <div class="ea-kpi-card"><span class="ea-kpi-label">AI Resolved Logs</span><div class="ea-kpi-value">${aiOps.ai_resolved_calls} / ${aiOps.audit_calls_total}</div><span class="ea-kpi-sub">${aiOps.escalated_calls} escalated to human</span></div>
+        </div>` : ''}
       <div class="card" style="margin-bottom:var(--space-6);" id="admin-ai-summary-card">
         <div class="flex items-center justify-between" style="margin-bottom:var(--space-3);flex-wrap:wrap;gap:8px;">
           <h3>AI Executive Store Summary</h3>

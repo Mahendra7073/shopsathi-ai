@@ -4,6 +4,7 @@
 import './styles/global.css';
 import './styles/components.css';
 import './styles/pages.css';
+import './styles/admin.css';
 
 import { registerRoute, initRouter } from './router.js';
 import { renderHeader } from './components/layout/Header.js';

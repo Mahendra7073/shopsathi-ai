@@ -1,12 +1,12 @@
 import logging
 import os
 import time
-from fastapi import FastAPI, Request, APIRouter
+from fastapi import FastAPI, Request, APIRouter, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.core.security import validate_production_security
+from app.core.security import validate_production_security, require_admin
 from app.services.seed_data import seed_db
 from app.routers import (
     health,
@@ -21,6 +21,8 @@ from app.routers import (
     support,
     analytics,
     admin,
+    admin_rbac,
+    admin_enterprise,
     ai,
     whatsapp,
 )
@@ -84,13 +86,29 @@ app.add_middleware(
     expose_headers=["X-Process-Time"],
 )
 
-# Backend latency performance instrumentation middleware
+# Security headers + backend latency instrumentation middleware
 @app.middleware("http")
 async def add_process_time_header(request: Request, call_next):
     start_time = time.perf_counter()
     response = await call_next(request)
     process_time_ms = (time.perf_counter() - start_time) * 1000.0
     response.headers["X-Process-Time"] = f"{process_time_ms:.2f}ms"
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+    path = request.url.path or ""
+    if (
+        path.startswith("/admin")
+        or path.startswith("/api/admin")
+        or path.startswith("/analytics")
+        or path.startswith("/api/analytics")
+        or path.startswith("/auth")
+        or path.startswith("/api/auth")
+        or path.startswith("/static/index.html")
+        or path.startswith("/static/app.js")
+    ):
+        response.headers.setdefault("Cache-Control", "no-store")
     return response
 
 # Custom Global Exception Handler to prevent exposing raw stack traces
@@ -118,6 +136,8 @@ routers = [
     support.router,
     analytics.router,
     admin.router,
+    admin_rbac.router,
+    admin_enterprise.router,
     ai.router,
     whatsapp.router,
 ]
@@ -130,12 +150,38 @@ for r in routers:
     api_router.include_router(r)
 app.include_router(api_router)
 
-# Mount static directory for interactive admin dashboard
+# Publicly mount ONLY product/storefront images under /static/images
 static_dir = os.path.join(os.path.dirname(__file__), "static")
-if not os.path.exists(static_dir):
-    os.makedirs(static_dir)
+static_images_dir = os.path.join(static_dir, "images")
+if not os.path.exists(static_images_dir):
+    os.makedirs(static_images_dir, exist_ok=True)
 
-app.mount("/static", StaticFiles(directory=static_dir), name="static")
+app.mount("/static/images", StaticFiles(directory=static_images_dir), name="static_images")
+
+_LEGACY_CONSOLE_FILES = {
+    "index.html": "text/html; charset=utf-8",
+    "app.js": "application/javascript; charset=utf-8",
+    "style.css": "text/css; charset=utf-8",
+}
+
+
+@app.get("/static/{asset_name}", include_in_schema=False)
+def restricted_legacy_console(
+    asset_name: str,
+    _admin=Depends(require_admin),
+):
+    env_mode = (os.getenv("ENVIRONMENT", "development") or "development").strip().lower()
+    if env_mode == "production":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Legacy operations console is disabled in production. Use /app/#/admin.",
+        )
+    if asset_name not in _LEGACY_CONSOLE_FILES:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Static asset not found.")
+    file_path = os.path.join(static_dir, asset_name)
+    if not os.path.isfile(file_path):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Static asset not found.")
+    return FileResponse(file_path, media_type=_LEGACY_CONSOLE_FILES[asset_name])
 
 # Mount production frontend if built
 frontend_dist = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend", "dist")
@@ -150,7 +196,7 @@ def root():
     return {
         "message": "ShopSathi AI Customer Support API is running.",
         "frontend": "/app/" if os.path.exists(frontend_dist) else "Run 'npm run build' in frontend/",
+        "admin_portal": "/app/#/admin",
         "documentation": "/docs",
-        "dashboard": "/static/index.html",
         "health": "/health"
     }

@@ -35,7 +35,7 @@ Built for both real-world full-stack engineering standards and B.Tech CSE Minor 
 | **Customer Account & Cart** | `bcrypt` registration, `HS256` JWT login & token revocation (`/auth/logout`), saved Indian PIN address book, persistent wishlist & DB-synced cart (`POST /cart/sync`) |
 | **Checkout, Orders & Returns** | Atomic COD checkout (`stock >= qty`), `idempotency_key` deduplication, 6-stage order tracking timeline, cancellation stock restoration, 7-day return policy checks, refund tracker & Tier-2 support escalation |
 | **Gemini AI & Voice** | Server-side `google-genai` (`gemini-3.5-flash-lite`) with SQLite grounding, side-by-side comparison (`"Not specified"` on missing specs), isolated conversation history (`ai_conversations`), English/Hindi/Hinglish fallback & W3C Web Speech Voice UI |
-| **Admin Control Center** | Strict DB `role == "admin"` RBAC (`#/admin`), live KPIs, Product & Inventory CRUD, Order fulfillment transitions, Real COD collection controls, separated Demo telemetry, Customer toggles & Grounded AI Business Insights |
+| **Enterprise Admin Control Center** | Granular RBAC (`15` roles, `31` permissions) (`#/admin`), `17` role-filtered sidebar sections, Dark/Light theme, `16` SVG analytics charts, ERP inventory/suppliers/POs, CRM segmentation, returns/refunds, finance/expenses, lightweight HRMS, alerts/approvals, printable invoices & CSV exports, and immutable `SecurityAuditLog` |
 
 ---
 
@@ -162,14 +162,14 @@ flowchart TB
     end
 
     subgraph Server ["Application & AI Tier (FastAPI — 14 Modular Routers)"]
-        MW["CORS + X-Process-Time Header + Global Exception Handler"]
-        Auth["bcrypt + HS256 JWT + RevokedToken + require_admin + Sliding-Window RL"]
-        Biz["Orders (Atomic Stock / Idempotency) | COD & Demo Mode | Returns & Support"]
+        MW["CORS + Security Headers + X-Process-Time + Global Exception Handler"]
+        Auth["bcrypt + HS256 JWT + RevokedToken + 15-Role/31-Perm RBAC + Rate Limit"]
+        Biz["Orders (Atomic Stock / Idempotency) | COD & Demo Mode | ERP, HRMS & CRM"]
         AI["gemini_service.py (google-genai: gemini-3.5-flash-lite) + Fallback Engine"]
         WA["kipps_service.py (Postponed / Disabled Mocked Adapter Foundation)"]
     end
 
-    subgraph Storage ["Persistence Tier (Dual SQLite Dev / Neon PostgreSQL Prod — 19 Tables)"]
+    subgraph Storage ["Persistence Tier (Dual SQLite Dev / Neon PostgreSQL Prod — 34 Tables)"]
         DB[("SQLAlchemy 2.0 ORM + psycopg\nSQLite Default (WAL) | Neon PostgreSQL (SSL Pool)")]
         SVG["Local SVG Assets (100 Product SVGs + 6 Category SVGs)"]
     end
@@ -274,21 +274,22 @@ For zero-cost cloud hosting using **Render Free Web Service** + **Neon Free Post
 
 ## 13. API Documentation & Verification Results
 
-- **Interactive Swagger UI**: `/docs` (OpenAPI 3.0) & `/redoc` across all **`14` FastAPI routers** (`health`, `auth`, `products`, `cart`, `orders`, `payments`, `customers`, `returns`, `refunds`, `support`, `ai`, `whatsapp`, `admin`, `analytics`), mirrored under `/api/*`.
+- **Interactive Swagger UI**: `/docs` (OpenAPI 3.0) & `/redoc` across all **`16` FastAPI routers** (`health`, `auth`, `products`, `cart`, `orders`, `payments`, `customers`, `returns`, `refunds`, `support`, `ai`, `whatsapp`, `admin`, `admin_rbac`, `admin_enterprise`, `analytics`), mirrored under `/api/*`.
 - **Written Endpoint Reference**: [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md)
 
-### Verified Automated Test Suites (`219 / 219` Checks Across Backend, QA & E2E)
+### Verified Automated Test Suites (`235 / 235` Checks Across Backend, QA & E2E)
 
 | Suite | Command | Verified Result | Notes |
 |---|---|---|---|
-| **Backend Pytest Suite** | `python -m pytest tests/ -v` | **120 / 120 passed** | Covers Catalog, Auth/JWT, Checkout/Payments (`4`), PostgreSQL & Cleanup (`5`), Prod Storage (`5`), AI (`9`), WhatsApp & Support (external Gemini/WhatsApp mocked) |
+| **Backend Pytest Suite** | `python -m pytest tests/ -v` | **130 / 130 passed** | Covers Catalog, Auth/JWT, Checkout/Payments (`4`), Enterprise Admin & 15-Role RBAC (`5`), PostgreSQL (`5`), Prod Storage (`5`), AI (`9`), Security & Analytics (`6`), WhatsApp & Support |
 | **Frontend AI & Voice QA** | `cd frontend && npm test` | **55 / 55 passed** | English/Hindi/Hinglish intents, `401`/`403` guards, W3C TTS & latency |
-| **Backend API Smoke Suite** | `python scripts/smoke_test.py` | **10 / 10 passed** | Health, `100` SKUs/`52` orders integrity & isolation |
+| **Backend API Smoke Suite** | `python scripts/smoke_test.py` | **10 / 10 passed** | Health, `100` SKUs/`52` orders integrity, isolation & RBAC-protected `/analytics/summary` |
+| **Playwright Enterprise Admin E2E** | `node frontend/tests/e2e_enterprise_admin.mjs` | **6 / 6 passed** | 17 tabs, 16 SVG charts, Dark/Light theme, custom dates & `375px`/`768px`/`1280px` drawer checks |
 | **Playwright Storefront E2E** | `node frontend/tests/e2e_storefront.mjs` | **8 / 8 passed** | `1440px` to `320px` responsiveness & zero JS errors |
 | **Playwright Phase 2 E2E** | `node frontend/tests/e2e_phase2.mjs` | **10 / 10 passed** | Registration, cart sync, atomic checkout & Admin RBAC |
 | **Playwright Phase 3 AI E2E** | `node frontend/tests/e2e_phase3.mjs` | **10 / 10 passed** | Hinglish discovery, recommendations, compare & isolated sessions |
 | **Playwright Phase 4 COD/Demo E2E** | `node frontend/tests/e2e_phase4_payments.mjs` | **6 / 6 passed** | COD lifecycle vs. isolated `DEMO MODE` telemetry |
-| **Vite Production Build** | `cd frontend && npm run build` | **0 errors** | Clean production bundle in `frontend/dist/` (`32` modules) |
+| **Vite Production Build** | `cd frontend && npm run build` | **0 errors** | Clean production bundle in `frontend/dist/` (`36` modules) |
 
 ---
 
@@ -298,27 +299,27 @@ For zero-cost cloud hosting using **Render Free Web Service** + **Neon Free Post
 ShopSathi-AI-Minor-Project/
 ├── .github/workflows/ci.yml        # GitHub Actions CI definition
 ├── app/
-│   ├── main.py                     # FastAPI initialization, CORS, middleware, 14 routers & /app/ mount
-│   ├── models.py                   # 19 SQLAlchemy ORM models & composite indexes
+│   ├── main.py                     # FastAPI initialization, CORS, security headers, 16 routers & /app/ mount
+│   ├── models.py                   # 34 SQLAlchemy ORM models & composite indexes
 │   ├── schemas.py                  # Pydantic v2 contracts
 │   ├── schemas_whatsapp.py         # Postponed WhatsApp/Kipps schemas
-│   ├── core/                       # database.py, security.py, rate_limit.py, logging_config.py
-│   ├── routers/                    # 14 modular REST routers
-│   ├── services/                   # catalog_seed, seed_data, order, payment, gemini,
-│   │                               # recommendation, comparison, ai_assistant, ai_insights, kipps, whatsapp
-│   └── static/                     # Legacy ops console + 100 product SVGs & 6 category SVGs
+│   ├── core/                       # database.py, security.py (RBAC + JWT), rate_limit.py, logging_config.py
+│   ├── routers/                    # 16 modular REST routers (incl. admin_rbac, admin_enterprise)
+│   ├── services/                   # catalog_seed, seed_data, rbac_service, enterprise_analytics_service,
+│   │                               # order, payment, gemini, recommendation, comparison, ai_assistant, ai_insights, kipps, whatsapp
+│   └── static/                     # Protected legacy console (disabled in prod) + public /static/images/ SVGs
 ├── frontend/
 │   ├── src/
 │   │   ├── main.js, router.js      # SPA bootstrap & 15 hash routes
-│   │   ├── store/index.js          # Cart, wishlist & JWT session store
-│   │   ├── services/api.js         # Centralized REST client
+│   │   ├── store/index.js          # Cart, wishlist, JWT session & RBAC permission helpers
+│   │   ├── services/api.js         # Centralized REST client + authorized CSV download helper
 │   │   ├── utils/html.js           # Shared XSS escaping helpers
 │   │   ├── components/             # Header, Footer, ProductCard, Modal, Toast, Logo, AiLauncher
-│   │   ├── pages/                  # 15 storefront & admin views
-│   │   └── styles/                 # Design tokens & responsive CSS
-│   ├── tests/                      # 55 AI/Voice QA tests + 4 Playwright E2E scripts (34 checks)
+│   │   ├── pages/                  # Storefront pages + modular Enterprise Admin (admin/)
+│   │   └── styles/                 # Design tokens, storefront CSS & scoped Dark/Light admin.css
+│   ├── tests/                      # 55 AI/Voice QA tests + 5 Playwright E2E scripts (40 checks)
 │   └── dist/                       # Built Vite bundle served at /app/
-├── tests/                          # 16 Pytest modules (120 tests)
+├── tests/                          # 17 Pytest modules (130 tests)
 ├── scripts/                        # smoke_test.py, verify_postgres_db.py, benchmark_backend.py, generate_product_images.py, capture_latest_screenshots.js
 ├── docs/
 │   ├── WIKI/                       # Complete GitHub Wiki documentation hub

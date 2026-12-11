@@ -83,12 +83,18 @@ def run_smoke_tests():
     assert "refund_status" in refund_data
     print(f"✅ [PASS] 9. Refund status for ORD1004 verified (status={refund_data['refund_status']}, amount={refund_data['amount']})")
 
-    # 10. Analytics Summary
-    res_analytics = client.get("/analytics/summary")
+    # 10. Analytics Summary (Admin-only)
+    res_unauth_analytics = client.get("/analytics/summary")
+    assert res_unauth_analytics.status_code == 401, f"Expected 401 on /analytics/summary, got {res_unauth_analytics.status_code}"
+    admin_pw = os.getenv("ADMIN_DEMO_PASSWORD", "Admin@123")
+    res_admin_login = client.post("/auth/login", json={"identifier": "admin@shopsathi.ai", "password": admin_pw})
+    assert res_admin_login.status_code == 200, "Admin login failed for smoke test"
+    admin_headers = {"Authorization": f"Bearer {res_admin_login.json()['access_token']}"}
+    res_analytics = client.get("/analytics/summary", headers=admin_headers)
     assert res_analytics.status_code == 200
     data = res_analytics.json()
     assert "total_requests" in data
-    print(f"✅ [PASS] 10. /analytics/summary returned observability metrics (total={data['total_requests']})")
+    print(f"✅ [PASS] 10. /analytics/summary protected & returned observability metrics (total={data['total_requests']})")
 
     print("=" * 60)
     print("🎯 All 10 Smoke Tests PASSED successfully!")

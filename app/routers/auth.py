@@ -15,6 +15,7 @@ from app.core.security import (
     get_token_expire_minutes,
     require_jwt_customer,
 )
+from app.services.rbac_service import resolve_staff_access
 from app.models import Customer, Address, RevokedToken
 from app.schemas import (
     RegisterRequest,
@@ -46,6 +47,23 @@ def _generate_address_id(db: Session) -> str:
         candidate = f"ADDR{uuid.uuid4().hex[:6].upper()}"
         if not db.query(Address).filter(Address.address_id == candidate).first():
             return candidate
+
+
+def _serialize_customer_with_access(db: Session, customer: Customer) -> dict:
+    access = resolve_staff_access(db, customer)
+    return {
+        "customer_id": customer.customer_id,
+        "name": customer.name,
+        "phone": customer.phone,
+        "email": customer.email,
+        "role": customer.role or "customer",
+        "is_active": bool(customer.is_active),
+        "created_at": customer.created_at,
+        "staff_id": access["staff_id"],
+        "staff_role": access["role_slug"],
+        "staff_role_name": access["role_name"],
+        "permissions": access["permissions"],
+    }
 
 
 @router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED, summary="Register new customer account")
@@ -81,7 +99,7 @@ def register_customer(payload: RegisterRequest, db: Session = Depends(get_db)):
         "access_token": token,
         "token_type": "bearer",
         "expires_in_seconds": get_token_expire_minutes() * 60,
-        "customer": customer,
+        "customer": _serialize_customer_with_access(db, customer),
     }
 
 
@@ -116,7 +134,7 @@ def login_customer(payload: LoginRequest, db: Session = Depends(get_db)):
         "access_token": token,
         "token_type": "bearer",
         "expires_in_seconds": get_token_expire_minutes() * 60,
-        "customer": customer,
+        "customer": _serialize_customer_with_access(db, customer),
     }
 
 
@@ -139,9 +157,12 @@ def logout_customer(
 
 
 @router.get("/me", response_model=CustomerResponse, summary="Get authenticated customer profile")
-def get_me(current_customer: Customer = Depends(require_jwt_customer)):
+def get_me(
+    current_customer: Customer = Depends(require_jwt_customer),
+    db: Session = Depends(get_db),
+):
     """Returns currently authenticated customer profile without exposing sensitive credentials."""
-    return current_customer
+    return _serialize_customer_with_access(db, current_customer)
 
 
 @router.patch("/me", response_model=CustomerResponse, summary="Update authenticated customer profile")
@@ -161,7 +182,7 @@ def update_me(
 
     db.commit()
     db.refresh(current_customer)
-    return current_customer
+    return _serialize_customer_with_access(db, current_customer)
 
 
 @router.get("/addresses", response_model=List[AddressResponse], summary="List saved delivery addresses")

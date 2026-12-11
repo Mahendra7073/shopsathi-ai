@@ -9,8 +9,9 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
 from app.core.logging_config import log_api_call
-from app.core.security import require_admin
-from app.models import Customer, DemoPaymentAttempt, Order, OrderItem, Payment, Product
+from app.core.security import require_admin, require_permission
+from app.models import Customer, DemoPaymentAttempt, InventoryMovement, Order, OrderItem, Payment, Product
+from app.services.rbac_service import log_security_event
 from app.schemas import (
     AdminCodPaymentUpdateRequest,
     AdminCustomerStatusRequest,
@@ -90,6 +91,7 @@ def _compute_cod_and_demo_metrics(db: Session) -> Dict[str, object]:
 @router.get("/dashboard", response_model=AdminDashboardResponse, summary="Live Admin Dashboard Metrics")
 def get_admin_dashboard(
     low_stock_threshold: int = Query(LOW_STOCK_THRESHOLD, ge=1, le=100),
+    _actor: Customer = Depends(require_permission("dashboard.view")),
     db: Session = Depends(get_db),
 ):
     total_products = db.query(Product).count()
@@ -186,6 +188,7 @@ def admin_list_products(
     include_inactive: bool = Query(True),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=200),
+    _actor: Customer = Depends(require_permission("products.view")),
     db: Session = Depends(get_db),
 ):
     q = db.query(Product)
@@ -224,7 +227,11 @@ def admin_list_products(
 
 
 @router.post("/products", response_model=ProductResponse, status_code=status.HTTP_201_CREATED, summary="Create a new product")
-def admin_create_product(payload: AdminProductCreateRequest, db: Session = Depends(get_db)):
+def admin_create_product(
+    payload: AdminProductCreateRequest,
+    current_admin: Customer = Depends(require_permission("products.create")),
+    db: Session = Depends(get_db),
+):
     pid = payload.product_id.strip().upper() if payload.product_id else _generate_product_id(db)
     if db.query(Product).filter(Product.product_id == pid).first():
         raise HTTPException(status_code=409, detail=f"Product ID {pid} already exists.")
@@ -250,17 +257,41 @@ def admin_create_product(payload: AdminProductCreateRequest, db: Session = Depen
         image_url=payload.image_url or "/static/images/fallback-product.svg",
         specifications=payload.specifications or "{}",
         tags=payload.tags or "",
+        cost_price=round(float(payload.cost_price), 2) if payload.cost_price is not None else None,
+        reorder_level=int(payload.reorder_level if payload.reorder_level is not None else 10),
+        sku=payload.sku.strip() if payload.sku else None,
         is_featured=bool(payload.is_featured),
         is_active=bool(payload.is_active),
     )
     db.add(product)
+    db.flush()
+    if int(payload.stock) > 0:
+        db.add(
+            InventoryMovement(
+                movement_id=f"MOV{uuid.uuid4().hex[:8].upper()}",
+                product_id=product.product_id,
+                change_qty=int(payload.stock),
+                previous_stock=0,
+                new_stock=int(payload.stock),
+                reason="initial_stock",
+                note="Initial product creation",
+                actor_id=current_admin.customer_id,
+                created_at=utcnow_naive(),
+            )
+        )
+    log_security_event(db, current_admin, "product_created", "Products", "Product", product.product_id, {"name": product.name})
     db.commit()
     db.refresh(product)
     return product
 
 
 @router.put("/products/{product_id}", response_model=ProductResponse, summary="Update product details")
-def admin_update_product(product_id: str, payload: AdminProductUpdateRequest, db: Session = Depends(get_db)):
+def admin_update_product(
+    product_id: str,
+    payload: AdminProductUpdateRequest,
+    current_admin: Customer = Depends(require_permission("products.edit")),
+    db: Session = Depends(get_db),
+):
     pid = product_id.strip().upper()
     product = db.query(Product).filter(Product.product_id == pid).first()
     if not product:
@@ -285,8 +316,23 @@ def admin_update_product(product_id: str, payload: AdminProductUpdateRequest, db
         product.mrp = round(float(payload.mrp), 2)
     if payload.description is not None:
         product.description = payload.description
-    if payload.stock is not None:
-        product.stock = int(payload.stock)
+    if payload.stock is not None and int(payload.stock) != int(product.stock or 0):
+        prev_stk = int(product.stock or 0)
+        new_stk = int(payload.stock)
+        product.stock = new_stk
+        db.add(
+            InventoryMovement(
+                movement_id=f"MOV{uuid.uuid4().hex[:8].upper()}",
+                product_id=product.product_id,
+                change_qty=new_stk - prev_stk,
+                previous_stock=prev_stk,
+                new_stock=new_stk,
+                reason="manual_adjustment",
+                note="Updated via product edit",
+                actor_id=current_admin.customer_id,
+                created_at=utcnow_naive(),
+            )
+        )
     if payload.returnable is not None:
         product.returnable = payload.returnable
     if payload.image_url is not None:
@@ -295,23 +341,52 @@ def admin_update_product(product_id: str, payload: AdminProductUpdateRequest, db
         product.specifications = payload.specifications
     if payload.tags is not None:
         product.tags = payload.tags
+    if payload.cost_price is not None:
+        product.cost_price = round(float(payload.cost_price), 2)
+    if payload.reorder_level is not None:
+        product.reorder_level = int(payload.reorder_level)
+    if payload.sku is not None:
+        product.sku = payload.sku.strip() or None
     if payload.is_featured is not None:
         product.is_featured = payload.is_featured
     if payload.is_active is not None:
         product.is_active = payload.is_active
 
+    log_security_event(db, current_admin, "product_updated", "Products", "Product", product.product_id)
     db.commit()
     db.refresh(product)
     return product
 
 
 @router.patch("/products/{product_id}/stock", response_model=ProductResponse, summary="Quick update product inventory stock")
-def admin_update_stock(product_id: str, payload: AdminStockUpdateRequest, db: Session = Depends(get_db)):
+def admin_update_stock(
+    product_id: str,
+    payload: AdminStockUpdateRequest,
+    current_admin: Customer = Depends(require_permission("inventory.adjust")),
+    db: Session = Depends(get_db),
+):
     pid = product_id.strip().upper()
     product = db.query(Product).filter(Product.product_id == pid).first()
     if not product:
         raise HTTPException(status_code=404, detail=f"Product {pid} not found.")
-    product.stock = int(payload.stock)
+    prev_stk = int(product.stock or 0)
+    new_stk = int(payload.stock)
+    product.stock = new_stk
+    if new_stk != prev_stk:
+        db.add(
+            InventoryMovement(
+                movement_id=f"MOV{uuid.uuid4().hex[:8].upper()}",
+                product_id=product.product_id,
+                change_qty=new_stk - prev_stk,
+                previous_stock=prev_stk,
+                new_stock=new_stk,
+                reason="manual_adjustment",
+                note="Quick stock update",
+                actor_id=current_admin.customer_id,
+                created_at=utcnow_naive(),
+            )
+        )
+    log_security_event(db, current_admin, "stock_adjusted", "Inventory", "Product", product.product_id, {"from": prev_stk, "to": new_stk})
     db.commit()
     db.refresh(product)
     return product
@@ -321,6 +396,7 @@ def admin_update_stock(product_id: str, payload: AdminStockUpdateRequest, db: Se
 def admin_delete_or_deactivate_product(
     product_id: str,
     hard_delete: bool = Query(False),
+    current_admin: Customer = Depends(require_permission("products.delete")),
     db: Session = Depends(get_db),
 ):
     pid = product_id.strip().upper()
@@ -358,6 +434,7 @@ def admin_list_orders(
     date_to: Optional[str] = Query(None, description="YYYY-MM-DD"),
     page: int = Query(1, ge=1),
     limit: int = Query(15, ge=1, le=100),
+    _actor: Customer = Depends(require_permission("orders.view")),
     db: Session = Depends(get_db),
 ):
     q = db.query(Order).join(Customer, Order.customer_id == Customer.customer_id)
@@ -425,6 +502,7 @@ def admin_list_orders(
 def admin_update_order_status(
     order_id: str,
     payload: AdminOrderStatusUpdateRequest,
+    current_admin: Customer = Depends(require_permission("orders.edit")),
     db: Session = Depends(get_db),
 ):
     oid = order_id.strip().upper()
@@ -465,6 +543,15 @@ def admin_update_order_status(
         order.expected_delivery = payload.expected_delivery.strip()
 
     order.updated_at = utcnow_naive()
+    log_security_event(
+        db,
+        current_admin,
+        "order_status_updated",
+        "Orders",
+        "Order",
+        order.order_id,
+        {"from": current_status, "to": target_status},
+    )
     db.commit()
     db.refresh(order)
 
@@ -487,6 +574,7 @@ def admin_update_order_status(
 @router.get("/customers", response_model=List[AdminCustomerSummary], summary="List all customers with order metrics")
 def admin_list_customers(
     query: Optional[str] = Query(None),
+    _actor: Customer = Depends(require_permission("customers.view")),
     db: Session = Depends(get_db),
 ):
     q = db.query(Customer).filter(Customer.customer_id != "CUST105")
@@ -522,7 +610,11 @@ def admin_list_customers(
 
 
 @router.get("/customers/{customer_id}/orders", response_model=List[OrderResponse], summary="View any customer's order history")
-def admin_get_customer_orders(customer_id: str, db: Session = Depends(get_db)):
+def admin_get_customer_orders(
+    customer_id: str,
+    _actor: Customer = Depends(require_permission("customers.view")),
+    db: Session = Depends(get_db),
+):
     cid = customer_id.strip().upper()
     cust = db.query(Customer).filter(Customer.customer_id == cid).first()
     if not cust:
@@ -535,7 +627,7 @@ def admin_get_customer_orders(customer_id: str, db: Session = Depends(get_db)):
 def admin_toggle_customer_status(
     customer_id: str,
     payload: AdminCustomerStatusRequest,
-    current_admin: Customer = Depends(require_admin),
+    current_admin: Customer = Depends(require_permission("customers.edit")),
     db: Session = Depends(get_db),
 ):
     cid = customer_id.strip().upper()
@@ -593,7 +685,7 @@ def _sync_cod_payment_record(db: Session, order: Order, target_pay: str, now) ->
 def admin_update_cod_payment(
     order_id: str,
     payload: AdminCodPaymentUpdateRequest,
-    current_admin: Customer = Depends(require_admin),
+    current_admin: Customer = Depends(require_permission("orders.refund")),
     db: Session = Depends(get_db),
 ):
     """
@@ -653,7 +745,10 @@ def admin_update_cod_payment(
 
 
 @router.get("/payments/overview", summary="Separated Real COD Payments vs Demo Online Attempts Telemetry")
-def admin_payments_overview(db: Session = Depends(get_db)):
+def admin_payments_overview(
+    _actor: Customer = Depends(require_permission("finance.view")),
+    db: Session = Depends(get_db),
+):
     pay_metrics = _compute_cod_and_demo_metrics(db)
     cod_filter = pay_metrics["cod_filter"]
     cod_pending_orders = (
@@ -721,6 +816,7 @@ def admin_payments_overview(db: Session = Depends(get_db)):
 @router.get("/ai/insights", summary="Admin AI Business & Catalog Insights")
 def admin_ai_insights(
     use_gemini: bool = Query(True),
+    _actor: Customer = Depends(require_permission("ai_ops.view")),
     db: Session = Depends(get_db),
 ):
     """Returns real DB-backed analytics (purchases, views, category demand, trends) + optional Gemini summary."""

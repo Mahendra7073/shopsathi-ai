@@ -594,3 +594,247 @@ export async function getAdminWhatsAppOverview() {
 export async function retryAdminWhatsAppMessage(messageId) {
   return request(`/whatsapp/admin/messages/${messageId}/retry`, { method: 'POST' });
 }
+
+// ============================================
+// Enterprise Admin Control Center APIs
+// ============================================
+function _dateQuery(params = {}) {
+  const sp = new URLSearchParams();
+  if (params.preset) sp.set('preset', params.preset);
+  if (params.dateFrom) sp.set('date_from', params.dateFrom);
+  if (params.dateTo) sp.set('date_to', params.dateTo);
+  if (params.granularity) sp.set('granularity', params.granularity);
+  return sp.toString();
+}
+
+export async function getAdminRbacMe() {
+  return request('/admin/rbac/me');
+}
+
+export async function getAdminRbacPermissions() {
+  return request('/admin/rbac/permissions');
+}
+
+export async function getAdminRbacRoles() {
+  return request('/admin/rbac/roles');
+}
+
+export async function createAdminRbacRole(payload) {
+  return request('/admin/rbac/roles', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function updateAdminRolePermissions(roleId, permissions) {
+  return request(`/admin/rbac/roles/${roleId}/permissions`, {
+    method: 'PUT',
+    body: JSON.stringify({ permissions }),
+  });
+}
+
+export async function getAdminRbacStaff() {
+  return request('/admin/rbac/staff');
+}
+
+export async function createAdminStaffMember(payload) {
+  return request('/admin/rbac/staff', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function updateAdminStaffMember(staffId, payload) {
+  return request(`/admin/rbac/staff/${staffId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function updateAdminStaffOverrides(staffId, allow, deny) {
+  return request(`/admin/rbac/staff/${staffId}/overrides`, {
+    method: 'PATCH',
+    body: JSON.stringify({ allow, deny }),
+  });
+}
+
+export async function getEnterpriseOverview(params = {}) {
+  return request(`/admin/enterprise/overview?${_dateQuery(params)}`);
+}
+
+export async function getEnterpriseCharts(params = {}) {
+  return request(`/admin/analytics/charts?${_dateQuery(params)}`);
+}
+
+export async function getAdminOrderInvoice(orderId) {
+  return request(`/admin/orders/${orderId}/invoice`);
+}
+
+export async function addAdminOrderNote(orderId, note) {
+  return request(`/admin/orders/${orderId}/notes`, {
+    method: 'POST',
+    body: JSON.stringify({ note }),
+  });
+}
+
+export async function getAdminInventoryOverview() {
+  return request('/admin/inventory/overview');
+}
+
+export async function adjustAdminInventory(payload) {
+  clearCatalogCache();
+  return request('/admin/inventory/adjust', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function getAdminSuppliers() {
+  return request('/admin/suppliers');
+}
+
+export async function createAdminSupplier(payload) {
+  return request('/admin/suppliers', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function updateAdminSupplier(supplierId, payload) {
+  return request(`/admin/suppliers/${supplierId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function getAdminPurchaseOrders() {
+  return request('/admin/purchase-orders');
+}
+
+export async function createAdminPurchaseOrder(payload) {
+  return request('/admin/purchase-orders', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function receiveAdminPurchaseOrder(poId) {
+  clearCatalogCache();
+  return request(`/admin/purchase-orders/${poId}/receive`, { method: 'PATCH' });
+}
+
+export async function getAdminCrmCustomers(query = '', segment = 'ALL') {
+  const sp = new URLSearchParams();
+  if (query) sp.set('query', query);
+  if (segment) sp.set('segment', segment);
+  return request(`/admin/crm/customers?${sp.toString()}`);
+}
+
+export async function getAdminReturns() {
+  return request('/admin/returns');
+}
+
+export async function reviewAdminReturn(returnId, payload) {
+  clearCatalogCache();
+  return request(`/admin/returns/${returnId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function getAdminRefunds() {
+  return request('/admin/refunds');
+}
+
+export async function createAdminRefund(payload) {
+  return request('/admin/refunds', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function updateAdminRefund(refundId, payload) {
+  return request(`/admin/refunds/${refundId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function getAdminSupportTickets(status = 'ALL', priority = 'ALL') {
+  const sp = new URLSearchParams();
+  if (status && status !== 'ALL') sp.set('status', status);
+  if (priority && priority !== 'ALL') sp.set('priority', priority);
+  return request(`/admin/support/tickets?${sp.toString()}`);
+}
+
+export async function updateAdminSupportTicket(ticketId, payload) {
+  return request(`/admin/support/tickets/${ticketId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function getAdminAiOpsOverview() {
+  return request('/admin/ai-ops/overview');
+}
+
+export async function getAdminFinanceSummary() {
+  return request('/admin/finance/summary');
+}
+
+export async function createAdminExpense(payload) {
+  return request('/admin/finance/expenses', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function getAdminHrDepartments() {
+  return request('/admin/hr/departments');
+}
+
+export async function createAdminHrDepartment(payload) {
+  return request('/admin/hr/departments', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function getAdminHrAttendance(workDate = '') {
+  const qs = workDate ? `?work_date=${encodeURIComponent(workDate)}` : '';
+  return request(`/admin/hr/attendance${qs}`);
+}
+
+export async function markAdminHrAttendance(payload) {
+  return request('/admin/hr/attendance', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function getAdminHrLeaves() {
+  return request('/admin/hr/leaves');
+}
+
+export async function createAdminHrLeave(payload) {
+  return request('/admin/hr/leaves', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export async function reviewAdminHrLeave(leaveId, status) {
+  return request(`/admin/hr/leaves/${leaveId}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+}
+
+export async function getAdminNotifications() {
+  return request('/admin/notifications');
+}
+
+export async function markAdminNotificationRead(notificationId) {
+  return request(`/admin/notifications/${notificationId}/read`, { method: 'PATCH' });
+}
+
+export async function markAllAdminNotificationsRead() {
+  return request('/admin/notifications/read-all', { method: 'POST' });
+}
+
+export async function getAdminApprovals() {
+  return request('/admin/approvals');
+}
+
+export async function decideAdminApproval(approvalId, status, decisionNote = '') {
+  return request(`/admin/approvals/${approvalId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status, decision_note: decisionNote || undefined }),
+  });
+}
+
+export async function getAdminSecurityAuditLogs(module = 'ALL') {
+  const qs = module && module !== 'ALL' ? `?module=${encodeURIComponent(module)}` : '';
+  return request(`/admin/security/audit-logs${qs}`);
+}
+
+export async function getAdminSettingsOverview() {
+  return request('/admin/settings/overview');
+}
+
+export async function downloadAuthorizedCsv(endpoint, filename) {
+  const token = getAuthToken();
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  const res = await fetch(`${BASE_URL}${endpoint}`, { headers });
+  if (!res.ok) {
+    let detail = `Export failed (${res.status})`;
+    try {
+      const d = await res.json();
+      detail = d.detail || detail;
+    } catch {
+      // ignore non-json
+    }
+    throw new ApiError(detail, res.status, null);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}

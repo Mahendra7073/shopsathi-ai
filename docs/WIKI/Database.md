@@ -1,6 +1,6 @@
 # Database Schema & Entity Relationship Diagram
 
-ShopSathi AI persists data in **SQLite (`shopsathi.db`)** via **SQLAlchemy 2.0 ORM** (`19` relational tables) with `PRAGMA journal_mode=WAL;`, `PRAGMA synchronous=NORMAL;`, and `PRAGMA foreign_keys=ON;`.
+ShopSathi AI persists data via **SQLAlchemy 2.0 ORM** (`34` PostgreSQL/SQLite-compatible relational tables across core e-commerce, RBAC, ERP inventory, finance, HRMS, notifications/approvals, and audit logging) with SQLite WAL defaults locally and SSL pooling on Neon PostgreSQL in production.
 
 ---
 

@@ -78,7 +78,21 @@ export function isAuthenticated() {
 export function isAdmin() {
   const user = getCurrentUser();
   if (!isAuthenticated() || !user) return false;
-  return (user.role || '').toLowerCase() === 'admin' && Boolean(getAuthToken());
+  if (!getAuthToken()) return false;
+  const r = (user.role || '').toLowerCase();
+  return r === 'admin' || r === 'staff' || (Array.isArray(user.permissions) && user.permissions.length > 0);
+}
+
+export function hasPermission(code) {
+  const user = getCurrentUser();
+  if (!isAdmin() || !user) return false;
+  if ((user.role || '').toLowerCase() === 'admin' || user.staff_role === 'super_admin') return true;
+  const perms = Array.isArray(user.permissions) ? user.permissions : [];
+  return perms.includes(code);
+}
+
+export function hasAnyPermission(codes = []) {
+  return codes.some((c) => hasPermission(c));
 }
 
 export function setAuthSession(token, customer) {

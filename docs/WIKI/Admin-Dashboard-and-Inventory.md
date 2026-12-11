@@ -1,14 +1,12 @@
-# Admin Dashboard & Inventory Management
+# Enterprise Admin Control Center & Inventory Management
 
-The Admin Control Center (`#/admin`, [`AdminDashboard.js`](../../frontend/src/pages/AdminDashboard.js)) empowers authorized administrators (`Customer.role == "admin"`, verified on every request by `require_admin`) to monitor operations and enforce inventory consistency.
+The Enterprise Admin Control Center (`#/admin`, [`AdminDashboard.js`](../../frontend/src/pages/AdminDashboard.js)) empowers authorized staff (`15` business roles and `31` granular permissions enforced server-side via `require_admin` & `require_permission`) across **`17` role-filtered sidebar sections**:
 
----
-
-## Dashboard Tabs & Capabilities (`app/routers/admin.py`)
-1. **Overview KPIs (`GET /admin/dashboard`)**: Displays live SQLite revenue, total/pending/delivered orders, active SKU counts, registered customers, and low-stock alerts (`stock <= 10`).
-2. **Product & Inventory Management**: Create (`POST /admin/products`), edit (`PUT /admin/products/{id}`), soft-deactivate (`DELETE /admin/products/{id}`), filter/search, and adjust stock counts (`PATCH /admin/products/{id}/stock`). Stock is constrained (`>= 0`) and atomically deducted/restored across checkout & cancellation.
-3. **Order Fulfillment (`GET /admin/orders`, `PATCH /admin/orders/{id}/status`)**: Search by order ID/customer/tracking, filter by status/payment/date, assign courier + tracking number, and advance allowed lifecycle states (`ALLOWED_STATUS_TRANSITIONS`).
-4. **Payments & Demo Telemetry (`GET /admin/payments/overview`, `PATCH /admin/orders/{id}/payment`)**: Separated view of **Real COD Pending/Collected** orders vs. **Demo Online Attempts** (`demo_payment_attempts`), plus one-click COD collection controls logged to `audit_logs`.
-5. **Customer Management (`GET /admin/customers`, `PATCH /admin/customers/{id}/status`)**: View customer accounts, inspect order histories, and enable/disable accounts safely.
-6. **AI Business Insights (`GET /admin/ai/insights`)**: Aggregated **Most Purchased**, **Most Viewed**, **Category Demand**, 7-day/30-day revenue trends, and optional Gemini summary.
-7. **WhatsApp Monitor (`GET /whatsapp/admin/overview`)**: Displays `mocked_adapter_foundation` status (`KIPPS_WHATSAPP_ENABLED=false`), message logs, retry buttons, and template logs.
+## Core Modules (`app/routers/admin.py`, `admin_rbac.py`, `admin_enterprise.py`)
+1. **Executive Overview KPIs (`GET /admin/dashboard`, `/admin/enterprise/overview`)**: Live revenue, net revenue, AOV, COD collected/pending, low-stock alerts, previous-period `%` deltas, and custom/preset date windows.
+2. **Analytics & 16 Interactive SVG Charts (`GET /admin/analytics/charts`)**: Daily/Weekly/Monthly/Yearly database-backed charts covering sales trend, COGS/expenses, categories, top/least SKUs, payment isolation, customer segments, returns, stock health, AI vs escalation split, and department headcount.
+3. **Products, Inventory, Suppliers & Purchase Orders**: Product CRUD (`cost_price`, `reorder_level`, `sku`), atomic stock adjustments logged to `inventory_movements`, supplier create/update (`PATCH /admin/suppliers/{id}`), and purchase order creation/receiving.
+4. **Sales, Orders, Invoices & CSV Export**: Order fulfillment transitions, courier tracking, internal notes, printable invoices (`/admin/orders/{id}/invoice`), and formula-safe CSV exports.
+5. **Payments & Demo Isolation (`GET /admin/payments/overview`, `PATCH /admin/orders/{id}/payment`)**: Real COD pending/collected workflows strictly separated from `DEMO_ONLY` online payment simulations.
+6. **Returns, Refunds, CRM & Support**: Return review/restock (`PATCH /admin/returns/{id}`), duplicate-protected refunds (`/admin/refunds`), CRM segmentation (`/admin/crm/customers`), support queue assignment, AI insights/telemetry, and disabled WhatsApp ops.
+7. **Finance, Staff RBAC, Lightweight HRMS, Notifications & Security Audit**: Operational expenses, staff account management (`15` roles, `31` permissions, anti-self-escalation), departments/attendance/leaves, alerts/approvals, and immutable `SecurityAuditLog`.

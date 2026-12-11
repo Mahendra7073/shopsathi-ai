@@ -20,6 +20,9 @@ class ProductBase(BaseModel):
     image_url: Optional[str] = None
     specifications: Optional[str] = None
     tags: Optional[str] = None
+    cost_price: Optional[float] = None
+    reorder_level: Optional[int] = 10
+    sku: Optional[str] = None
     is_featured: Optional[bool] = False
     is_active: Optional[bool] = True
 
@@ -71,6 +74,10 @@ class CustomerResponse(CustomerBase):
     role: str = "customer"
     is_active: bool = True
     created_at: Optional[datetime] = None
+    staff_id: Optional[str] = None
+    staff_role: Optional[str] = None
+    staff_role_name: Optional[str] = None
+    permissions: List[str] = []
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -487,6 +494,9 @@ class AdminProductCreateRequest(BaseModel):
     image_url: Optional[str] = None
     specifications: Optional[str] = None
     tags: Optional[str] = None
+    cost_price: Optional[float] = Field(None, ge=0)
+    reorder_level: Optional[int] = Field(10, ge=0)
+    sku: Optional[str] = Field(None, max_length=64)
     is_featured: bool = False
     is_active: bool = True
 
@@ -504,6 +514,9 @@ class AdminProductUpdateRequest(BaseModel):
     image_url: Optional[str] = None
     specifications: Optional[str] = None
     tags: Optional[str] = None
+    cost_price: Optional[float] = Field(None, ge=0)
+    reorder_level: Optional[int] = Field(None, ge=0)
+    sku: Optional[str] = Field(None, max_length=64)
     is_featured: Optional[bool] = None
     is_active: Optional[bool] = None
 
