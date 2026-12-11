@@ -1,6 +1,6 @@
 # Testing & Verification Strategy
 
-ShopSathi AI verifies correctness across **`205 / 205` automated checks** with zero skipped or weakened assertions.
+ShopSathi AI verifies correctness across **`219 / 219` automated checks** with zero skipped or weakened assertions.
 
 ---
 
@@ -8,7 +8,7 @@ ShopSathi AI verifies correctness across **`205 / 205` automated checks** with z
 
 | Test Suite | Command | Passed | Scope |
 |---|---|---:|---|
-| **Backend Pytest Suite** | `python -m pytest tests/ -v` | **106 / 106** | Catalog (`100` SKUs), Auth/JWT, RBAC, Cart, Checkout, COD/Demo Payments, Returns/Refunds/Support, Gemini AI + Fallback, Mocked WhatsApp Adapter |
+| **Backend Pytest Suite** | `python -m pytest tests/ -v` | **120 / 120** | Catalog (`100` SKUs), Auth/JWT, Cart, Checkout, COD/Demo Payments, PostgreSQL & Production Storage, Returns/Refunds/Support, Gemini AI + Fallback, Mocked WhatsApp Adapter |
 | **Frontend AI & Voice QA** | `cd frontend && npm test` | **55 / 55** | English/Hindi/Hinglish intents, guest/403 security blocks, W3C TTS formatting & latency checks |
 | **API Smoke Tests** | `python scripts/smoke_test.py` | **10 / 10** | Health, `100` products/`52` orders integrity, search, `401`/`403` isolation, returns/refunds/analytics |
 | **Playwright Storefront E2E** | `node frontend/tests/e2e_storefront.mjs` | **8 / 8** | Homepage, categories (`18` Electronics), filters, search, `PRD101` detail, cart & `1280px`–`320px` responsive check |

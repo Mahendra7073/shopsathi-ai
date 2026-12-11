@@ -2,7 +2,7 @@
 
 > **Smart Shopping. Better Choices.**
 
-> An AI-powered Indian e-commerce marketplace, grounded multilingual shopping assistant, and role-secured commerce platform built with FastAPI, SQLAlchemy, SQLite, Vite, Vanilla JavaScript ES6, and Google Gemini.
+> An AI-powered Indian e-commerce marketplace, grounded multilingual shopping assistant, and role-secured commerce platform built with FastAPI, SQLAlchemy (SQLite / Neon PostgreSQL), Vite, Vanilla JavaScript ES6, and Google Gemini.
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?style=flat-square&logo=fastapi&logoColor=white)
@@ -19,7 +19,7 @@
 
 **ShopSathi AI** (*"Shopping Companion"*) unifies a modern 100-product Indian retail storefront (`PRD101`–`PRD200`) with a database-grounded **AI Shopping & Customer Support Assistant** (`English`, `Hindi`, and `Hinglish`), a browser-native **Voice Assistant**, **Cash on Delivery (COD)** checkout, and an RBAC-protected **Admin Control Center**.
 
-Built for both real-world full-stack engineering standards and B.Tech CSE Minor Project evaluation (**MBM University, Jodhpur**), every recommendation, comparison table, price calculation, inventory deduction, and customer order lookup executes authoritatively on the FastAPI + SQLite backend without trusting client prices or ungrounded generative output.
+Built for both real-world full-stack engineering standards and B.Tech CSE Minor Project evaluation (**MBM University, Jodhpur**), every recommendation, comparison table, price calculation, inventory deduction, and customer order lookup executes authoritatively on the FastAPI + SQLAlchemy (SQLite / Neon PostgreSQL) backend without trusting client prices or ungrounded generative output.
 
 > **Transparency on Active vs. Simulated / Postponed Integrations**
 > - **Payments:** **Cash on Delivery (`cod`)** is the sole active, functional payment method connected to real database orders and revenue. **Online Payment** operates strictly in **`DEMO MODE`** (educational UI simulation logged to an isolated table—zero real charges, zero card/CVV/PIN fields).
@@ -245,13 +245,16 @@ cd ..
 
 python -m uvicorn app.main:app --reload --port 8000
 ```
-On startup, `seed_db()` initializes `shopsathi.db` with `100` products (`PRD101`–`PRD200`), `5` demo profiles, saved addresses, and `52` orders.
+On startup, `seed_db()` initializes a fresh database with `100` products (`PRD101`–`PRD200`), `5` demo profiles, saved addresses, `52` orders, and `52` matching COD `Payment` records (while preserving already-populated databases without overwriting data).
 
 - **Storefront SPA**: http://localhost:8000/app/
 - **Admin Control Center**: http://localhost:8000/app/#/admin
 - **Swagger OpenAPI UI**: http://localhost:8000/docs
 - **Health Check**: http://localhost:8000/health
 - *(Optional frontend HMR dev server)*: `cd frontend && npm run dev` (http://localhost:5173)
+
+### Render Free + Neon PostgreSQL Deployment
+For zero-cost cloud hosting using **Render Free Web Service** + **Neon Free PostgreSQL**, see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), [`docs/NEON_POSTGRES_SETUP.md`](docs/NEON_POSTGRES_SETUP.md), and [`render.yaml`](render.yaml). Set `ENVIRONMENT=production`, a strong `JWT_SECRET_KEY` (`>= 32` chars), `DATABASE_URL` (Neon pooled URI with `?sslmode=require`), `ALLOWED_ORIGINS`, and `KIPPS_WHATSAPP_ENABLED=false` in the Render Dashboard.
 
 ---
 
@@ -274,11 +277,11 @@ On startup, `seed_db()` initializes `shopsathi.db` with `100` products (`PRD101`
 - **Interactive Swagger UI**: `/docs` (OpenAPI 3.0) & `/redoc` across all **`14` FastAPI routers** (`health`, `auth`, `products`, `cart`, `orders`, `payments`, `customers`, `returns`, `refunds`, `support`, `ai`, `whatsapp`, `admin`, `analytics`), mirrored under `/api/*`.
 - **Written Endpoint Reference**: [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md)
 
-### Verified Automated Test Suites (`205 / 205` Checks Passed)
+### Verified Automated Test Suites (`219 / 219` Checks Across Backend, QA & E2E)
 
 | Suite | Command | Verified Result | Notes |
 |---|---|---|---|
-| **Backend Pytest Suite** | `python -m pytest tests/ -v` | **106 / 106 passed** | External Gemini & WhatsApp dispatch calls mocked in CI suites |
+| **Backend Pytest Suite** | `python -m pytest tests/ -v` | **120 / 120 passed** | Covers Catalog, Auth/JWT, Checkout/Payments (`4`), PostgreSQL & Cleanup (`5`), Prod Storage (`5`), AI (`9`), WhatsApp & Support (external Gemini/WhatsApp mocked) |
 | **Frontend AI & Voice QA** | `cd frontend && npm test` | **55 / 55 passed** | English/Hindi/Hinglish intents, `401`/`403` guards, W3C TTS & latency |
 | **Backend API Smoke Suite** | `python scripts/smoke_test.py` | **10 / 10 passed** | Health, `100` SKUs/`52` orders integrity & isolation |
 | **Playwright Storefront E2E** | `node frontend/tests/e2e_storefront.mjs` | **8 / 8 passed** | `1440px` to `320px` responsiveness & zero JS errors |
@@ -315,8 +318,8 @@ ShopSathi-AI-Minor-Project/
 │   │   └── styles/                 # Design tokens & responsive CSS
 │   ├── tests/                      # 55 AI/Voice QA tests + 4 Playwright E2E scripts (34 checks)
 │   └── dist/                       # Built Vite bundle served at /app/
-├── tests/                          # 14 Pytest modules (106 tests)
-├── scripts/                        # smoke_test.py, benchmark_backend.py, generate_product_images.py, capture_latest_screenshots.js
+├── tests/                          # 16 Pytest modules (120 tests)
+├── scripts/                        # smoke_test.py, verify_postgres_db.py, benchmark_backend.py, generate_product_images.py, capture_latest_screenshots.js
 ├── docs/
 │   ├── WIKI/                       # Complete GitHub Wiki documentation hub
 │   ├── academic-submission/        # 11-document B.Tech Minor Project submission & viva bundle
@@ -373,7 +376,7 @@ ShopSathi-AI-Minor-Project/
 ## 17. Contributing, License Status & Credits
 
 ### Contributing
-Contributions, bug reports, and improvements are welcome—see [`CONTRIBUTING.md`](CONTRIBUTING.md) for coding conventions and the complete `205`-check test workflow.
+Contributions, bug reports, and improvements are welcome—see [`CONTRIBUTING.md`](CONTRIBUTING.md) for coding conventions and the complete automated test workflow.
 
 ### License Status
 > **Notice:** No open-source `LICENSE` file has been added to this repository yet. All rights currently remain with the authors pending explicit license selection (e.g., MIT or Apache-2.0).

@@ -37,7 +37,7 @@
 ### 5. Setup, Verification, Limitations & Academic Defense
 - [Getting Started & Local Development](Local-Development.md) — Prerequisites, `.env` setup, DB seeding, and local startup
 - [Demo Scenarios](Demo-Scenarios.md) — Verified evaluation accounts and pre-seeded test orders (`ORD1001`–`ORD1052`)
-- [Testing & Verification](Testing-and-Verification.md) — `205 / 205` checks across Pytest, Smoke, AI QA, and Playwright E2E
+- [Testing & Verification](Testing-and-Verification.md) — `219 / 219` checks across Pytest, Smoke, AI QA, and Playwright E2E
 - [Deployment Guide](Deployment.md) — Render (`render.yaml`), Docker (`Dockerfile`), and production environment setup
 - [Troubleshooting](Troubleshooting.md) — Fixes for common setup, auth, Gemini fallback, and SQLite lock issues
 - [Limitations & Future Scope](Future-Scope.md) — Payment deferral, postponed WhatsApp, and scaling roadmap
