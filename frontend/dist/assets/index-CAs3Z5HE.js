@@ -1,4 +1,4 @@
-(function(){const a=document.createElement("link").relList;if(a&&a.supports&&a.supports("modulepreload"))return;for(const s of document.querySelectorAll('link[rel="modulepreload"]'))t(s);new MutationObserver(s=>{for(const i of s)if(i.type==="childList")for(const p of i.addedNodes)p.tagName==="LINK"&&p.rel==="modulepreload"&&t(p)}).observe(document,{childList:!0,subtree:!0});function n(s){const i={};return s.integrity&&(i.integrity=s.integrity),s.referrerPolicy&&(i.referrerPolicy=s.referrerPolicy),s.crossOrigin==="use-credentials"?i.credentials="include":s.crossOrigin==="anonymous"?i.credentials="omit":i.credentials="same-origin",i}function t(s){if(s.ep)return;s.ep=!0;const i=n(s);fetch(s.href,i)}})();const Me={};let Ie=null;function X(e,a){Me[e]=a}function la(){return(window.location.hash.slice(1)||"/").split("?")[0]}function da(e){if(Me[e])return{handler:Me[e],params:{}};for(const[a,n]of Object.entries(Me)){const t=a.split("/").filter(Boolean),s=e.split("/").filter(Boolean);if(t.length!==s.length)continue;const i={};let p=!0;for(let r=0;r<t.length;r++)if(t[r].startsWith(":"))i[t[r].slice(1)]=s[r];else if(t[r]!==s[r]){p=!1;break}if(p)return{handler:n,params:i}}return null}function pa(e){async function a(){const n=la(),t=da(n);if(Ie&&(Ie(),Ie=null),t){const s=await t.handler(e,t.params);typeof s=="function"&&(Ie=s)}else e.innerHTML=`
+(function(){const a=document.createElement("link").relList;if(a&&a.supports&&a.supports("modulepreload"))return;for(const s of document.querySelectorAll('link[rel="modulepreload"]'))t(s);new MutationObserver(s=>{for(const i of s)if(i.type==="childList")for(const p of i.addedNodes)p.tagName==="LINK"&&p.rel==="modulepreload"&&t(p)}).observe(document,{childList:!0,subtree:!0});function n(s){const i={};return s.integrity&&(i.integrity=s.integrity),s.referrerPolicy&&(i.referrerPolicy=s.referrerPolicy),s.crossOrigin==="use-credentials"?i.credentials="include":s.crossOrigin==="anonymous"?i.credentials="omit":i.credentials="same-origin",i}function t(s){if(s.ep)return;s.ep=!0;const i=n(s);fetch(s.href,i)}})();const Me={};let Ie=null;function X(e,a){Me[e]=a}function ca(){return(window.location.hash.slice(1)||"/").split("?")[0]}function la(e){if(Me[e])return{handler:Me[e],params:{}};for(const[a,n]of Object.entries(Me)){const t=a.split("/").filter(Boolean),s=e.split("/").filter(Boolean);if(t.length!==s.length)continue;const i={};let p=!0;for(let r=0;r<t.length;r++)if(t[r].startsWith(":"))i[t[r].slice(1)]=s[r];else if(t[r]!==s[r]){p=!1;break}if(p)return{handler:n,params:i}}return null}function da(e){async function a(){const n=ca(),t=la(n);if(Ie&&(Ie(),Ie=null),t){const s=await t.handler(e,t.params);typeof s=="function"&&(Ie=s)}else e.innerHTML=`
         <div class="container page-content">
           <div class="empty-state" style="min-height: 60vh;">
             <div class="empty-state-icon">🔍</div>
@@ -17,7 +17,7 @@
       <path d="M49 58 L45 58" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round"/>
     </g>
     <text x="75" y="82" font-family="Inter, sans-serif" font-weight="800" font-size="46" fill="${n}">Shop<tspan fill="${s}">Sathi</tspan> <tspan fill="#06B6D4">AI</tspan></text>
-  </svg>`}function ua(e=44){return`<svg width="${e}" height="${e}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ShopSathi icon">
+  </svg>`}function pa(e=44){return`<svg width="${e}" height="${e}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ShopSathi icon">
     <rect x="8" y="18" width="48" height="38" rx="10" fill="#2563EB"/>
     <path d="M20 18 C20 6, 44 6, 44 18" stroke="#2563EB" stroke-width="4" fill="none" stroke-linecap="round"/>
     <circle cx="32" cy="35" r="7" fill="white"/>
@@ -35,7 +35,7 @@
     <line x1="16" y1="24.5" x2="16" y2="23" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
     <line x1="10.5" y1="17.5" x2="9" y2="17.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
     <line x1="23" y1="17.5" x2="21.5" y2="17.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-  </svg>`}function Tt(e=24){return`<svg width="${e}" height="${e}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  </svg>`}function Rt(e=24){return`<svg width="${e}" height="${e}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
     <circle cx="12" cy="10" r="1.5" fill="currentColor" stroke="none"/>
     <circle cx="8" cy="10" r="1.5" fill="currentColor" stroke="none"/>
@@ -45,7 +45,7 @@
     <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
     <line x1="12" y1="19" x2="12" y2="23"/>
     <line x1="8" y1="23" x2="16" y2="23"/>
-  </svg>`}const Dt="shopsathi_cart",It="shopsathi_wishlist",ce="shopsathi_current_customer",Ae="shopsathi_auth_token",be="shopsathi_user",tt=new Set;function qe(e){try{return typeof localStorage<"u"?localStorage.getItem(e):null}catch{return null}}function fe(e,a){try{typeof localStorage<"u"&&localStorage.setItem(e,a)}catch{}}function Z(e){try{typeof localStorage<"u"&&localStorage.removeItem(e)}catch{}}function Mt(e){return tt.add(e),()=>tt.delete(e)}function we(e,a){tt.forEach(n=>n(e,a))}function oe(){return qe(Ae)||null}function ae(){try{const e=qe(ce)||qe(be);if(!e)return null;const a=JSON.parse(e);if(!a||!a.customer_id)return Z(ce),Z(be),null;const n=String(a.customer_id).trim().toUpperCase();return{...a,customer_id:n}}catch{return Z(ce),Z(be),null}}function K(){const e=ae();return!(!e||e.customer_id==="CUST105"||e.isGuest)}function He(){const e=ae();return!K()||!e?!1:(e.role||"").toLowerCase()==="admin"&&!!oe()}function ma(e,a){Z(be),e?fe(Ae,e):Z(Ae),a?fe(ce,JSON.stringify(a)):Z(ce),we("user-changed",a)}function va(e){Z(be),e?fe(ce,JSON.stringify(e)):(Z(ce),Z(Ae)),we("user-changed",e)}function wt(e){if(!e)return;const n={...ae()||{},...e};fe(ce,JSON.stringify(n)),we("user-changed",n)}function ga(){Z(Ae),Z(ce),Z(be),we("user-changed",null)}function ee(){try{return JSON.parse(qe(Dt))||[]}catch{return[]}}function Pe(e){fe(Dt,JSON.stringify(e)),we("cart-changed",e)}function pe(e){const n=(Array.isArray(e==null?void 0:e.items)?e.items:[]).map(t=>({product_id:t.product_id,name:t.name,price:t.unit_price,mrp:t.mrp||t.unit_price,brand:t.brand||"ShopSathi",category:t.category,image_url:t.image_url||null,stock:typeof t.available_stock=="number"?t.available_stock:99,quantity:t.quantity}));return Pe(n),n}function it(e){const a=ee().find(n=>n.product_id===e);return a?a.quantity:0}function Nt(e,a=1){const n=ee(),t=n.find(i=>i.product_id===e.product_id),s=typeof e.stock=="number"?e.stock:1/0;if(s<=0)return n;if(t){const i=Math.min(t.quantity+a,s);t.quantity=i,t.stock=typeof e.stock=="number"?e.stock:t.stock,t.image_url=e.image_url||t.image_url,t.brand=e.brand||t.brand,t.mrp=e.mrp||t.mrp}else n.push({product_id:e.product_id,name:e.name,price:e.price,mrp:e.mrp||e.price,brand:e.brand||"ShopSathi",category:e.category,description:e.description,image_url:e.image_url||null,stock:typeof e.stock=="number"?e.stock:99,quantity:Math.min(a,s)});return Pe(n),n}function St(e,a){let n=ee();if(a<=0)n=n.filter(t=>t.product_id!==e);else{const t=n.find(s=>s.product_id===e);if(t){const s=typeof t.stock=="number"?t.stock:1/0;t.quantity=Math.min(a,s)}}return Pe(n),n}function ha(e){const a=ee().filter(n=>n.product_id!==e);return Pe(a),a}function rt(){Pe([])}function ya(){return ee().reduce((e,a)=>e+a.quantity,0)}function Ht(){return ee().reduce((e,a)=>e+a.price*a.quantity,0)}function ke(){try{return JSON.parse(qe(It))||[]}catch{return[]}}function Ft(e){fe(It,JSON.stringify(e)),we("wishlist-changed",e)}function jt(e){return ke().some(a=>a.product_id===e)}function Bt(e){const a=ke(),n=a.findIndex(s=>s.product_id===e.product_id);let t=!1;return n>=0?a.splice(n,1):(a.push({product_id:e.product_id,name:e.name,price:e.price,mrp:e.mrp||e.price,brand:e.brand||"ShopSathi",category:e.category,rating:e.rating||4.4,review_count:e.review_count||0,stock:typeof e.stock=="number"?e.stock:0,returnable:e.returnable!==!1,image_url:e.image_url||null}),t=!0),Ft(a),{added:t,wishlist:a}}function $t(e){const a=ke().filter(n=>n.product_id!==e);return Ft(a),a}function ba(){return ke().length}const fa=[{label:"All Products",href:"#/products"},{label:"Electronics",href:"#/products?category=Electronics"},{label:"Fashion",href:"#/products?category=Fashion"},{label:"Footwear",href:"#/products?category=Footwear"},{label:"Home & Kitchen",href:"#/products?category=Home"},{label:"Beauty & Personal Care",href:"#/products?category=Beauty+%26+Personal+Care"},{label:"Sports & Fitness",href:"#/products?category=Sports+%26+Fitness"},{label:"Deals",href:"#/products?sort=discount_desc"},{label:"Best Sellers",href:"#/products?sort=rating_desc"},{label:"Track Order",href:"#/orders"}];function ka(){const e=document.createElement("div");e.className="header-shell";function a(){const i=K(),p=He(),r=ae(),o=i?`${p?'<a href="#/admin" class="btn btn-outline btn-sm header-admin-btn" title="Admin Dashboard">Admin</a>':""}<a href="#/profile" class="header-account-btn" title="Account (${Qe(r==null?void 0:r.name)})">
+  </svg>`}const Tt="shopsathi_cart",Dt="shopsathi_wishlist",ce="shopsathi_current_customer",Ae="shopsathi_auth_token",be="shopsathi_user",tt=new Set;function qe(e){try{return typeof localStorage<"u"?localStorage.getItem(e):null}catch{return null}}function fe(e,a){try{typeof localStorage<"u"&&localStorage.setItem(e,a)}catch{}}function Z(e){try{typeof localStorage<"u"&&localStorage.removeItem(e)}catch{}}function It(e){return tt.add(e),()=>tt.delete(e)}function we(e,a){tt.forEach(n=>n(e,a))}function oe(){return qe(Ae)||null}function ae(){try{const e=qe(ce)||qe(be);if(!e)return null;const a=JSON.parse(e);if(!a||!a.customer_id)return Z(ce),Z(be),null;const n=String(a.customer_id).trim().toUpperCase();return{...a,customer_id:n}}catch{return Z(ce),Z(be),null}}function K(){const e=ae();return!(!e||e.customer_id==="CUST105"||e.isGuest)}function He(){const e=ae();return!K()||!e?!1:(e.role||"").toLowerCase()==="admin"&&!!oe()}function ua(e,a){Z(be),e?fe(Ae,e):Z(Ae),a?fe(ce,JSON.stringify(a)):Z(ce),we("user-changed",a)}function ma(e){Z(be),e?fe(ce,JSON.stringify(e)):(Z(ce),Z(Ae)),we("user-changed",e)}function wt(e){if(!e)return;const n={...ae()||{},...e};fe(ce,JSON.stringify(n)),we("user-changed",n)}function va(){Z(Ae),Z(ce),Z(be),we("user-changed",null)}function ee(){try{return JSON.parse(qe(Tt))||[]}catch{return[]}}function Pe(e){fe(Tt,JSON.stringify(e)),we("cart-changed",e)}function pe(e){const n=(Array.isArray(e==null?void 0:e.items)?e.items:[]).map(t=>({product_id:t.product_id,name:t.name,price:t.unit_price,mrp:t.mrp||t.unit_price,brand:t.brand||"ShopSathi",category:t.category,image_url:t.image_url||null,stock:typeof t.available_stock=="number"?t.available_stock:99,quantity:t.quantity}));return Pe(n),n}function it(e){const a=ee().find(n=>n.product_id===e);return a?a.quantity:0}function Mt(e,a=1){const n=ee(),t=n.find(i=>i.product_id===e.product_id),s=typeof e.stock=="number"?e.stock:1/0;if(s<=0)return n;if(t){const i=Math.min(t.quantity+a,s);t.quantity=i,t.stock=typeof e.stock=="number"?e.stock:t.stock,t.image_url=e.image_url||t.image_url,t.brand=e.brand||t.brand,t.mrp=e.mrp||t.mrp}else n.push({product_id:e.product_id,name:e.name,price:e.price,mrp:e.mrp||e.price,brand:e.brand||"ShopSathi",category:e.category,description:e.description,image_url:e.image_url||null,stock:typeof e.stock=="number"?e.stock:99,quantity:Math.min(a,s)});return Pe(n),n}function St(e,a){let n=ee();if(a<=0)n=n.filter(t=>t.product_id!==e);else{const t=n.find(s=>s.product_id===e);if(t){const s=typeof t.stock=="number"?t.stock:1/0;t.quantity=Math.min(a,s)}}return Pe(n),n}function ga(e){const a=ee().filter(n=>n.product_id!==e);return Pe(a),a}function rt(){Pe([])}function ha(){return ee().reduce((e,a)=>e+a.quantity,0)}function Nt(){return ee().reduce((e,a)=>e+a.price*a.quantity,0)}function ke(){try{return JSON.parse(qe(Dt))||[]}catch{return[]}}function Ht(e){fe(Dt,JSON.stringify(e)),we("wishlist-changed",e)}function Ft(e){return ke().some(a=>a.product_id===e)}function jt(e){const a=ke(),n=a.findIndex(s=>s.product_id===e.product_id);let t=!1;return n>=0?a.splice(n,1):(a.push({product_id:e.product_id,name:e.name,price:e.price,mrp:e.mrp||e.price,brand:e.brand||"ShopSathi",category:e.category,rating:e.rating||4.4,review_count:e.review_count||0,stock:typeof e.stock=="number"?e.stock:0,returnable:e.returnable!==!1,image_url:e.image_url||null}),t=!0),Ht(a),{added:t,wishlist:a}}function $t(e){const a=ke().filter(n=>n.product_id!==e);return Ht(a),a}function ya(){return ke().length}const ba=[{label:"All Products",href:"#/products"},{label:"Electronics",href:"#/products?category=Electronics"},{label:"Fashion",href:"#/products?category=Fashion"},{label:"Footwear",href:"#/products?category=Footwear"},{label:"Home & Kitchen",href:"#/products?category=Home"},{label:"Beauty & Personal Care",href:"#/products?category=Beauty+%26+Personal+Care"},{label:"Sports & Fitness",href:"#/products?category=Sports+%26+Fitness"},{label:"Deals",href:"#/products?sort=discount_desc"},{label:"Best Sellers",href:"#/products?sort=rating_desc"},{label:"Track Order",href:"#/orders"}];function fa(){const e=document.createElement("div");e.className="header-shell";function a(){const i=K(),p=He(),r=ae(),o=i?`${p?'<a href="#/admin" class="btn btn-outline btn-sm header-admin-btn" title="Admin Dashboard">Admin</a>':""}<a href="#/profile" class="header-account-btn" title="Account (${Qe(r==null?void 0:r.name)})">
            <span class="account-avatar-sm">${((r==null?void 0:r.name)||"U").charAt(0).toUpperCase()}</span>
            <span class="account-label-text">${Qe(((r==null?void 0:r.name)||"Account").split(" ")[0])}</span>
          </a>`:'<a href="#/login" class="btn btn-outline btn-sm header-login-btn">Login</a>',m=i?`
@@ -88,7 +88,7 @@
         <div class="header-inner container">
           <a href="#/" class="header-logo" aria-label="ShopSathi AI Home">
             <span class="header-logo-full">${nt(150,"dark")}</span>
-            <span class="header-logo-compact">${ua(34)}</span>
+            <span class="header-logo-compact">${pa(34)}</span>
           </a>
 
           <!-- Global Search Bar -->
@@ -139,7 +139,7 @@
         <!-- Category Navigation Bar -->
         <nav class="category-subnav" aria-label="Store categories">
           <div class="container category-subnav-inner">
-            ${fa.map(g=>`
+            ${ba.map(g=>`
               <a href="${g.href}" class="subnav-link" data-href="${g.href}">${g.label}</a>
             `).join("")}
           </div>
@@ -176,7 +176,7 @@
           <span>Orders</span>
         </a>
       </nav>
-    `,n()}function n(){var E,T,b;t(),s();const i=e.querySelector("#header-search-form"),p=e.querySelector("#header-search-input"),r=e.querySelector("#header-search-clear"),u=window.location.hash,o=u.indexOf("?");if(o!==-1&&p){const O=new URLSearchParams(u.slice(o)).get("query")||"";O&&(p.value=O,r&&(r.style.display="flex"))}p==null||p.addEventListener("input",()=>{r&&(r.style.display=p.value?"flex":"none")}),r==null||r.addEventListener("click",()=>{p.value="",r.style.display="none",window.location.hash.startsWith("#/products")?window.location.hash="/products":p.focus()}),i==null||i.addEventListener("submit",C=>{C.preventDefault();const O=p.value.trim();O?window.location.hash=`/products?query=${encodeURIComponent(O)}`:window.location.hash="/products"}),(E=e.querySelector("#header-ai-search-btn"))==null||E.addEventListener("click",()=>{const C=p==null?void 0:p.value.trim();window.dispatchEvent(new CustomEvent("open-ai-panel",{detail:C?{mode:"chat",prefill:C}:{mode:"chat"}}))});const m=e.querySelector("#hamburger-btn"),g=e.querySelector("#mobile-nav");m==null||m.addEventListener("click",()=>{const C=m.getAttribute("aria-expanded")==="true";m.setAttribute("aria-expanded",String(!C)),m.classList.toggle("open"),g==null||g.classList.toggle("open")}),g==null||g.querySelectorAll("a").forEach(C=>{C.addEventListener("click",()=>{m==null||m.setAttribute("aria-expanded","false"),m==null||m.classList.remove("open"),g==null||g.classList.remove("open")})});const _=()=>{window.dispatchEvent(new CustomEvent("open-ai-panel")),m==null||m.setAttribute("aria-expanded","false"),m==null||m.classList.remove("open"),g==null||g.classList.remove("open")};(T=e.querySelector("#header-ai-btn"))==null||T.addEventListener("click",_),(b=e.querySelector("#mobile-ai-btn"))==null||b.addEventListener("click",_)}function t(){const i=ya(),p=e.querySelector("#header-cart-badge");p&&(p.textContent=String(i),p.style.display=i>0?"flex":"none");const r=ba(),u=e.querySelector("#header-wishlist-badge");u&&(u.textContent=String(r),u.style.display=r>0?"flex":"none")}function s(){const i=window.location.hash||"#/",p=i.slice(1).split("?")[0]||"/";e.querySelectorAll(".subnav-link").forEach(r=>{const u=r.getAttribute("data-href")||"";r.classList.toggle("active",i===u)}),e.querySelectorAll(".mb-nav-item").forEach(r=>{const u=r.getAttribute("data-mb");r.classList.toggle("active",p===u||u!=="/"&&p.startsWith(u))})}return a(),Mt(i=>{(i==="cart-changed"||i==="wishlist-changed")&&t(),i==="user-changed"&&a()}),window.addEventListener("hashchange",s),e}function Qe(e){return e?String(e).replace(/"/g,"&quot;").replace(/</g,"&lt;"):""}function wa(){const e=document.createElement("footer");return e.className="site-footer",e.innerHTML=`
+    `,n()}function n(){var A,T,$;t(),s();const i=e.querySelector("#header-search-form"),p=e.querySelector("#header-search-input"),r=e.querySelector("#header-search-clear"),u=window.location.hash,o=u.indexOf("?");if(o!==-1&&p){const R=new URLSearchParams(u.slice(o)).get("query")||"";R&&(p.value=R,r&&(r.style.display="flex"))}p==null||p.addEventListener("input",()=>{r&&(r.style.display=p.value?"flex":"none")}),r==null||r.addEventListener("click",()=>{p.value="",r.style.display="none",window.location.hash.startsWith("#/products")?window.location.hash="/products":p.focus()}),i==null||i.addEventListener("submit",L=>{L.preventDefault();const R=p.value.trim();R?window.location.hash=`/products?query=${encodeURIComponent(R)}`:window.location.hash="/products"}),(A=e.querySelector("#header-ai-search-btn"))==null||A.addEventListener("click",()=>{const L=p==null?void 0:p.value.trim();window.dispatchEvent(new CustomEvent("open-ai-panel",{detail:L?{mode:"chat",prefill:L}:{mode:"chat"}}))});const m=e.querySelector("#hamburger-btn"),g=e.querySelector("#mobile-nav");m==null||m.addEventListener("click",()=>{const L=m.getAttribute("aria-expanded")==="true";m.setAttribute("aria-expanded",String(!L)),m.classList.toggle("open"),g==null||g.classList.toggle("open")}),g==null||g.querySelectorAll("a").forEach(L=>{L.addEventListener("click",()=>{m==null||m.setAttribute("aria-expanded","false"),m==null||m.classList.remove("open"),g==null||g.classList.remove("open")})});const _=()=>{window.dispatchEvent(new CustomEvent("open-ai-panel")),m==null||m.setAttribute("aria-expanded","false"),m==null||m.classList.remove("open"),g==null||g.classList.remove("open")};(T=e.querySelector("#header-ai-btn"))==null||T.addEventListener("click",_),($=e.querySelector("#mobile-ai-btn"))==null||$.addEventListener("click",_)}function t(){const i=ha(),p=e.querySelector("#header-cart-badge");p&&(p.textContent=String(i),p.style.display=i>0?"flex":"none");const r=ya(),u=e.querySelector("#header-wishlist-badge");u&&(u.textContent=String(r),u.style.display=r>0?"flex":"none")}function s(){const i=window.location.hash||"#/",p=i.slice(1).split("?")[0]||"/";e.querySelectorAll(".subnav-link").forEach(r=>{const u=r.getAttribute("data-href")||"";r.classList.toggle("active",i===u)}),e.querySelectorAll(".mb-nav-item").forEach(r=>{const u=r.getAttribute("data-mb");r.classList.toggle("active",p===u||u!=="/"&&p.startsWith(u))})}return a(),It(i=>{(i==="cart-changed"||i==="wishlist-changed")&&t(),i==="user-changed"&&a()}),window.addEventListener("hashchange",s),e}function Qe(e){return e?String(e).replace(/"/g,"&quot;").replace(/</g,"&lt;"):""}function ka(){const e=document.createElement("footer");return e.className="site-footer",e.innerHTML=`
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
@@ -222,11 +222,11 @@
         <p>&copy; ${new Date().getFullYear()} ShopSathi AI — Smart Shopping. Better Choices. | B.Tech CSE Minor Project, MBM University, Jodhpur (Mahendra Gurjar &amp; Kailash)</p>
       </div>
     </div>
-  `,e}const Sa=typeof window<"u"&&window.__API_BASE__?window.__API_BASE__:typeof window<"u"&&window.location.port==="5173"?"/api":"";class Ye extends Error{constructor(a,n,t){super(a),this.status=n,this.data=t}}const at=new Map,$a=6e4;function Se(){at.clear()}let st={endpoint:null,durationMs:0,backendProcessMs:0,fromCache:!1};function xa(){return{...st}}const le="/static/images/fallback-product.svg";function Oe(e){return e||le}function se(e){return e?e==="Home"?"Home & Kitchen":e:""}async function q(e,a={}){const t=(a.method||"GET").toUpperCase()==="GET"&&e.startsWith("/products");if(t&&!a.bypassCache){const m=typeof performance<"u"?performance.now():Date.now(),g=at.get(e);if(g&&Date.now()-g.timestamp<$a){const _=typeof performance<"u"?performance.now():Date.now(),E=parseFloat((_-m).toFixed(3));return st={endpoint:e,durationMs:E,backendProcessMs:0,fromCache:!0},g.data}}const s=`${Sa}${e}`,i=ae(),p=oe(),r={"Content-Type":"application/json",...a.headers};p&&!r.Authorization&&(r.Authorization=`Bearer ${p}`),K()&&i&&i.customer_id&&!r["X-Customer-ID"]&&(r["X-Customer-ID"]=i.customer_id);const u={...a,headers:r};delete u.bypassCache;const o=typeof performance<"u"?performance.now():Date.now();try{const m=await fetch(s,u),g=await m.json().catch(()=>null),_=typeof performance<"u"?performance.now():Date.now(),E=Math.round((_-o)*100)/100,T=m.headers?m.headers.get("X-Process-Time"):null,b=T?parseFloat(T):0;if(st={endpoint:e,durationMs:E,backendProcessMs:b,fromCache:!1},!m.ok){let C=(g==null?void 0:g.detail)||(g==null?void 0:g.message)||"Request failed";throw Array.isArray(g==null?void 0:g.detail)&&g.detail.length>0&&(C=g.detail.map(O=>O.msg||O.message).join("; ")),new Ye(C,m.status,g)}return t&&g&&at.set(e,{data:g,timestamp:Date.now()}),g}catch(m){throw m instanceof Ye?m:new Ye("Network error. Please check your connection and try again.",0,null)}}async function _a({name:e,email:a,phone:n,password:t}){return q("/auth/register",{method:"POST",body:JSON.stringify({name:e,email:a,phone:n,password:t})})}async function xt({identifier:e,password:a}){return q("/auth/login",{method:"POST",body:JSON.stringify({identifier:e,password:a})})}async function Ca(){return q("/auth/logout",{method:"POST"})}async function La(){return q("/auth/me")}async function Ea({name:e,phone:a}){return q("/auth/me",{method:"PATCH",body:JSON.stringify({name:e,phone:a})})}async function Ee(){return q("/auth/addresses")}async function Ut(e){return q("/auth/addresses",{method:"POST",body:JSON.stringify(e)})}async function Aa(e,a){return q(`/auth/addresses/${e}`,{method:"PUT",body:JSON.stringify(a)})}async function qa(e){return q(`/auth/addresses/${e}`,{method:"DELETE"})}async function Gt(){return q("/cart")}async function Pa(e,a=1){return q("/cart/items",{method:"POST",body:JSON.stringify({product_id:e,quantity:a})})}async function _t(e,a){return q(`/cart/items/${e}`,{method:"PUT",body:JSON.stringify({quantity:a})})}async function Oa(e){return q(`/cart/items/${e}`,{method:"DELETE"})}async function Ra(){return q("/cart",{method:"DELETE"})}async function ot(e){return q("/cart/sync",{method:"POST",body:JSON.stringify({items:e})})}async function Ta(){return q("/products/categories")}async function ye(e={}){const a=new URLSearchParams;return e.query&&a.set("query",e.query),e.category&&a.set("category",e.category),e.subcategory&&a.set("subcategory",e.subcategory),e.brand&&a.set("brand",e.brand),e.minPrice!==null&&e.minPrice!==void 0&&e.minPrice!==""&&a.set("min_price",String(e.minPrice)),e.maxPrice!==null&&e.maxPrice!==void 0&&e.maxPrice!==""&&a.set("max_price",String(e.maxPrice)),e.minRating&&a.set("min_rating",String(e.minRating)),e.inStock===!0&&a.set("in_stock","true"),e.returnable===!0&&a.set("returnable","true"),e.featured===!0&&a.set("featured","true"),e.sort&&a.set("sort",e.sort),a.set("page",String(e.page||1)),a.set("limit",String(e.limit||16)),q(`/products/catalog?${a.toString()}`)}async function Da(e="",a=null,n=null){const t=new URLSearchParams;return e&&t.set("query",e),a&&t.set("max_price",a),n&&t.set("category",n),q(`/products/search?${t.toString()}`)}async function Ia(e){return q(`/products/${e}`)}async function Ma(e,a=4){return q(`/products/${e}/related?limit=${a}`)}async function Na(e){return Se(),q("/orders/checkout",{method:"POST",body:JSON.stringify(e)})}async function Fe(e=null){const a=e?`?customer_id=${e}`:"";return q(`/orders${a}`)}async function Re(e){return q(`/orders/${e}`)}async function zt(e){return Se(),q(`/orders/${e}/cancel`,{method:"POST"})}async function Ha(e){return q(`/customers/${e}/orders`)}async function Wt(e){return q(`/orders/${e}/return-eligibility`)}async function Vt(e,a){return q("/returns",{method:"POST",body:JSON.stringify({order_id:e,reason:a})})}async function Jt(e){return q(`/orders/${e}/refund`)}async function Kt({customerId:e,description:a,subject:n,category:t,priority:s,orderId:i}){return q("/support/tickets",{method:"POST",body:JSON.stringify({customer_id:e,description:a,subject:n||void 0,category:t||void 0,priority:s||"Medium",order_id:i||void 0})})}async function Xt(e){return q(`/support/tickets/${e}`)}async function Qt(e,a){return q(`/support/tickets/${e}/escalate`,{method:"POST",body:JSON.stringify({reason:a||void 0})})}async function te(e=10){return q(`/admin/dashboard?low_stock_threshold=${e}`)}async function Fa(){return q("/admin/categories")}async function ja(e={}){const a=new URLSearchParams;return e.query&&a.set("query",e.query),e.category&&a.set("category",e.category),e.lowStockOnly&&a.set("low_stock_only","true"),e.includeInactive!==void 0&&a.set("include_inactive",String(e.includeInactive)),a.set("page",String(e.page||1)),a.set("limit",String(e.limit||20)),q(`/admin/products?${a.toString()}`)}async function Ba(e){return Se(),q("/admin/products",{method:"POST",body:JSON.stringify(e)})}async function Ct(e,a){return Se(),q(`/admin/products/${e}`,{method:"PUT",body:JSON.stringify(a)})}async function Lt(e,a){return Se(),q(`/admin/products/${e}/stock`,{method:"PATCH",body:JSON.stringify({stock:Number(a)})})}async function Ua(e,a=!1){return Se(),q(`/admin/products/${e}?hard_delete=${a}`,{method:"DELETE"})}async function Ga(e={}){const a=new URLSearchParams;return e.query&&a.set("query",e.query),e.status&&e.status!=="ALL"&&a.set("status",e.status),e.paymentMethod&&e.paymentMethod!=="ALL"&&a.set("payment_method",e.paymentMethod),e.paymentStatus&&e.paymentStatus!=="ALL"&&a.set("payment_status",e.paymentStatus),e.dateFrom&&a.set("date_from",e.dateFrom),e.dateTo&&a.set("date_to",e.dateTo),a.set("page",String(e.page||1)),a.set("limit",String(e.limit||15)),q(`/admin/orders?${a.toString()}`)}async function za(e,a){return q(`/admin/orders/${e}/status`,{method:"PATCH",body:JSON.stringify(a)})}async function Ze(e,a,n=""){return q(`/admin/orders/${e}/payment`,{method:"PATCH",body:JSON.stringify({payment_status:a,note:n||void 0})})}async function Wa(){return q("/admin/payments/overview")}async function Va({channel:e="demo_upi",outcome:a="success",amount:n}){return q("/payments/demo/simulate",{method:"POST",body:JSON.stringify({channel:e,outcome:a,amount:n})})}async function Ja(e=""){const a=e?`?query=${encodeURIComponent(e)}`:"";return q(`/admin/customers${a}`)}async function Ka(e){return q(`/admin/customers/${e}/orders`)}async function Xa(e,a){return q(`/admin/customers/${e}/status`,{method:"PATCH",body:JSON.stringify({is_active:!!a})})}function Yt(){const e="shopsathi_ai_session_id";try{if(typeof localStorage<"u"){let a=localStorage.getItem(e);return a||(a=`anon-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`,localStorage.setItem(e,a)),a}}catch{}return"anon-session"}function he(){return{"X-AI-Session":Yt()}}async function Qa(){return q("/ai/status",{headers:he()})}async function Ya({message:e,conversationId:a=null,useGemini:n=!0}){return q("/ai/chat",{method:"POST",headers:he(),body:JSON.stringify({message:e,conversation_id:a||void 0,session_id:Yt(),use_gemini:n})})}async function Za(e={}){return q("/ai/recommendations",{method:"POST",headers:he(),body:JSON.stringify(e)})}async function es({productIds:e,preference:a=null,language:n="en"}){return q("/ai/compare",{method:"POST",headers:he(),body:JSON.stringify({product_ids:e,preference:a||void 0,language:n})})}async function ts(e,a=4){return q(`/ai/frequently-bought-together/${e}?limit=${a}`)}async function as(){return q("/ai/conversations",{headers:he()})}async function ss(e){return q(`/ai/conversations/${e}`,{headers:he()})}async function ns(e){return q(`/ai/conversations/${e}`,{method:"DELETE",headers:he()})}async function is(e){return q(`/products/${e}/view`,{method:"POST"})}async function rs(e=!0){return q(`/admin/ai/insights?use_gemini=${e}`)}async function os(){return q("/whatsapp/preferences")}async function cs(e){return q("/whatsapp/preferences",{method:"PATCH",body:JSON.stringify(e)})}async function ls(){return q("/whatsapp/verify-identity",{method:"POST"})}async function ds(){return q("/whatsapp/admin/overview")}async function ps(e){return q(`/whatsapp/admin/messages/${e}/retry`,{method:"POST"})}function l(e){return e==null||e===""?"":String(e).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}function U(e){return e==null||e===""?"":String(e).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}let ge=null;function us(){return ge||(ge=document.createElement("div"),ge.className="toast-container",ge.setAttribute("role","alert"),ge.setAttribute("aria-live","polite"),document.body.appendChild(ge)),ge}function $(e,a="info",n=4e3){const t=us(),s=document.createElement("div");s.className=`toast toast-${a}`;const i={success:"✓",error:"✕",warning:"⚠",info:"ℹ"};s.innerHTML=`
+  `,e}const wa=typeof window<"u"&&window.__API_BASE__?window.__API_BASE__:typeof window<"u"&&window.location.port==="5173"?"/api":"";class Ye extends Error{constructor(a,n,t){super(a),this.status=n,this.data=t}}const at=new Map,Sa=6e4;function Se(){at.clear()}let st={endpoint:null,durationMs:0,backendProcessMs:0,fromCache:!1};function $a(){return{...st}}const le="/static/images/fallback-product.svg";function Oe(e){return e||le}function se(e){return e?e==="Home"?"Home & Kitchen":e:""}async function q(e,a={}){const t=(a.method||"GET").toUpperCase()==="GET"&&e.startsWith("/products");if(t&&!a.bypassCache){const m=typeof performance<"u"?performance.now():Date.now(),g=at.get(e);if(g&&Date.now()-g.timestamp<Sa){const _=typeof performance<"u"?performance.now():Date.now(),A=parseFloat((_-m).toFixed(3));return st={endpoint:e,durationMs:A,backendProcessMs:0,fromCache:!0},g.data}}const s=`${wa}${e}`,i=ae(),p=oe(),r={"Content-Type":"application/json",...a.headers};p&&!r.Authorization&&(r.Authorization=`Bearer ${p}`),K()&&i&&i.customer_id&&!r["X-Customer-ID"]&&(r["X-Customer-ID"]=i.customer_id);const u={...a,headers:r};delete u.bypassCache;const o=typeof performance<"u"?performance.now():Date.now();try{const m=await fetch(s,u),g=await m.json().catch(()=>null),_=typeof performance<"u"?performance.now():Date.now(),A=Math.round((_-o)*100)/100,T=m.headers?m.headers.get("X-Process-Time"):null,$=T?parseFloat(T):0;if(st={endpoint:e,durationMs:A,backendProcessMs:$,fromCache:!1},!m.ok){let L=(g==null?void 0:g.detail)||(g==null?void 0:g.message)||"Request failed";throw Array.isArray(g==null?void 0:g.detail)&&g.detail.length>0&&(L=g.detail.map(R=>R.msg||R.message).join("; ")),new Ye(L,m.status,g)}return t&&g&&at.set(e,{data:g,timestamp:Date.now()}),g}catch(m){throw m instanceof Ye?m:new Ye("Network error. Please check your connection and try again.",0,null)}}async function xa({name:e,email:a,phone:n,password:t}){return q("/auth/register",{method:"POST",body:JSON.stringify({name:e,email:a,phone:n,password:t})})}async function _a({identifier:e,password:a}){return q("/auth/login",{method:"POST",body:JSON.stringify({identifier:e,password:a})})}async function Ca(){return q("/auth/logout",{method:"POST"})}async function La(){return q("/auth/me")}async function Ea({name:e,phone:a}){return q("/auth/me",{method:"PATCH",body:JSON.stringify({name:e,phone:a})})}async function Ee(){return q("/auth/addresses")}async function Bt(e){return q("/auth/addresses",{method:"POST",body:JSON.stringify(e)})}async function Aa(e,a){return q(`/auth/addresses/${e}`,{method:"PUT",body:JSON.stringify(a)})}async function qa(e){return q(`/auth/addresses/${e}`,{method:"DELETE"})}async function Ut(){return q("/cart")}async function Pa(e,a=1){return q("/cart/items",{method:"POST",body:JSON.stringify({product_id:e,quantity:a})})}async function xt(e,a){return q(`/cart/items/${e}`,{method:"PUT",body:JSON.stringify({quantity:a})})}async function Oa(e){return q(`/cart/items/${e}`,{method:"DELETE"})}async function Ra(){return q("/cart",{method:"DELETE"})}async function ot(e){return q("/cart/sync",{method:"POST",body:JSON.stringify({items:e})})}async function Ta(){return q("/products/categories")}async function ye(e={}){const a=new URLSearchParams;return e.query&&a.set("query",e.query),e.category&&a.set("category",e.category),e.subcategory&&a.set("subcategory",e.subcategory),e.brand&&a.set("brand",e.brand),e.minPrice!==null&&e.minPrice!==void 0&&e.minPrice!==""&&a.set("min_price",String(e.minPrice)),e.maxPrice!==null&&e.maxPrice!==void 0&&e.maxPrice!==""&&a.set("max_price",String(e.maxPrice)),e.minRating&&a.set("min_rating",String(e.minRating)),e.inStock===!0&&a.set("in_stock","true"),e.returnable===!0&&a.set("returnable","true"),e.featured===!0&&a.set("featured","true"),e.sort&&a.set("sort",e.sort),a.set("page",String(e.page||1)),a.set("limit",String(e.limit||16)),q(`/products/catalog?${a.toString()}`)}async function Da(e="",a=null,n=null){const t=new URLSearchParams;return e&&t.set("query",e),a&&t.set("max_price",a),n&&t.set("category",n),q(`/products/search?${t.toString()}`)}async function Ia(e){return q(`/products/${e}`)}async function Ma(e,a=4){return q(`/products/${e}/related?limit=${a}`)}async function Na(e){return Se(),q("/orders/checkout",{method:"POST",body:JSON.stringify(e)})}async function Fe(e=null){const a=e?`?customer_id=${e}`:"";return q(`/orders${a}`)}async function Re(e){return q(`/orders/${e}`)}async function Gt(e){return Se(),q(`/orders/${e}/cancel`,{method:"POST"})}async function Ha(e){return q(`/customers/${e}/orders`)}async function zt(e){return q(`/orders/${e}/return-eligibility`)}async function Wt(e,a){return q("/returns",{method:"POST",body:JSON.stringify({order_id:e,reason:a})})}async function Vt(e){return q(`/orders/${e}/refund`)}async function Jt({customerId:e,description:a,subject:n,category:t,priority:s,orderId:i}){return q("/support/tickets",{method:"POST",body:JSON.stringify({customer_id:e,description:a,subject:n||void 0,category:t||void 0,priority:s||"Medium",order_id:i||void 0})})}async function Kt(e){return q(`/support/tickets/${e}`)}async function Xt(e,a){return q(`/support/tickets/${e}/escalate`,{method:"POST",body:JSON.stringify({reason:a||void 0})})}async function te(e=10){return q(`/admin/dashboard?low_stock_threshold=${e}`)}async function Fa(){return q("/admin/categories")}async function ja(e={}){const a=new URLSearchParams;return e.query&&a.set("query",e.query),e.category&&a.set("category",e.category),e.lowStockOnly&&a.set("low_stock_only","true"),e.includeInactive!==void 0&&a.set("include_inactive",String(e.includeInactive)),a.set("page",String(e.page||1)),a.set("limit",String(e.limit||20)),q(`/admin/products?${a.toString()}`)}async function Ba(e){return Se(),q("/admin/products",{method:"POST",body:JSON.stringify(e)})}async function _t(e,a){return Se(),q(`/admin/products/${e}`,{method:"PUT",body:JSON.stringify(a)})}async function Ct(e,a){return Se(),q(`/admin/products/${e}/stock`,{method:"PATCH",body:JSON.stringify({stock:Number(a)})})}async function Ua(e,a=!1){return Se(),q(`/admin/products/${e}?hard_delete=${a}`,{method:"DELETE"})}async function Ga(e={}){const a=new URLSearchParams;return e.query&&a.set("query",e.query),e.status&&e.status!=="ALL"&&a.set("status",e.status),e.paymentMethod&&e.paymentMethod!=="ALL"&&a.set("payment_method",e.paymentMethod),e.paymentStatus&&e.paymentStatus!=="ALL"&&a.set("payment_status",e.paymentStatus),e.dateFrom&&a.set("date_from",e.dateFrom),e.dateTo&&a.set("date_to",e.dateTo),a.set("page",String(e.page||1)),a.set("limit",String(e.limit||15)),q(`/admin/orders?${a.toString()}`)}async function za(e,a){return q(`/admin/orders/${e}/status`,{method:"PATCH",body:JSON.stringify(a)})}async function Ze(e,a,n=""){return q(`/admin/orders/${e}/payment`,{method:"PATCH",body:JSON.stringify({payment_status:a,note:n||void 0})})}async function Wa(){return q("/admin/payments/overview")}async function Va({channel:e="demo_upi",outcome:a="success",amount:n}){return q("/payments/demo/simulate",{method:"POST",body:JSON.stringify({channel:e,outcome:a,amount:n})})}async function Ja(e=""){const a=e?`?query=${encodeURIComponent(e)}`:"";return q(`/admin/customers${a}`)}async function Ka(e){return q(`/admin/customers/${e}/orders`)}async function Xa(e,a){return q(`/admin/customers/${e}/status`,{method:"PATCH",body:JSON.stringify({is_active:!!a})})}function Qt(){const e="shopsathi_ai_session_id";try{if(typeof localStorage<"u"){let a=localStorage.getItem(e);return a||(a=`anon-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`,localStorage.setItem(e,a)),a}}catch{}return"anon-session"}function he(){return{"X-AI-Session":Qt()}}async function Qa(){return q("/ai/status",{headers:he()})}async function Ya({message:e,conversationId:a=null,useGemini:n=!0}){return q("/ai/chat",{method:"POST",headers:he(),body:JSON.stringify({message:e,conversation_id:a||void 0,session_id:Qt(),use_gemini:n})})}async function Za(e={}){return q("/ai/recommendations",{method:"POST",headers:he(),body:JSON.stringify(e)})}async function es({productIds:e,preference:a=null,language:n="en"}){return q("/ai/compare",{method:"POST",headers:he(),body:JSON.stringify({product_ids:e,preference:a||void 0,language:n})})}async function ts(e,a=4){return q(`/ai/frequently-bought-together/${e}?limit=${a}`)}async function as(){return q("/ai/conversations",{headers:he()})}async function ss(e){return q(`/ai/conversations/${e}`,{headers:he()})}async function ns(e){return q(`/ai/conversations/${e}`,{method:"DELETE",headers:he()})}async function is(e){return q(`/products/${e}/view`,{method:"POST"})}async function rs(e=!0){return q(`/admin/ai/insights?use_gemini=${e}`)}async function os(){return q("/whatsapp/preferences")}async function cs(e){return q("/whatsapp/preferences",{method:"PATCH",body:JSON.stringify(e)})}async function ls(){return q("/whatsapp/verify-identity",{method:"POST"})}async function ds(){return q("/whatsapp/admin/overview")}async function ps(e){return q(`/whatsapp/admin/messages/${e}/retry`,{method:"POST"})}function l(e){return e==null||e===""?"":String(e).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}function G(e){return e==null||e===""?"":String(e).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}let ge=null;function us(){return ge||(ge=document.createElement("div"),ge.className="toast-container",ge.setAttribute("role","alert"),ge.setAttribute("aria-live","polite"),document.body.appendChild(ge)),ge}function S(e,a="info",n=4e3){const t=us(),s=document.createElement("div");s.className=`toast toast-${a}`;const i={success:"✓",error:"✕",warning:"⚠",info:"ℹ"};s.innerHTML=`
     <span style="font-size: 1.1rem; flex-shrink: 0;">${i[a]||i.info}</span>
     <span style="flex: 1;">${e}</span>
     <button class="btn-ghost" style="padding: 2px 6px; font-size: 1.1rem; opacity: 0.6;" aria-label="Close">&times;</button>
-  `,s.querySelector("button").addEventListener("click",()=>Et(s)),t.appendChild(s);const p=setTimeout(()=>Et(s),n);s._timer=p}function Et(e){clearTimeout(e._timer),e.classList.add("toast-exit"),e.addEventListener("animationend",()=>e.remove())}function Zt(e,a){return!a||a<=e?0:Math.round((a-e)/a*100)}function je(e,a={}){const{badgeLabel:n=null}=a,t=e.stock>0,s=t&&e.stock<=10,i=Zt(e.price,e.mrp),p=jt(e.product_id),r=Oe(e.image_url),u=e.rating?Number(e.rating).toFixed(1):"4.4",o=e.review_count||0,m=JSON.stringify(e).replace(/'/g,"&#39;");return`
+  `,s.querySelector("button").addEventListener("click",()=>Lt(s)),t.appendChild(s);const p=setTimeout(()=>Lt(s),n);s._timer=p}function Lt(e){clearTimeout(e._timer),e.classList.add("toast-exit"),e.addEventListener("animationend",()=>e.remove())}function Yt(e,a){return!a||a<=e?0:Math.round((a-e)/a*100)}function je(e,a={}){const{badgeLabel:n=null}=a,t=e.stock>0,s=t&&e.stock<=10,i=Yt(e.price,e.mrp),p=Ft(e.product_id),r=Oe(e.image_url),u=e.rating?Number(e.rating).toFixed(1):"4.4",o=e.review_count||0,m=JSON.stringify(e).replace(/'/g,"&#39;");return`
     <article class="product-card card card-hover" data-id="${e.product_id}">
       <div class="product-image-wrap">
         <a href="#/products/${e.product_id}" class="product-image-link" aria-label="${l(e.name)}">
@@ -291,13 +291,13 @@
         </div>
       </div>
     </article>
-  `}async function Be(e,a=1){const n=it(e.product_id);if(typeof e.stock=="number"&&n+a>e.stock){const t=Math.max(0,e.stock-n);return $(t>0?`Only ${t} more unit(s) can be added (stock: ${e.stock})`:`Maximum available stock (${e.stock}) already in cart`,"warning"),!1}if(oe())try{const t=await Pa(e.product_id,a);return pe(t),!0}catch(t){return $(t.message||"Unable to add item to cart","error"),!1}return Nt(e,a),!0}function Ue(e){e&&(e.querySelectorAll(".add-to-cart-btn").forEach(a=>{a.addEventListener("click",async n=>{n.preventDefault(),n.stopPropagation();const t=JSON.parse(a.dataset.product);a.disabled=!0;const s=await Be(t,1);a.disabled=t.stock<=0,s&&$(`${t.name} added to cart`,"success")})}),e.querySelectorAll(".wishlist-heart-btn").forEach(a=>{a.addEventListener("click",n=>{n.preventDefault(),n.stopPropagation();const t=JSON.parse(a.dataset.product),{added:s}=Bt(t);a.classList.toggle("active",s);const i=a.querySelector("svg");i&&i.setAttribute("fill",s?"currentColor":"none"),$(s?`Saved ${t.name} to wishlist`:"Removed from wishlist","info")})}))}const ms=/\bORD\s*(\d{4})\b/i,vs=/\bTKT\s*([A-Z0-9]{4,8})\b/i,gs=/^(hi|hello|hey|namaste|namaskar|pranam|hola|greetings)\b/i,hs=/^(नमस्ते|नमस्कार|सुप्रभात|प्रणाम)/u,ys=/\b(thank\s*you|thanks|dhanyawad|dhanyavaad|shukriya|shukran)\b/i,bs=/(धन्यवाद|शुक्रिया)/u,fs=/\b(bye|goodbye|tata|see\s*you|alvida)\b/i,ks=/(अलविदा|बाय)/u,ws=/\b(help|madad|kya\s*kar\s*sakte|what\s*can\s*you\s*do|capabilities|who\s*are\s*you|kaun\s*ho)\b/i,Ss=/\bnoise\s*[- ]?cancell?ing\b/i,$s=/\b(cancel|cancellation|cancelled|canceling|radd|band\s*karo|rokna)\b/i,xs=/(रद्द|कैंसिल|रोकना)/u,_s=/\b(return|wapas|exchange|lautana|badalna)\b/i,Cs=/(वापस|लौटाना|रिटर्न|बदलना)/u,Ls=/\b(refund|paise|money\s*back|amount\s*back|paisa)\b/i,Es=/(रिफंड|पैसे|वापसी)/u,As=/\b(track|where|kaha|kahan|kidhar|status|delivery|kab\s*aayega|kab\s*deliver|kab\s*pahuchega)\b/i,qs=/(कहाँ|कहा|ट्रैक|स्थिति|पहुंचेगा|कब\s*आएगा|आर्डर)/u,Ps=/\b(human|agent|dispute|complain|complaint|shikayat|fraud|deduct|insan|madad|adhikari|baat\s*karni|customer\s*care|escalat)\b/i,Os=/(शिकायत|मदद)/u,Rs=/\b(policy|rule|rules|shartein|terms|return\s*policy|refund\s*policy|cancellation\s*policy)\b/i,Ts=/(?:under|below|less\s*than|within|₹|rs\.?)\s*(\d+)/i,Ds=/(\d+)\s*(?:rs|rupees|tak|se\s*kam)/i,Is=/\b(shoe|shoes|sneaker|footwear|running|headphone|headphones|earphone|earphones|shirt|shirts|cloth|clothes|fashion|watch|smartwatch|bottle|bottles|pillow|pillows|kettle|fryer|trimmer|serum|sunscreen|skincare|beauty|yoga|dumbbell|dumbbells|cricket|badminton|sports|fitness|keyboard|mouse|speaker|backpack|sunglasses|kurta|hoodie|jeans|product|products|item|items|find|search|under|below|budget|sasta|dikh|dikhao|batao|chahiye|joote|joota|kapde|kapda|botal|takiya|phone|phones|mobile|mobiles|best|available|popular)\b/i,Ms=/(जूते|कपड़े|कपड़े|बोतल|तकिया)/u,Ns=/(?:show|me|find|search|please|give|under|below|less than|within|rs\.?|₹|\d+|tak|se kam|kuch|achha|achhe|ache|batao|dikhao|chahiye|product|saman|best|available|top|popular)/gi;function Hs(e){return e?e.replace(/\bORD\s*(\d)(\d)(\d)(\d)\b/gi,"O R D $1 $2 $3 $4").replace(/\bORD\s*(\d{4})\b/gi,(a,n)=>`O R D ${n.split("").join(" ")}`).replace(/\bTKT\s*([A-Z0-9]+)\b/gi,(a,n)=>`T K T ${n.split("").join(" ")}`).replace(/\bRET\s*(\d+)\b/gi,(a,n)=>`R E T ${n.split("").join(" ")}`).replace(/\bREF\s*(\d+)\b/gi,(a,n)=>`R E F ${n.split("").join(" ")}`).replace(/₹\s*([0-9,]+)/g,"$1 rupees").replace(/rs\.?\s*([0-9,]+)/gi,"$1 rupees").replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/[*_#•`~>]/g,"").replace(/\s+/g," ").trim():""}async function At(e){const a=typeof performance<"u"?performance.now():Date.now();if(!e||typeof e!="string"||!e.trim())return{text:"Kripya apna sawaal ya Order ID likhein (jaise: *'Where is my order ORD1001?'* ya *'Running shoes under 2000'*).",diagnostics:{intentDetectionMs:.1,apiLatencyMs:0,backendProcessMs:0,fromCache:!1,totalResponseMs:.2}};const n=e.trim(),t=n.toLowerCase(),s=n.match(ms),i=s?`ORD${s[1]}`:null,p=n.match(vs),r=p?`TKT${p[1].toUpperCase()}`:null,u=gs.test(t)||hs.test(t)||ws.test(t),o=As.test(t)||qs.test(t),m=_s.test(t)||Cs.test(t),g=Ls.test(t)||Es.test(t),E=!Ss.test(t)&&($s.test(t)||xs.test(t)),T=Ps.test(t)||Os.test(t),b=ys.test(t)||bs.test(t),C=fs.test(t)||ks.test(t),O=Rs.test(t),I=Is.test(t)||Ms.test(t),d=(typeof performance<"u"?performance.now():Date.now())-a,h=d<.001?.001:parseFloat(d.toFixed(3));function c(v,R=[]){const x=(typeof performance<"u"?performance.now():Date.now())-a,f=x<.001?.001:parseFloat(x.toFixed(3)),F=xa();return{text:v,actions:R,diagnostics:{intentDetectionMs:h,apiLatencyMs:F.durationMs||0,backendProcessMs:F.backendProcessMs||0,fromCache:F.fromCache||!1,totalResponseMs:f}}}if(b&&!i&&!r&&!m&&!E&&!g)return c("Aapka swagat hai! (You're welcome!) 🙏 ShopSathi aapki sewa me hamesha hazir hai. Kya aapko kisi aur cheez me madad chahiye?",[{label:"📦 My Orders",url:"#/orders"},{label:"🛍️ Shop Products",url:"#/products"}]);if(C&&!i&&!r)return c("Alvida! ShopSathi use karne ke liye dhanyawad. Have a wonderful day ahead! 🙏",[{label:"🛍️ Return to Store",url:"#/"}]);if(O&&!i&&!r)return c(`📜 **ShopSathi Store Policies**:
+  `}async function Be(e,a=1){const n=it(e.product_id);if(typeof e.stock=="number"&&n+a>e.stock){const t=Math.max(0,e.stock-n);return S(t>0?`Only ${t} more unit(s) can be added (stock: ${e.stock})`:`Maximum available stock (${e.stock}) already in cart`,"warning"),!1}if(oe())try{const t=await Pa(e.product_id,a);return pe(t),!0}catch(t){return S(t.message||"Unable to add item to cart","error"),!1}return Mt(e,a),!0}function Ue(e){e&&(e.querySelectorAll(".add-to-cart-btn").forEach(a=>{a.addEventListener("click",async n=>{n.preventDefault(),n.stopPropagation();const t=JSON.parse(a.dataset.product);a.disabled=!0;const s=await Be(t,1);a.disabled=t.stock<=0,s&&S(`${t.name} added to cart`,"success")})}),e.querySelectorAll(".wishlist-heart-btn").forEach(a=>{a.addEventListener("click",n=>{n.preventDefault(),n.stopPropagation();const t=JSON.parse(a.dataset.product),{added:s}=jt(t);a.classList.toggle("active",s);const i=a.querySelector("svg");i&&i.setAttribute("fill",s?"currentColor":"none"),S(s?`Saved ${t.name} to wishlist`:"Removed from wishlist","info")})}))}const ms=/\bORD\s*(\d{4})\b/i,vs=/\bTKT\s*([A-Z0-9]{4,8})\b/i,gs=/^(hi|hello|hey|namaste|namaskar|pranam|hola|greetings)\b/i,hs=/^(नमस्ते|नमस्कार|सुप्रभात|प्रणाम)/u,ys=/\b(thank\s*you|thanks|dhanyawad|dhanyavaad|shukriya|shukran)\b/i,bs=/(धन्यवाद|शुक्रिया)/u,fs=/\b(bye|goodbye|tata|see\s*you|alvida)\b/i,ks=/(अलविदा|बाय)/u,ws=/\b(help|madad|kya\s*kar\s*sakte|what\s*can\s*you\s*do|capabilities|who\s*are\s*you|kaun\s*ho)\b/i,Ss=/\bnoise\s*[- ]?cancell?ing\b/i,$s=/\b(cancel|cancellation|cancelled|canceling|radd|band\s*karo|rokna)\b/i,xs=/(रद्द|कैंसिल|रोकना)/u,_s=/\b(return|wapas|exchange|lautana|badalna)\b/i,Cs=/(वापस|लौटाना|रिटर्न|बदलना)/u,Ls=/\b(refund|paise|money\s*back|amount\s*back|paisa)\b/i,Es=/(रिफंड|पैसे|वापसी)/u,As=/\b(track|where|kaha|kahan|kidhar|status|delivery|kab\s*aayega|kab\s*deliver|kab\s*pahuchega)\b/i,qs=/(कहाँ|कहा|ट्रैक|स्थिति|पहुंचेगा|कब\s*आएगा|आर्डर)/u,Ps=/\b(human|agent|dispute|complain|complaint|shikayat|fraud|deduct|insan|madad|adhikari|baat\s*karni|customer\s*care|escalat)\b/i,Os=/(शिकायत|मदद)/u,Rs=/\b(policy|rule|rules|shartein|terms|return\s*policy|refund\s*policy|cancellation\s*policy)\b/i,Ts=/(?:under|below|less\s*than|within|₹|rs\.?)\s*(\d+)/i,Ds=/(\d+)\s*(?:rs|rupees|tak|se\s*kam)/i,Is=/\b(shoe|shoes|sneaker|footwear|running|headphone|headphones|earphone|earphones|shirt|shirts|cloth|clothes|fashion|watch|smartwatch|bottle|bottles|pillow|pillows|kettle|fryer|trimmer|serum|sunscreen|skincare|beauty|yoga|dumbbell|dumbbells|cricket|badminton|sports|fitness|keyboard|mouse|speaker|backpack|sunglasses|kurta|hoodie|jeans|product|products|item|items|find|search|under|below|budget|sasta|dikh|dikhao|batao|chahiye|joote|joota|kapde|kapda|botal|takiya|phone|phones|mobile|mobiles|best|available|popular)\b/i,Ms=/(जूते|कपड़े|कपड़े|बोतल|तकिया)/u,Ns=/(?:show|me|find|search|please|give|under|below|less than|within|rs\.?|₹|\d+|tak|se kam|kuch|achha|achhe|ache|batao|dikhao|chahiye|product|saman|best|available|top|popular)/gi;function Hs(e){return e?e.replace(/\bORD\s*(\d)(\d)(\d)(\d)\b/gi,"O R D $1 $2 $3 $4").replace(/\bORD\s*(\d{4})\b/gi,(a,n)=>`O R D ${n.split("").join(" ")}`).replace(/\bTKT\s*([A-Z0-9]+)\b/gi,(a,n)=>`T K T ${n.split("").join(" ")}`).replace(/\bRET\s*(\d+)\b/gi,(a,n)=>`R E T ${n.split("").join(" ")}`).replace(/\bREF\s*(\d+)\b/gi,(a,n)=>`R E F ${n.split("").join(" ")}`).replace(/₹\s*([0-9,]+)/g,"$1 rupees").replace(/rs\.?\s*([0-9,]+)/gi,"$1 rupees").replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/[*_#•`~>]/g,"").replace(/\s+/g," ").trim():""}async function Et(e){const a=typeof performance<"u"?performance.now():Date.now();if(!e||typeof e!="string"||!e.trim())return{text:"Kripya apna sawaal ya Order ID likhein (jaise: *'Where is my order ORD1001?'* ya *'Running shoes under 2000'*).",diagnostics:{intentDetectionMs:.1,apiLatencyMs:0,backendProcessMs:0,fromCache:!1,totalResponseMs:.2}};const n=e.trim(),t=n.toLowerCase(),s=n.match(ms),i=s?`ORD${s[1]}`:null,p=n.match(vs),r=p?`TKT${p[1].toUpperCase()}`:null,u=gs.test(t)||hs.test(t)||ws.test(t),o=As.test(t)||qs.test(t),m=_s.test(t)||Cs.test(t),g=Ls.test(t)||Es.test(t),A=!Ss.test(t)&&($s.test(t)||xs.test(t)),T=Ps.test(t)||Os.test(t),$=ys.test(t)||bs.test(t),L=fs.test(t)||ks.test(t),R=Rs.test(t),F=Is.test(t)||Ms.test(t),d=(typeof performance<"u"?performance.now():Date.now())-a,h=d<.001?.001:parseFloat(d.toFixed(3));function c(v,O=[]){const x=(typeof performance<"u"?performance.now():Date.now())-a,b=x<.001?.001:parseFloat(x.toFixed(3)),H=$a();return{text:v,actions:O,diagnostics:{intentDetectionMs:h,apiLatencyMs:H.durationMs||0,backendProcessMs:H.backendProcessMs||0,fromCache:H.fromCache||!1,totalResponseMs:b}}}if($&&!i&&!r&&!m&&!A&&!g)return c("Aapka swagat hai! (You're welcome!) 🙏 ShopSathi aapki sewa me hamesha hazir hai. Kya aapko kisi aur cheez me madad chahiye?",[{label:"📦 My Orders",url:"#/orders"},{label:"🛍️ Shop Products",url:"#/products"}]);if(L&&!i&&!r)return c("Alvida! ShopSathi use karne ke liye dhanyawad. Have a wonderful day ahead! 🙏",[{label:"🛍️ Return to Store",url:"#/"}]);if(R&&!i&&!r)return c(`📜 **ShopSathi Store Policies**:
 
 • **Return Window**: 7 days from the delivery date for eligible categories.
 • **Condition**: Product must be unused with original packaging and tags intact.
 • **Non-Returnable Items**: Water bottles, pillows, and personal hygiene items.
 • **Refund Timeline**: 3-5 working days directly to source payment account upon QC verification.
-• **Cancellation**: Orders in *Processing* or *Confirmed* state can be cancelled instantly with full refund.`,[{label:"↩️ Returns Page",url:"#/returns"},{label:"📦 View Orders",url:"#/orders"}]);if(u&&!i&&!r&&!m&&!E&&!g){const v=ae(),R=K()&&v&&v.name?` **${v.name}**`:"";return c(`Namaste${R}! Main ShopSathi AI Assistant hoon. 🙏
+• **Cancellation**: Orders in *Processing* or *Confirmed* state can be cancelled instantly with full refund.`,[{label:"↩️ Returns Page",url:"#/returns"},{label:"📦 View Orders",url:"#/orders"}]);if(u&&!i&&!r&&!m&&!A&&!g){const v=ae(),O=K()&&v&&v.name?` **${v.name}**`:"";return c(`Namaste${O}! Main ShopSathi AI Assistant hoon. 🙏
 
 Main aapki in sabhi cheezon me madad kar sakta hoon:
 • **Order Track**: *'Where is my order ORD1001?'* ya *'ORD1001 kaha hai?'*
@@ -306,9 +306,9 @@ Main aapki in sabhi cheezon me madad kar sakta hoon:
 • **Order Cancellation**: *'Cancel order ORD1005'*
 • **Product Search**: *'Running shoes under 2000'* ya *'Noise cancelling headphones'*
 • **Ticket Status**: *'Check ticket TKT9001'*
-• **Human Escalation**: *'Payment issue, talk to human agent'*`,[{label:"📦 Track ORD1001",url:"#/orders/ORD1001"},{label:"👟 Shoes under ₹2000",url:"#/products?category=Footwear"},{label:"🎫 Support Center",url:"#/support"}])}const y=i||r||o||m||g||E||t.includes("ticket");if(!K()&&y&&!I)return c(`🔒 **Login Required**
+• **Human Escalation**: *'Payment issue, talk to human agent'*`,[{label:"📦 Track ORD1001",url:"#/orders/ORD1001"},{label:"👟 Shoes under ₹2000",url:"#/products?category=Footwear"},{label:"🎫 Support Center",url:"#/support"}])}const y=i||r||o||m||g||A||t.includes("ticket");if(!K()&&y&&!F)return c(`🔒 **Login Required**
 
-Apne orders, returns, refunds ya support tickets access karne ke liye kripya login karein.`,[{label:"🔑 Login to continue",url:"#/login?redirect=/orders"}]);if(r&&(o||t.includes("ticket")||t.includes("check")||t.includes("status")||t.includes("kya hai")||t.includes("detail")))try{const v=await Xt(r);return c(`🎫 **Support Ticket Details (${v.ticket_id})**
+Apne orders, returns, refunds ya support tickets access karne ke liye kripya login karein.`,[{label:"🔑 Login to continue",url:"#/login?redirect=/orders"}]);if(r&&(o||t.includes("ticket")||t.includes("check")||t.includes("status")||t.includes("kya hai")||t.includes("detail")))try{const v=await Kt(r);return c(`🎫 **Support Ticket Details (${v.ticket_id})**
 
 - **Category**: ${v.category||v.subject}
 - **Priority**: ${v.priority}
@@ -322,7 +322,7 @@ ${v.message||""}`,[{label:"View in Support Center",url:"#/support"}])}catch(v){r
 
 Please log in to view ticket details.`,[{label:"Login to continue",url:"#/login?redirect=/support"}]):v.status===403?c(`🔒 **Ticket Access Restricted**
 
-Aap sirf apne account ke create kiye hue support tickets dekh sakte hain.`):c(`Ticket **${r}** nahi mila. Kripya apna Ticket ID check karein ya [Support Center](#/support) me naya ticket banayein.`)}if(i&&o&&!m&&!g&&!E)try{const v=await Re(i);return c(`Aapka order **${v.order_id}** (${v.product_name}) filhaal **${v.status}** hai.
+Aap sirf apne account ke create kiye hue support tickets dekh sakte hain.`):c(`Ticket **${r}** nahi mila. Kripya apna Ticket ID check karein ya [Support Center](#/support) me naya ticket banayein.`)}if(i&&o&&!m&&!g&&!A)try{const v=await Re(i);return c(`Aapka order **${v.order_id}** (${v.product_name}) filhaal **${v.status}** hai.
 
 📅 Expected Delivery: **${v.expected_delivery||"Soon"}**
 💰 Amount: ₹${v.amount.toLocaleString("en-IN")}
@@ -330,18 +330,18 @@ Aap sirf apne account ke create kiye hue support tickets dekh sakte hain.`):c(`T
 
 Please log in to access your order information.`,[{label:"Login to continue",url:"#/login"}]):v.status===403?c(`🔒 **Order Access Restricted**
 
-You can only view orders associated with your account.`):c(`Order **${i}** nahi mila. Kripya apna Order ID check karein.`)}if(i&&m)try{const v=await Wt(i);if(v.eligible){const R=n.replace(new RegExp(`.*${i}`,"i"),"").replace(/(?:return|wapas|exchange|karna|hai|please|karo|chahiye|de do|reason|size)/gi,"").trim()||"Size issue / Not as expected",H=await Vt(i,R);return c(`✅ Order **${i}** return ke liye eligible hai!
+You can only view orders associated with your account.`):c(`Order **${i}** nahi mila. Kripya apna Order ID check karein.`)}if(i&&m)try{const v=await zt(i);if(v.eligible){const O=n.replace(new RegExp(`.*${i}`,"i"),"").replace(/(?:return|wapas|exchange|karna|hai|please|karo|chahiye|de do|reason|size)/gi,"").trim()||"Size issue / Not as expected",N=await Wt(i,O);return c(`✅ Order **${i}** return ke liye eligible hai!
 
 Maine aapka Return Request submit kar diya hai:
-🆔 **Return ID: ${H.return_id}**
-📝 **Reason**: ${R}
+🆔 **Return ID: ${N.return_id}**
+📝 **Reason**: ${O}
 🚚 Pickup agle 24-48 ghanto me schedule ho jayega.`,[{label:"Check Returns & Refunds",url:`#/returns?order=${i}`}])}else return c(`⚠️ Order **${i}** return ke liye eligible nahi hai.
 
 **Reason**: ${v.reason}`,[{label:"View Return Policy",url:"#/returns"}])}catch(v){return v.status===401?c(`🔒 **Login Required**
 
 Please log in to request returns.`,[{label:"Login to continue",url:"#/login"}]):v.status===403?c(`🔒 **Order Access Restricted**
 
-You can only return orders associated with your account.`):c(`Return check failed: ${v.message}`)}if(i&&g)try{const v=await Jt(i);return c(`💰 **Refund Status for ${i}**
+You can only return orders associated with your account.`):c(`Return check failed: ${v.message}`)}if(i&&g)try{const v=await Vt(i);return c(`💰 **Refund Status for ${i}**
 
 - Refund ID: **${v.refund_id}**
 - Amount: **₹${v.amount.toLocaleString("en-IN")}**
@@ -352,22 +352,22 @@ ${v.message}`,[{label:"View Refund Details",url:`#/returns?order=${i}&action=ref
 
 Please log in to check refund status.`,[{label:"Login to continue",url:"#/login"}]):v.status===403?c(`🔒 **Order Access Restricted**
 
-You can only check refunds for orders associated with your account.`):c(`Order **${i}** ke liye refund details: ${v.message}`)}if(i&&E)try{const v=await zt(i);return c(`❌ ${v.message}
+You can only check refunds for orders associated with your account.`):c(`Order **${i}** ke liye refund details: ${v.message}`)}if(i&&A)try{const v=await Gt(i);return c(`❌ ${v.message}
 
 Agar payment ho chuka tha toh 3-5 working days me aapke source account me refund aa jayega.`,[{label:"View Order Status",url:`#/orders/${i}`}])}catch(v){return v.status===401?c(`🔒 **Login Required**
 
 Please log in to cancel orders.`,[{label:"Login to continue",url:"#/login"}]):v.status===403?c(`🔒 **Order Access Restricted**
 
-You can only cancel orders associated with your account.`):c(`Order **${i}** cancel nahi ho saka: ${v.message}`)}if(!i&&!r){if(o&&(t.includes("order")||t.includes("parcel")||t.includes("package")||t.includes("saman")||t.includes("shipment")))return c("Aapko kaunsa order track karna hai? Kripya apna **Order ID** batayein (jaise **ORD1001**), ya [My Orders](#/orders) page par apna order select karein.",[{label:"📦 Open My Orders",url:"#/orders"}]);if(m)return c("Aapko kaunsa product return karna hai? Kripya apna **Order ID** batayein (jaise **ORD1003**), ya [Returns & Refunds](#/returns) page par return initiate karein.",[{label:"↩️ Open Returns Page",url:"#/returns"}]);if(E)return c("Aap kaunsa order cancel karna chahte hain? Kripya apna **Order ID** batayein (jaise **ORD1005**). Dhyan rahe sirf **Processing** aur **Confirmed** orders hi cancel ho sakte hain.",[{label:"📦 View Orders to Cancel",url:"#/orders"}]);if(g)return c("Refund status check karne ke liye kripya apna **Order ID** batayein (jaise **ORD1004**), ya [Returns & Refunds](#/returns) page par refund status check karein.",[{label:"💰 Check Refunds",url:"#/returns?action=refund"}]);if(t.includes("ticket status")||t.includes("check ticket")||t.includes("ticket check")||t.includes("mera ticket"))return c("Kripya apna **Ticket ID** batayein (jaise **TKT9001**), ya [Support Center](#/support) page par apne active tickets dekhein.",[{label:"🎫 Open Support Center",url:"#/support"}])}if((I||t.includes("batao")||t.includes("chahiye")||t.includes("dikhao")||t.includes("sasta")||t.includes("price")||t.includes("cost")||t.includes("range")||t.includes("best")||t.includes("popular"))&&!m&&!E&&!g&&!r){const v=n.match(Ts)||n.match(Ds),R=v?parseFloat(v[1]):null;let H=null;t.includes("shoe")||t.includes("footwear")||t.includes("sneaker")||t.includes("running")||t.includes("joote")||t.includes("joota")||t.includes("जूते")?H="Footwear":t.includes("headphone")||t.includes("earphone")||t.includes("audio")||t.includes("watch")||t.includes("smartwatch")||t.includes("electronics")||t.includes("gadget")||t.includes("ghadi")||t.includes("घड़ी")||t.includes("phone")||t.includes("mobile")?H="Electronics":t.includes("shirt")||t.includes("cloth")||t.includes("clothes")||t.includes("fashion")||t.includes("apparel")||t.includes("casual")||t.includes("kapde")||t.includes("tshirt")||t.includes("kurta")||t.includes("कपड़े")||t.includes("कपड़े")?H="Fashion":t.includes("bottle")||t.includes("pillow")||t.includes("foam")||t.includes("botal")||t.includes("takiya")||t.includes("home")||t.includes("बोतल")||t.includes("तकिया")||t.includes("kettle")||t.includes("fryer")||t.includes("lamp")||t.includes("kitchen")?H="Home":t.includes("serum")||t.includes("sunscreen")||t.includes("face wash")||t.includes("trimmer")||t.includes("dryer")||t.includes("skincare")||t.includes("beauty")||t.includes("perfume")||t.includes("moisturizer")?H="Beauty & Personal Care":(t.includes("yoga")||t.includes("dumbbell")||t.includes("cricket")||t.includes("badminton")||t.includes("gym")||t.includes("fitness")||t.includes("sports")||t.includes("football")||t.includes("skipping"))&&(H="Sports & Fitness");const x=n.replace(Ns,"").trim();try{const f=await Da(x,R,H);if(f&&f.length>0){const F=f.slice(0,3).map(M=>`• **${M.name}** — ₹${M.price.toLocaleString("en-IN")} (*${M.category}*)`).join(`
+You can only cancel orders associated with your account.`):c(`Order **${i}** cancel nahi ho saka: ${v.message}`)}if(!i&&!r){if(o&&(t.includes("order")||t.includes("parcel")||t.includes("package")||t.includes("saman")||t.includes("shipment")))return c("Aapko kaunsa order track karna hai? Kripya apna **Order ID** batayein (jaise **ORD1001**), ya [My Orders](#/orders) page par apna order select karein.",[{label:"📦 Open My Orders",url:"#/orders"}]);if(m)return c("Aapko kaunsa product return karna hai? Kripya apna **Order ID** batayein (jaise **ORD1003**), ya [Returns & Refunds](#/returns) page par return initiate karein.",[{label:"↩️ Open Returns Page",url:"#/returns"}]);if(A)return c("Aap kaunsa order cancel karna chahte hain? Kripya apna **Order ID** batayein (jaise **ORD1005**). Dhyan rahe sirf **Processing** aur **Confirmed** orders hi cancel ho sakte hain.",[{label:"📦 View Orders to Cancel",url:"#/orders"}]);if(g)return c("Refund status check karne ke liye kripya apna **Order ID** batayein (jaise **ORD1004**), ya [Returns & Refunds](#/returns) page par refund status check karein.",[{label:"💰 Check Refunds",url:"#/returns?action=refund"}]);if(t.includes("ticket status")||t.includes("check ticket")||t.includes("ticket check")||t.includes("mera ticket"))return c("Kripya apna **Ticket ID** batayein (jaise **TKT9001**), ya [Support Center](#/support) page par apne active tickets dekhein.",[{label:"🎫 Open Support Center",url:"#/support"}])}if((F||t.includes("batao")||t.includes("chahiye")||t.includes("dikhao")||t.includes("sasta")||t.includes("price")||t.includes("cost")||t.includes("range")||t.includes("best")||t.includes("popular"))&&!m&&!A&&!g&&!r){const v=n.match(Ts)||n.match(Ds),O=v?parseFloat(v[1]):null;let N=null;t.includes("shoe")||t.includes("footwear")||t.includes("sneaker")||t.includes("running")||t.includes("joote")||t.includes("joota")||t.includes("जूते")?N="Footwear":t.includes("headphone")||t.includes("earphone")||t.includes("audio")||t.includes("watch")||t.includes("smartwatch")||t.includes("electronics")||t.includes("gadget")||t.includes("ghadi")||t.includes("घड़ी")||t.includes("phone")||t.includes("mobile")?N="Electronics":t.includes("shirt")||t.includes("cloth")||t.includes("clothes")||t.includes("fashion")||t.includes("apparel")||t.includes("casual")||t.includes("kapde")||t.includes("tshirt")||t.includes("kurta")||t.includes("कपड़े")||t.includes("कपड़े")?N="Fashion":t.includes("bottle")||t.includes("pillow")||t.includes("foam")||t.includes("botal")||t.includes("takiya")||t.includes("home")||t.includes("बोतल")||t.includes("तकिया")||t.includes("kettle")||t.includes("fryer")||t.includes("lamp")||t.includes("kitchen")?N="Home":t.includes("serum")||t.includes("sunscreen")||t.includes("face wash")||t.includes("trimmer")||t.includes("dryer")||t.includes("skincare")||t.includes("beauty")||t.includes("perfume")||t.includes("moisturizer")?N="Beauty & Personal Care":(t.includes("yoga")||t.includes("dumbbell")||t.includes("cricket")||t.includes("badminton")||t.includes("gym")||t.includes("fitness")||t.includes("sports")||t.includes("football")||t.includes("skipping"))&&(N="Sports & Fitness");const x=n.replace(Ns,"").trim();try{const b=await Da(x,O,N);if(b&&b.length>0){const H=b.slice(0,3).map(I=>`• **${I.name}** — ₹${I.price.toLocaleString("en-IN")} (*${I.category}*)`).join(`
 `);return c(`Here is what I found for you in our catalog:
 
-${F}`,[...f.slice(0,2).map(M=>({label:`View ${M.name.slice(0,20)}...`,url:`#/products/${M.product_id}`})),{label:"🛍️ All Products",url:"#/products"}])}else return c("Aapke search ke anusaar koi product nahi mila. Aap hamare catalog me **Shoes**, **Headphones**, **Smartwatches**, **Shirts**, ya **Memory Foam Pillows** search kar sakte hain.",[{label:"🛍️ Browse All Products",url:"#/products"}])}catch{}}if(T){const v=ae();if(!K()||!v||!v.customer_id)return c(`🔒 **Login Required**
+${H}`,[...b.slice(0,2).map(I=>({label:`View ${I.name.slice(0,20)}...`,url:`#/products/${I.product_id}`})),{label:"🛍️ All Products",url:"#/products"}])}else return c("Aapke search ke anusaar koi product nahi mila. Aap hamare catalog me **Shoes**, **Headphones**, **Smartwatches**, **Shirts**, ya **Memory Foam Pillows** search kar sakte hain.",[{label:"🛍️ Browse All Products",url:"#/products"}])}catch{}}if(T){const v=ae();if(!K()||!v||!v.customer_id)return c(`🔒 **Login Required**
 
-Support ticket create karne ya human agent se judne ke liye kripya login karein.`,[{label:"🔑 Login to continue",url:"#/login?redirect=/support"}]);try{const R=await Kt({customerId:v.customer_id,description:n,category:t.includes("payment")?"Payment Issue":t.includes("ship")||t.includes("delay")?"Shipping Delay":"General Support",priority:"High",orderId:i||void 0});return t.includes("human")||t.includes("agent")||t.includes("escalate")||t.includes("baat karni")||t.includes("insan")||t.includes("adhikari")?(await Qt(R.ticket_id,"Customer explicitly requested Tier 2 Human Support assistance."),c(`I understand your concern. I have created **Support Ticket ${R.ticket_id}** and escalated it directly to our **Tier 2 Human Support Manager**.
+Support ticket create karne ya human agent se judne ke liye kripya login karein.`,[{label:"🔑 Login to continue",url:"#/login?redirect=/support"}]);try{const O=await Jt({customerId:v.customer_id,description:n,category:t.includes("payment")?"Payment Issue":t.includes("ship")||t.includes("delay")?"Shipping Delay":"General Support",priority:"High",orderId:i||void 0});return t.includes("human")||t.includes("agent")||t.includes("escalate")||t.includes("baat karni")||t.includes("insan")||t.includes("adhikari")?(await Xt(O.ticket_id,"Customer explicitly requested Tier 2 Human Support assistance."),c(`I understand your concern. I have created **Support Ticket ${O.ticket_id}** and escalated it directly to our **Tier 2 Human Support Manager**.
 
-A human representative will review your issue and reach out shortly.`,[{label:`Check Ticket ${R.ticket_id}`,url:"#/support"}])):c(`I have created Support Ticket **${R.ticket_id}** for you with High priority.
+A human representative will review your issue and reach out shortly.`,[{label:`Check Ticket ${O.ticket_id}`,url:"#/support"}])):c(`I have created Support Ticket **${O.ticket_id}** for you with High priority.
 
-Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Support Center",url:"#/support"}])}catch(R){return c(`Ticket note: ${R.message}`)}}return c(`Main aapka sawaal samajh nahi paaya. Main ShopSathi AI Assistant hoon, aur main in cheezon me madad kar sakta hoon:
+Status: **${O.status}** (Assigned to: ${O.assigned_to})`,[{label:"View in Support Center",url:"#/support"}])}catch(O){return c(`Ticket note: ${O.message}`)}}return c(`Main aapka sawaal samajh nahi paaya. Main ShopSathi AI Assistant hoon, aur main in cheezon me madad kar sakta hoon:
 
 • **Order Track**: *'Where is my order ORD1001?'*
 • **Return Item**: *'ORD1003 return karna hai'*
@@ -378,7 +378,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
 • **Human Agent**: *'Talk to human support'*`,[{label:"📦 My Orders",url:"#/orders"},{label:"🛍️ Explore Catalog",url:"#/products"},{label:"🎫 Support Center",url:"#/support"}])}function Fs(){var gt,ht,yt,bt,ft;const e=document.createElement("div");e.className="ai-launcher-wrapper",e.innerHTML=`
     <!-- Floating Button -->
     <button class="ai-fab" id="ai-fab" aria-label="Ask ShopSathi AI">
-      <span class="ai-fab-icon">${Tt(24)}</span>
+      <span class="ai-fab-icon">${Rt(24)}</span>
       <span class="ai-fab-label">Ask ShopSathi</span>
     </button>
 
@@ -546,11 +546,11 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
         </div>
       </div>
     </div>
-  `;let a=!1,n=!1,t=!1,s=!1,i=!1,p=!1,r=!1,u="en-IN",o=null,m=typeof window<"u"?window.speechSynthesis:null;const g=e.querySelector("#ai-fab"),_=e.querySelector("#ai-menu"),E=e.querySelector("#ai-panel"),T=e.querySelector("#ai-voice-panel");function b(){a=n=t=!1,_.classList.remove("open"),E.classList.remove("open"),T.classList.remove("open"),g.classList.remove("active"),s&&_e(!0)}function C(){b(),a=!0,_.classList.add("open"),g.classList.add("active")}function O(){var S;b(),n=!0,E.classList.add("open"),g.classList.add("active"),(S=e.querySelector("#ai-chat-input"))==null||S.focus()}function I(){b(),t=!0,T.classList.add("open"),g.classList.add("active")}g.addEventListener("click",()=>{a||n||t?b():C()}),e.querySelector("#ai-menu-close").addEventListener("click",b),e.querySelector("#ai-panel-close").addEventListener("click",b),e.querySelector("#ai-voice-close").addEventListener("click",b),e.querySelector("#ai-open-chat").addEventListener("click",O),e.querySelector("#ai-open-voice").addEventListener("click",I),e.querySelector("#ai-panel-voice").addEventListener("click",I),e.querySelectorAll(".ai-menu-options + .ai-quick-actions .ai-chip").forEach(S=>{S.addEventListener("click",()=>{const w=S.dataset.action;b();const D={track:"#/orders",cancel:"#/orders",return:"#/returns",refund:"#/returns",search:"#/products",ticket:"#/support"};D[w]&&(window.location.hash=D[w])})});const N=e.querySelector("#ai-chat-input"),d=e.querySelector("#ai-chat-body"),h=e.querySelector("#ai-send-btn"),c=e.querySelector("#ai-history-drawer"),y=e.querySelector("#ai-compare-bar"),L=e.querySelector("#ai-compare-bar-text"),v=e.querySelector("#ai-engine-badge");let R=null,H=null,x=[];function f(){const S=ae(),w=K()&&(S!=null&&S.name)?`, <strong>${l(S.name.split(" ")[0])}</strong>`:"";d.innerHTML=`
+  `;let a=!1,n=!1,t=!1,s=!1,i=!1,p=!1,r=!1,u="en-IN",o=null,m=typeof window<"u"?window.speechSynthesis:null;const g=e.querySelector("#ai-fab"),_=e.querySelector("#ai-menu"),A=e.querySelector("#ai-panel"),T=e.querySelector("#ai-voice-panel");function $(){a=n=t=!1,_.classList.remove("open"),A.classList.remove("open"),T.classList.remove("open"),g.classList.remove("active"),s&&_e(!0)}function L(){$(),a=!0,_.classList.add("open"),g.classList.add("active")}function R(){var w;$(),n=!0,A.classList.add("open"),g.classList.add("active"),(w=e.querySelector("#ai-chat-input"))==null||w.focus()}function F(){$(),t=!0,T.classList.add("open"),g.classList.add("active")}g.addEventListener("click",()=>{a||n||t?$():L()}),e.querySelector("#ai-menu-close").addEventListener("click",$),e.querySelector("#ai-panel-close").addEventListener("click",$),e.querySelector("#ai-voice-close").addEventListener("click",$),e.querySelector("#ai-open-chat").addEventListener("click",R),e.querySelector("#ai-open-voice").addEventListener("click",F),e.querySelector("#ai-panel-voice").addEventListener("click",F),e.querySelectorAll(".ai-menu-options + .ai-quick-actions .ai-chip").forEach(w=>{w.addEventListener("click",()=>{const k=w.dataset.action;$();const D={track:"#/orders",cancel:"#/orders",return:"#/returns",refund:"#/returns",search:"#/products",ticket:"#/support"};D[k]&&(window.location.hash=D[k])})});const M=e.querySelector("#ai-chat-input"),d=e.querySelector("#ai-chat-body"),h=e.querySelector("#ai-send-btn"),c=e.querySelector("#ai-history-drawer"),y=e.querySelector("#ai-compare-bar"),C=e.querySelector("#ai-compare-bar-text"),v=e.querySelector("#ai-engine-badge");let O=null,N=null,x=[];function b(){const w=ae(),k=K()&&(w!=null&&w.name)?`, <strong>${l(w.name.split(" ")[0])}</strong>`:"";d.innerHTML=`
       <div class="ai-message ai-message-bot" id="ai-welcome-bubble">
         <div class="ai-avatar">${ve(24)}</div>
         <div class="ai-bubble">
-          <p>Namaste${w}! I'm <strong>ShopSathi AI</strong>, your smart shopping &amp; order assistant.</p>
+          <p>Namaste${k}! I'm <strong>ShopSathi AI</strong>, your smart shopping &amp; order assistant.</p>
           <p style="margin-top:6px;font-size:0.82rem;color:var(--color-text-secondary);">Ask in English, Hindi, or Hinglish for:</p>
           <ul style="margin-top:6px;padding-left:16px;font-size:0.82rem;line-height:1.55;">
             <li>Smart discovery: <em>"Running shoes under ₹3,000"</em> or <em>"Gift for brother"</em></li>
@@ -558,32 +558,32 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <li>Orders &amp; returns: <em>"Mera order ORD1001 kaha hai?"</em></li>
           </ul>
         </div>
-      </div>`}f(),Qa().then(S=>{v&&S&&(v.textContent=S.gemini_configured?`● Gemini (${S.model})`:"● Smart Grounded AI")}).catch(()=>{}),Mt(S=>{S==="user-changed"&&(R=null,x=[],F(),f(),c&&(c.style.display="none"))});function F(){if(!(!y||!L)){if(x.length===0){y.style.display="none";return}y.style.display="flex",L.textContent=x.length===1?`Selected ${x[0]} — pick 1 more to compare`:`Ready to compare: ${x.join(" vs ")}`}}function M(S){return!Array.isArray(S)||S.length===0?"":`
+      </div>`}b(),Qa().then(w=>{v&&w&&(v.textContent=w.gemini_configured?`● Gemini (${w.model})`:"● Smart Grounded AI")}).catch(()=>{}),It(w=>{w==="user-changed"&&(O=null,x=[],H(),b(),c&&(c.style.display="none"))});function H(){if(!(!y||!C)){if(x.length===0){y.style.display="none";return}y.style.display="flex",C.textContent=x.length===1?`Selected ${x[0]} — pick 1 more to compare`:`Ready to compare: ${x.join(" vs ")}`}}function I(w){return!Array.isArray(w)||w.length===0?"":`
       <div class="ai-rec-grid">
-        ${S.map(w=>{const D=JSON.stringify(w).replace(/'/g,"&#39;"),A=(w.stock||0)>0;return`
-            <div class="ai-rec-card" data-pid="${l(w.product_id)}">
-              <a href="#/products/${l(w.product_id)}" class="ai-rec-img-link">
-                <img src="${Oe(w.image_url)}" alt="${l(w.name)}" onerror="this.onerror=null;this.src='${le}';" />
+        ${w.map(k=>{const D=JSON.stringify(k).replace(/'/g,"&#39;"),E=(k.stock||0)>0;return`
+            <div class="ai-rec-card" data-pid="${l(k.product_id)}">
+              <a href="#/products/${l(k.product_id)}" class="ai-rec-img-link">
+                <img src="${Oe(k.image_url)}" alt="${l(k.name)}" onerror="this.onerror=null;this.src='${le}';" />
               </a>
               <div class="ai-rec-meta">
-                <a href="#/products/${l(w.product_id)}" class="ai-rec-title">${l(w.name)}</a>
+                <a href="#/products/${l(k.product_id)}" class="ai-rec-title">${l(k.name)}</a>
                 <div class="ai-rec-sub">
-                  <strong>₹${Number(w.price).toLocaleString("en-IN")}</strong>
-                  ${w.mrp>w.price?`<span class="ai-rec-mrp">₹${Number(w.mrp).toLocaleString("en-IN")}</span>`:""}
-                  <span class="ai-rec-rating">★ ${Number(w.rating||4.4).toFixed(1)}</span>
+                  <strong>₹${Number(k.price).toLocaleString("en-IN")}</strong>
+                  ${k.mrp>k.price?`<span class="ai-rec-mrp">₹${Number(k.mrp).toLocaleString("en-IN")}</span>`:""}
+                  <span class="ai-rec-rating">★ ${Number(k.rating||4.4).toFixed(1)}</span>
                 </div>
-                ${w.reason?`<div class="ai-rec-reason">${l(w.reason)}</div>`:""}
+                ${k.reason?`<div class="ai-rec-reason">${l(k.reason)}</div>`:""}
                 <div class="ai-rec-actions">
-                  <button type="button" class="btn btn-primary btn-sm ai-rec-add-btn" data-product='${D}' ${A?"":"disabled"}>
-                    ${A?"+ Cart":"Out"}
+                  <button type="button" class="btn btn-primary btn-sm ai-rec-add-btn" data-product='${D}' ${E?"":"disabled"}>
+                    ${E?"+ Cart":"Out"}
                   </button>
-                  <button type="button" class="btn btn-outline btn-sm ai-rec-compare-btn" data-pid="${l(w.product_id)}">
+                  <button type="button" class="btn btn-outline btn-sm ai-rec-compare-btn" data-pid="${l(k.product_id)}">
                     Compare
                   </button>
                 </div>
               </div>
             </div>`}).join("")}
-      </div>`}function k(S){if(!S||!Array.isArray(S.products)||S.products.length<2)return"";const w=S.products,D=(S.spec_keys||[]).slice(0,4);return`
+      </div>`}function f(w){if(!w||!Array.isArray(w.products)||w.products.length<2)return"";const k=w.products,D=(w.spec_keys||[]).slice(0,4);return`
       <div class="ai-compare-card">
         <div class="ai-compare-header">Product Comparison</div>
         <div class="ai-compare-table-wrap">
@@ -591,61 +591,61 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <thead>
               <tr>
                 <th>Spec</th>
-                ${w.map(A=>`<th><a href="#/products/${l(A.product_id)}">${l(A.name.slice(0,22))}</a></th>`).join("")}
+                ${k.map(E=>`<th><a href="#/products/${l(E.product_id)}">${l(E.name.slice(0,22))}</a></th>`).join("")}
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>Price</td>
-                ${w.map(A=>`<td><strong>₹${Number(A.price).toLocaleString("en-IN")}</strong>${A.discount_percent>0?` <span class="text-success">(${A.discount_percent}% off)</span>`:""}</td>`).join("")}
+                ${k.map(E=>`<td><strong>₹${Number(E.price).toLocaleString("en-IN")}</strong>${E.discount_percent>0?` <span class="text-success">(${E.discount_percent}% off)</span>`:""}</td>`).join("")}
               </tr>
               <tr>
                 <td>Rating</td>
-                ${w.map(A=>`<td>${A.rating!=null?`★ ${A.rating}`:"N/A"}</td>`).join("")}
+                ${k.map(E=>`<td>${E.rating!=null?`★ ${E.rating}`:"N/A"}</td>`).join("")}
               </tr>
               <tr>
                 <td>Stock</td>
-                ${w.map(A=>`<td>${A.in_stock?`${A.stock} left`:"Out of stock"}</td>`).join("")}
+                ${k.map(E=>`<td>${E.in_stock?`${E.stock} left`:"Out of stock"}</td>`).join("")}
               </tr>
               <tr>
                 <td>Brand</td>
-                ${w.map(A=>`<td>${l(A.brand||"Not specified")}</td>`).join("")}
+                ${k.map(E=>`<td>${l(E.brand||"Not specified")}</td>`).join("")}
               </tr>
-              ${D.map(A=>`
+              ${D.map(E=>`
                 <tr>
-                  <td>${l(A)}</td>
-                  ${w.map(B=>{var G;return`<td>${l(((G=B.specifications)==null?void 0:G[A])||"Not specified")}</td>`}).join("")}
+                  <td>${l(E)}</td>
+                  ${k.map(B=>{var U;return`<td>${l(((U=B.specifications)==null?void 0:U[E])||"Not specified")}</td>`}).join("")}
                 </tr>
               `).join("")}
             </tbody>
           </table>
         </div>
-      </div>`}function j(S){S.querySelectorAll(".ai-rec-add-btn").forEach(w=>{w.addEventListener("click",async()=>{const D=JSON.parse(w.dataset.product);w.disabled=!0;const A=await Be(D,1);w.disabled=(D.stock||0)<=0,A&&$(`${D.name} added to cart`,"success")})}),S.querySelectorAll(".ai-rec-compare-btn").forEach(w=>{w.addEventListener("click",()=>{const D=w.dataset.pid;x.includes(D)?x=x.filter(A=>A!==D):(x.length>=2&&x.shift(),x.push(D)),F()})})}function z({text:S,products:w=[],comparison:D=null,actions:A=[],usedGemini:B=!1,fallbackReason:G=null}){const re=document.createElement("div");re.className="ai-message ai-message-bot";const De=js(S),ia=M(w),ra=k(D),oa=A&&A.length>0?`<div class="ai-bubble-actions" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-          ${A.map(kt=>`<a href="${l(kt.url)}" class="btn btn-outline btn-sm" style="font-size:0.75rem;padding:4px 8px;">${l(kt.label)}</a>`).join("")}
-        </div>`:"",ca=B?'<div class="ai-source-note">Powered by Gemini (Catalog Grounded)</div>':G&&G!=="missing_api_key"?`<div class="ai-source-note">Grounded Catalog Fallback (${l(G)})</div>`:"";re.innerHTML=`
+      </div>`}function j(w){w.querySelectorAll(".ai-rec-add-btn").forEach(k=>{k.addEventListener("click",async()=>{const D=JSON.parse(k.dataset.product);k.disabled=!0;const E=await Be(D,1);k.disabled=(D.stock||0)<=0,E&&S(`${D.name} added to cart`,"success")})}),w.querySelectorAll(".ai-rec-compare-btn").forEach(k=>{k.addEventListener("click",()=>{const D=k.dataset.pid;x.includes(D)?x=x.filter(E=>E!==D):(x.length>=2&&x.shift(),x.push(D)),H()})})}function z({text:w,products:k=[],comparison:D=null,actions:E=[],usedGemini:B=!1,fallbackReason:U=null}){const re=document.createElement("div");re.className="ai-message ai-message-bot";const De=js(w),na=I(k),ia=f(D),ra=E&&E.length>0?`<div class="ai-bubble-actions" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${E.map(kt=>`<a href="${l(kt.url)}" class="btn btn-outline btn-sm" style="font-size:0.75rem;padding:4px 8px;">${l(kt.label)}</a>`).join("")}
+        </div>`:"",oa=B?'<div class="ai-source-note">Powered by Gemini (Catalog Grounded)</div>':U&&U!=="missing_api_key"?`<div class="ai-source-note">Grounded Catalog Fallback (${l(U)})</div>`:"";re.innerHTML=`
       <div class="ai-avatar">${ve(24)}</div>
       <div class="ai-bubble">
         ${De}
+        ${na}
         ${ia}
         ${ra}
         ${oa}
-        ${ca}
-      </div>`,d.appendChild(re),j(re),d.scrollTop=d.scrollHeight}async function Q(S){var B;if(!S||!S.trim())return;const w=S.trim();H=null;const D=document.createElement("div");D.className="ai-message ai-message-user",D.innerHTML=`<div class="ai-bubble">${l(w)}</div>`,d.appendChild(D),N.value="",d.scrollTop=d.scrollHeight;const A=document.createElement("div");A.className="ai-message ai-message-bot",A.innerHTML=`<div class="ai-avatar">${ve(24)}</div><div class="ai-bubble ai-typing"><span></span><span></span><span></span></div>`,d.appendChild(A),d.scrollTop=d.scrollHeight;try{const G=await Ya({message:w,conversationId:R});A.remove(),G.conversation_id&&(R=G.conversation_id),z({text:G.reply,products:G.products,comparison:G.comparison,actions:G.actions,usedGemini:G.used_gemini,fallbackReason:G.fallback_reason})}catch(G){if(G.status!==429&&G.status!==403)try{const De=await At(w);A.remove(),z({text:De.text,actions:De.actions,usedGemini:!1,fallbackReason:"offline_fallback"});return}catch{}A.remove(),H=w;const re=document.createElement("div");re.className="ai-message ai-message-bot",re.innerHTML=`
+      </div>`,d.appendChild(re),j(re),d.scrollTop=d.scrollHeight}async function Q(w){var B;if(!w||!w.trim())return;const k=w.trim();N=null;const D=document.createElement("div");D.className="ai-message ai-message-user",D.innerHTML=`<div class="ai-bubble">${l(k)}</div>`,d.appendChild(D),M.value="",d.scrollTop=d.scrollHeight;const E=document.createElement("div");E.className="ai-message ai-message-bot",E.innerHTML=`<div class="ai-avatar">${ve(24)}</div><div class="ai-bubble ai-typing"><span></span><span></span><span></span></div>`,d.appendChild(E),d.scrollTop=d.scrollHeight;try{const U=await Ya({message:k,conversationId:O});E.remove(),U.conversation_id&&(O=U.conversation_id),z({text:U.reply,products:U.products,comparison:U.comparison,actions:U.actions,usedGemini:U.used_gemini,fallbackReason:U.fallback_reason})}catch(U){if(U.status!==429&&U.status!==403)try{const De=await Et(k);E.remove(),z({text:De.text,actions:De.actions,usedGemini:!1,fallbackReason:"offline_fallback"});return}catch{}E.remove(),N=k;const re=document.createElement("div");re.className="ai-message ai-message-bot",re.innerHTML=`
         <div class="ai-avatar">${ve(24)}</div>
         <div class="ai-bubble" style="border-left:3px solid var(--color-error);">
-          <p>${l(G.message||"Sorry, I encountered an issue processing that.")}</p>
+          <p>${l(U.message||"Sorry, I encountered an issue processing that.")}</p>
           <div class="ai-retry-row" style="margin-top:8px;">
             <button type="button" class="btn btn-outline btn-sm ai-retry-btn">↻ Retry</button>
           </div>
-        </div>`,(B=re.querySelector(".ai-retry-btn"))==null||B.addEventListener("click",()=>{re.remove(),H&&Q(H)}),d.appendChild(re),d.scrollTop=d.scrollHeight}}(gt=e.querySelector("#ai-run-compare-btn"))==null||gt.addEventListener("click",async()=>{if(x.length<2){$("Select 2 products to compare","info");return}const S=[...x];x=[],F(),await Q(`Compare ${S.join(" vs ")}`)}),(ht=e.querySelector("#ai-clear-compare-btn"))==null||ht.addEventListener("click",()=>{x=[],F()}),(yt=e.querySelector("#ai-new-chat-btn"))==null||yt.addEventListener("click",()=>{R=null,x=[],F(),f(),c&&(c.style.display="none"),$("Started new conversation","info")}),(bt=e.querySelector("#ai-clear-chat-btn"))==null||bt.addEventListener("click",async()=>{const S=R;if(R=null,x=[],F(),f(),S)try{await ns(S)}catch{}c&&(c.style.display="none"),$("Conversation cleared","info")}),(ft=e.querySelector("#ai-history-btn"))==null||ft.addEventListener("click",async()=>{if(c){if(c.style.display!=="none"){c.style.display="none";return}c.style.display="block",c.innerHTML='<div class="text-xs text-secondary" style="padding:8px 12px;">Loading conversations...</div>';try{const S=await as();if(!S||S.length===0){c.innerHTML='<div class="text-xs text-secondary" style="padding:8px 12px;">No saved conversations yet.</div>';return}c.innerHTML=`
+        </div>`,(B=re.querySelector(".ai-retry-btn"))==null||B.addEventListener("click",()=>{re.remove(),N&&Q(N)}),d.appendChild(re),d.scrollTop=d.scrollHeight}}(gt=e.querySelector("#ai-run-compare-btn"))==null||gt.addEventListener("click",async()=>{if(x.length<2){S("Select 2 products to compare","info");return}const w=[...x];x=[],H(),await Q(`Compare ${w.join(" vs ")}`)}),(ht=e.querySelector("#ai-clear-compare-btn"))==null||ht.addEventListener("click",()=>{x=[],H()}),(yt=e.querySelector("#ai-new-chat-btn"))==null||yt.addEventListener("click",()=>{O=null,x=[],H(),b(),c&&(c.style.display="none"),S("Started new conversation","info")}),(bt=e.querySelector("#ai-clear-chat-btn"))==null||bt.addEventListener("click",async()=>{const w=O;if(O=null,x=[],H(),b(),w)try{await ns(w)}catch{}c&&(c.style.display="none"),S("Conversation cleared","info")}),(ft=e.querySelector("#ai-history-btn"))==null||ft.addEventListener("click",async()=>{if(c){if(c.style.display!=="none"){c.style.display="none";return}c.style.display="block",c.innerHTML='<div class="text-xs text-secondary" style="padding:8px 12px;">Loading conversations...</div>';try{const w=await as();if(!w||w.length===0){c.innerHTML='<div class="text-xs text-secondary" style="padding:8px 12px;">No saved conversations yet.</div>';return}c.innerHTML=`
         <div class="ai-history-list">
-          ${S.map(w=>`
-            <button type="button" class="ai-history-item" data-cid="${l(w.conversation_id)}">
-              <span>${l(w.title)}</span>
-              <span class="text-xs text-secondary">${w.message_count} msgs</span>
+          ${w.map(k=>`
+            <button type="button" class="ai-history-item" data-cid="${l(k.conversation_id)}">
+              <span>${l(k.title)}</span>
+              <span class="text-xs text-secondary">${k.message_count} msgs</span>
             </button>
           `).join("")}
-        </div>`,c.querySelectorAll(".ai-history-item").forEach(w=>{w.addEventListener("click",async()=>{const D=w.dataset.cid;try{const A=await ss(D);R=A.conversation_id,c.style.display="none",d.innerHTML="";for(const B of A.messages)if(B.role==="user"){const G=document.createElement("div");G.className="ai-message ai-message-user",G.innerHTML=`<div class="ai-bubble">${l(B.content)}</div>`,d.appendChild(G)}else z({text:B.content})}catch(A){$(A.message||"Unable to load conversation","error")}})})}catch{c.innerHTML='<div class="text-xs text-secondary" style="padding:8px 12px;">Unable to load history.</div>'}}}),h.addEventListener("click",()=>Q(N.value)),N.addEventListener("keydown",S=>{S.key==="Enter"&&Q(N.value)}),e.querySelectorAll(".ai-panel-chips .ai-chip").forEach(S=>{S.addEventListener("click",()=>Q(S.dataset.msg))});const P=e.querySelector("#voice-start-btn"),ue=e.querySelector("#voice-stop-btn"),We=e.querySelector("#voice-mute-btn"),lt=e.querySelector("#mute-label"),$e=e.querySelector("#voice-speaker-btn"),Ve=e.querySelector("#voice-active-controls"),ta=e.querySelector("#voice-status"),me=e.querySelector("#voice-hint"),dt=e.querySelector("#voice-state-badge"),Te=e.querySelector("#voice-ring"),pt=e.querySelector("#voice-transcript-box"),aa=e.querySelector("#voice-user-transcript"),sa=e.querySelector("#voice-agent-transcript"),V=e.querySelector("#lang-en"),J=e.querySelector("#lang-hi");let de=!1,Y=!1,ne=[];function Je(){m&&m.getVoices&&(ne=m.getVoices()||[])}m&&(Je(),typeof m.onvoiceschanged<"u"&&(m.onvoiceschanged=()=>Je()));function na(S){if((!ne||ne.length===0)&&Je(),!ne||ne.length===0)return null;const w=(S||"en-IN").toLowerCase(),D=w.split("-")[0];let A=ne.find(B=>B.lang&&B.lang.toLowerCase()===w);return A||(A=ne.find(B=>B.lang&&B.lang.toLowerCase().startsWith(D)),A)||D==="en"&&(A=ne.find(B=>B.lang&&(B.lang.includes("en-GB")||B.lang.includes("en-US"))),A)?A:ne.find(B=>B.default)||ne[0]||null}function ut(S){if(u=S,S==="hi-IN"?(J==null||J.classList.remove("btn-outline"),J==null||J.classList.add("btn-primary"),V==null||V.classList.remove("btn-primary"),V==null||V.classList.add("btn-outline"),me&&(me.textContent="हिंदी वॉइस इनपुट सक्रिय (hi-IN)")):(V==null||V.classList.remove("btn-outline"),V==null||V.classList.add("btn-primary"),J==null||J.classList.remove("btn-primary"),J==null||J.classList.add("btn-outline"),me&&(me.textContent="Supports English & Hinglish voice input (en-IN)")),o){const w=de;xe(),o.lang=u,w&&s&&!i&&!Y&&!r&&setTimeout(()=>ie(),100)}}V==null||V.addEventListener("click",()=>ut("en-IN")),J==null||J.addEventListener("click",()=>ut("hi-IN"));function W(S,w,D){const A={Ready:"badge-neutral",Connecting:"badge-warning",Connected:"badge-success",Listening:"badge-accent",Processing:"badge-primary",Speaking:"badge-success",Error:"badge-error",Ended:"badge-neutral"};dt.className=`badge ${A[S]||"badge-neutral"}`,dt.textContent=S,w&&(ta.textContent=w),D&&(me.textContent=D),Te.className="ai-voice-ring",S==="Connecting"||S==="Processing"?Te.classList.add("active"):S==="Listening"?Te.classList.add("listening"):S==="Speaking"&&Te.classList.add("speaking")}function ie(){if(!(!s||i||Y||r||de)&&!(!o&&(o=mt(),!o)))try{o.start()}catch{}}function xe(){if(o&&de)try{o.stop()}catch{}de=!1}async function Ke(S,w){if(sa.innerHTML=`<strong>ShopSathi:</strong> ${l(S)}`,p||!m){Y=!1,r=!1,s&&!i&&(W("Listening",p?"Speaker Muted (Text Displayed)":"Speech Output Unavailable","Listening for your voice..."),ie()),w&&w();return}m.cancel(),Y=!0,xe(),W("Speaking","ShopSathi is speaking...","Voice Agent Active • Synthesizing Speech");const D=Hs(S),A=new SpeechSynthesisUtterance(D);A.lang=u,A.rate=1,A.pitch=1;const B=na(u);B&&(A.voice=B),A.onend=()=>{Y=!1,r=!1,s&&!i&&(W("Listening","Listening for your voice...","Speak in English, Hindi, or Hinglish"),ie()),w&&w()},A.onerror=()=>{Y=!1,r=!1,s&&!i&&(W("Listening","Listening...","Tap mute or speak"),ie()),w&&w()},m.speak(A)}async function Xe(S){if(!S||!S.trim()||r)return;const w=typeof performance<"u"?performance.now():Date.now();r=!0,xe(),W("Processing","Processing with ShopSathi AI...","Executing API tools..."),aa.innerHTML=`<strong>You:</strong> "${l(S)}"`,pt.style.display="block";try{const D=await At(S),A=typeof performance<"u"?performance.now():Date.now(),B=Math.round(A-w);me&&D.diagnostics&&(me.textContent=`⚡ E2E Latency: ${B}ms (Intent: ${D.diagnostics.intentDetectionMs}ms | API: ${D.diagnostics.apiLatencyMs}ms)`),await Ke(D.text)}catch{r=!1,await Ke("Sorry, I encountered an issue processing that. Please try again.")}}function mt(){const S=typeof window<"u"?window.SpeechRecognition||window.webkitSpeechRecognition:null;if(!S)return W("Error","Speech Recognition Not Supported","Browser does not support Web Speech API. Please use Google Chrome or Microsoft Edge."),null;try{const w=new S;return w.continuous=!0,w.interimResults=!1,w.lang=u,w.onstart=()=>{de=!0,!Y&&!r&&W("Listening","Listening for your voice...","Speak in English, Hindi, or Hinglish")},w.onresult=D=>{if(!D.results||D.results.length===0)return;const A=D.results.length-1,B=D.results[A];if(!B||!B[0])return;const G=B[0].transcript;G&&G.trim()&&!r&&Xe(G.trim())},w.onerror=D=>{de=!1,D.error==="not-allowed"||D.error==="permission-denied"?(W("Error","Microphone Access Denied","Please allow microphone access in your browser settings (click the lock/mic icon in the address bar)."),_e(!1)):D.error==="audio-capture"?(W("Error","No Microphone Detected","No audio capture device found. Please connect a microphone."),_e(!1)):D.error==="network"?(W("Error","Network Error","Speech recognition requires an active internet connection."),_e(!1)):D.error==="no-speech"?s&&!i&&!r&&!Y&&(W("Listening","Listening for speech...","Please speak clearly into your microphone"),ie()):s&&!Y&&!r&&ie()},w.onend=()=>{de=!1,s&&!i&&!r&&!Y&&setTimeout(()=>ie(),150)},w}catch(w){return W("Error","Microphone Initialization Failed",w.message),null}}function vt(){if(s=!0,i=!1,r=!1,Y=!1,de=!1,pt.style.display="block",!(typeof window<"u"?window.SpeechRecognition||window.webkitSpeechRecognition:null)){s=!1,W("Error","Speech Recognition Not Supported","Browser does not support Web Speech API. Please use Google Chrome or Microsoft Edge.");return}if(P.style.display="none",Ve.style.display="flex",W("Connecting","Initializing Voice Agent...","Requesting microphone permission..."),o=mt(),!o){s=!1,Ve.style.display="none",P.style.display="inline-flex";return}Ke(u==="hi-IN"?"नमस्ते! शॉपसाथी वॉइस सपोर्ट में आपका स्वागत है। मैं आपकी क्या मदद कर सकता हूँ?":"Namaste! ShopSathi Voice Support is active. How can I help you today?",()=>{ie()})}function _e(S=!0){s=!1,r=!1,Y=!1,m&&m.cancel(),xe(),o=null,Ve.style.display="none",P.style.display="inline-flex",S&&W("Ended","Call ended","Tap Start Conversation to reconnect")}return P.addEventListener("click",vt),ue.addEventListener("click",()=>_e(!0)),We.addEventListener("click",()=>{i=!i,i?(lt.textContent="Unmute",We.classList.add("btn-danger"),xe(),W("Connected","Microphone Muted","Tap Unmute to speak")):(lt.textContent="Mute",We.classList.remove("btn-danger"),W("Listening","Listening...","Speak now"),ie())}),$e.addEventListener("click",()=>{p=!p,p?($e.innerHTML="🔇 Speaker Off",$e.classList.add("btn-warning"),m&&m.speaking&&m.cancel(),Y=!1,W("Listening","Speaker Muted","Audio responses will appear as text only"),ie()):($e.innerHTML="🔊 Speaker",$e.classList.remove("btn-warning"),W("Listening","Speaker Active","Listening for speech"))}),e.querySelectorAll(".voice-demo-chip").forEach(S=>{S.addEventListener("click",()=>{const w=S.dataset.speak;s?Xe(w):(vt(),setTimeout(()=>Xe(w),1500))})}),window.addEventListener("open-ai-panel",S=>{const w=(S==null?void 0:S.detail)||{};if(w.mode==="voice"){I();return}if(w.mode==="chat"){O(),w.prefill&&N&&(N.value=`Tell me about ${w.prefill}`,N.focus());return}n||t||C()}),e}function js(e){return e?e.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/\n\n/g,"<br><br>").replace(/\n/g,"<br>"):""}async function Bs(e){var n,t;e.innerHTML=`
+        </div>`,c.querySelectorAll(".ai-history-item").forEach(k=>{k.addEventListener("click",async()=>{const D=k.dataset.cid;try{const E=await ss(D);O=E.conversation_id,c.style.display="none",d.innerHTML="";for(const B of E.messages)if(B.role==="user"){const U=document.createElement("div");U.className="ai-message ai-message-user",U.innerHTML=`<div class="ai-bubble">${l(B.content)}</div>`,d.appendChild(U)}else z({text:B.content})}catch(E){S(E.message||"Unable to load conversation","error")}})})}catch{c.innerHTML='<div class="text-xs text-secondary" style="padding:8px 12px;">Unable to load history.</div>'}}}),h.addEventListener("click",()=>Q(M.value)),M.addEventListener("keydown",w=>{w.key==="Enter"&&Q(M.value)}),e.querySelectorAll(".ai-panel-chips .ai-chip").forEach(w=>{w.addEventListener("click",()=>Q(w.dataset.msg))});const P=e.querySelector("#voice-start-btn"),ue=e.querySelector("#voice-stop-btn"),We=e.querySelector("#voice-mute-btn"),lt=e.querySelector("#mute-label"),$e=e.querySelector("#voice-speaker-btn"),Ve=e.querySelector("#voice-active-controls"),ea=e.querySelector("#voice-status"),me=e.querySelector("#voice-hint"),dt=e.querySelector("#voice-state-badge"),Te=e.querySelector("#voice-ring"),pt=e.querySelector("#voice-transcript-box"),ta=e.querySelector("#voice-user-transcript"),aa=e.querySelector("#voice-agent-transcript"),V=e.querySelector("#lang-en"),J=e.querySelector("#lang-hi");let de=!1,Y=!1,ne=[];function Je(){m&&m.getVoices&&(ne=m.getVoices()||[])}m&&(Je(),typeof m.onvoiceschanged<"u"&&(m.onvoiceschanged=()=>Je()));function sa(w){if((!ne||ne.length===0)&&Je(),!ne||ne.length===0)return null;const k=(w||"en-IN").toLowerCase(),D=k.split("-")[0];let E=ne.find(B=>B.lang&&B.lang.toLowerCase()===k);return E||(E=ne.find(B=>B.lang&&B.lang.toLowerCase().startsWith(D)),E)||D==="en"&&(E=ne.find(B=>B.lang&&(B.lang.includes("en-GB")||B.lang.includes("en-US"))),E)?E:ne.find(B=>B.default)||ne[0]||null}function ut(w){if(u=w,w==="hi-IN"?(J==null||J.classList.remove("btn-outline"),J==null||J.classList.add("btn-primary"),V==null||V.classList.remove("btn-primary"),V==null||V.classList.add("btn-outline"),me&&(me.textContent="हिंदी वॉइस इनपुट सक्रिय (hi-IN)")):(V==null||V.classList.remove("btn-outline"),V==null||V.classList.add("btn-primary"),J==null||J.classList.remove("btn-primary"),J==null||J.classList.add("btn-outline"),me&&(me.textContent="Supports English & Hinglish voice input (en-IN)")),o){const k=de;xe(),o.lang=u,k&&s&&!i&&!Y&&!r&&setTimeout(()=>ie(),100)}}V==null||V.addEventListener("click",()=>ut("en-IN")),J==null||J.addEventListener("click",()=>ut("hi-IN"));function W(w,k,D){const E={Ready:"badge-neutral",Connecting:"badge-warning",Connected:"badge-success",Listening:"badge-accent",Processing:"badge-primary",Speaking:"badge-success",Error:"badge-error",Ended:"badge-neutral"};dt.className=`badge ${E[w]||"badge-neutral"}`,dt.textContent=w,k&&(ea.textContent=k),D&&(me.textContent=D),Te.className="ai-voice-ring",w==="Connecting"||w==="Processing"?Te.classList.add("active"):w==="Listening"?Te.classList.add("listening"):w==="Speaking"&&Te.classList.add("speaking")}function ie(){if(!(!s||i||Y||r||de)&&!(!o&&(o=mt(),!o)))try{o.start()}catch{}}function xe(){if(o&&de)try{o.stop()}catch{}de=!1}async function Ke(w,k){if(aa.innerHTML=`<strong>ShopSathi:</strong> ${l(w)}`,p||!m){Y=!1,r=!1,s&&!i&&(W("Listening",p?"Speaker Muted (Text Displayed)":"Speech Output Unavailable","Listening for your voice..."),ie()),k&&k();return}m.cancel(),Y=!0,xe(),W("Speaking","ShopSathi is speaking...","Voice Agent Active • Synthesizing Speech");const D=Hs(w),E=new SpeechSynthesisUtterance(D);E.lang=u,E.rate=1,E.pitch=1;const B=sa(u);B&&(E.voice=B),E.onend=()=>{Y=!1,r=!1,s&&!i&&(W("Listening","Listening for your voice...","Speak in English, Hindi, or Hinglish"),ie()),k&&k()},E.onerror=()=>{Y=!1,r=!1,s&&!i&&(W("Listening","Listening...","Tap mute or speak"),ie()),k&&k()},m.speak(E)}async function Xe(w){if(!w||!w.trim()||r)return;const k=typeof performance<"u"?performance.now():Date.now();r=!0,xe(),W("Processing","Processing with ShopSathi AI...","Executing API tools..."),ta.innerHTML=`<strong>You:</strong> "${l(w)}"`,pt.style.display="block";try{const D=await Et(w),E=typeof performance<"u"?performance.now():Date.now(),B=Math.round(E-k);me&&D.diagnostics&&(me.textContent=`⚡ E2E Latency: ${B}ms (Intent: ${D.diagnostics.intentDetectionMs}ms | API: ${D.diagnostics.apiLatencyMs}ms)`),await Ke(D.text)}catch{r=!1,await Ke("Sorry, I encountered an issue processing that. Please try again.")}}function mt(){const w=typeof window<"u"?window.SpeechRecognition||window.webkitSpeechRecognition:null;if(!w)return W("Error","Speech Recognition Not Supported","Browser does not support Web Speech API. Please use Google Chrome or Microsoft Edge."),null;try{const k=new w;return k.continuous=!0,k.interimResults=!1,k.lang=u,k.onstart=()=>{de=!0,!Y&&!r&&W("Listening","Listening for your voice...","Speak in English, Hindi, or Hinglish")},k.onresult=D=>{if(!D.results||D.results.length===0)return;const E=D.results.length-1,B=D.results[E];if(!B||!B[0])return;const U=B[0].transcript;U&&U.trim()&&!r&&Xe(U.trim())},k.onerror=D=>{de=!1,D.error==="not-allowed"||D.error==="permission-denied"?(W("Error","Microphone Access Denied","Please allow microphone access in your browser settings (click the lock/mic icon in the address bar)."),_e(!1)):D.error==="audio-capture"?(W("Error","No Microphone Detected","No audio capture device found. Please connect a microphone."),_e(!1)):D.error==="network"?(W("Error","Network Error","Speech recognition requires an active internet connection."),_e(!1)):D.error==="no-speech"?s&&!i&&!r&&!Y&&(W("Listening","Listening for speech...","Please speak clearly into your microphone"),ie()):s&&!Y&&!r&&ie()},k.onend=()=>{de=!1,s&&!i&&!r&&!Y&&setTimeout(()=>ie(),150)},k}catch(k){return W("Error","Microphone Initialization Failed",k.message),null}}function vt(){if(s=!0,i=!1,r=!1,Y=!1,de=!1,pt.style.display="block",!(typeof window<"u"?window.SpeechRecognition||window.webkitSpeechRecognition:null)){s=!1,W("Error","Speech Recognition Not Supported","Browser does not support Web Speech API. Please use Google Chrome or Microsoft Edge.");return}if(P.style.display="none",Ve.style.display="flex",W("Connecting","Initializing Voice Agent...","Requesting microphone permission..."),o=mt(),!o){s=!1,Ve.style.display="none",P.style.display="inline-flex";return}Ke(u==="hi-IN"?"नमस्ते! शॉपसाथी वॉइस सपोर्ट में आपका स्वागत है। मैं आपकी क्या मदद कर सकता हूँ?":"Namaste! ShopSathi Voice Support is active. How can I help you today?",()=>{ie()})}function _e(w=!0){s=!1,r=!1,Y=!1,m&&m.cancel(),xe(),o=null,Ve.style.display="none",P.style.display="inline-flex",w&&W("Ended","Call ended","Tap Start Conversation to reconnect")}return P.addEventListener("click",vt),ue.addEventListener("click",()=>_e(!0)),We.addEventListener("click",()=>{i=!i,i?(lt.textContent="Unmute",We.classList.add("btn-danger"),xe(),W("Connected","Microphone Muted","Tap Unmute to speak")):(lt.textContent="Mute",We.classList.remove("btn-danger"),W("Listening","Listening...","Speak now"),ie())}),$e.addEventListener("click",()=>{p=!p,p?($e.innerHTML="🔇 Speaker Off",$e.classList.add("btn-warning"),m&&m.speaking&&m.cancel(),Y=!1,W("Listening","Speaker Muted","Audio responses will appear as text only"),ie()):($e.innerHTML="🔊 Speaker",$e.classList.remove("btn-warning"),W("Listening","Speaker Active","Listening for speech"))}),e.querySelectorAll(".voice-demo-chip").forEach(w=>{w.addEventListener("click",()=>{const k=w.dataset.speak;s?Xe(k):(vt(),setTimeout(()=>Xe(k),1500))})}),window.addEventListener("open-ai-panel",w=>{const k=(w==null?void 0:w.detail)||{};if(k.mode==="voice"){F();return}if(k.mode==="chat"){R(),k.prefill&&M&&(M.value=`Tell me about ${k.prefill}`,M.focus());return}n||t||L()}),e}function js(e){return e?e.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/\n\n/g,"<br><br>").replace(/\n/g,"<br>"):""}async function Bs(e){var n,t;e.innerHTML=`
     <div class="page-content home-page">
       <!-- A. Promotional Hero Banner -->
       <section class="store-hero">
@@ -784,7 +784,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
               </p>
               <div class="ai-promo-actions">
                 <button type="button" class="btn btn-primary btn-lg" id="home-open-ai-chat">
-                  ${Tt(18)} Chat with ShopSathi
+                  ${Rt(18)} Chat with ShopSathi
                 </button>
                 <button type="button" class="btn btn-accent btn-lg" id="home-open-ai-voice">
                   ${Ne(18)} Try Voice Assistant
@@ -853,7 +853,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
       <div class="skeleton skeleton-title"></div>
       <div class="skeleton skeleton-text" style="width:75%;"></div>
       <div class="skeleton skeleton-text" style="width:45%;margin-top:8px;"></div>
-    </div>`).join("")}let qt=null;async function Gs(e){var R,H;const a=window.location.hash,n=a.indexOf("?"),t=n!==-1?new URLSearchParams(a.slice(n)):new URLSearchParams,s={query:t.get("query")||"",category:t.get("category")||"",subcategory:t.get("subcategory")||"",brand:t.get("brand")||"",minPrice:t.get("min_price")||"",maxPrice:t.get("max_price")||"",minRating:t.get("min_rating")||"",inStock:t.get("in_stock")==="true",returnable:t.get("returnable")==="true",sort:t.get("sort")||"relevance",page:parseInt(t.get("page")||"1",10)||1,limit:16};e.innerHTML=`
+    </div>`).join("")}let At=null;async function Gs(e){var O,N;const a=window.location.hash,n=a.indexOf("?"),t=n!==-1?new URLSearchParams(a.slice(n)):new URLSearchParams,s={query:t.get("query")||"",category:t.get("category")||"",subcategory:t.get("subcategory")||"",brand:t.get("brand")||"",minPrice:t.get("min_price")||"",maxPrice:t.get("max_price")||"",minRating:t.get("min_rating")||"",inStock:t.get("in_stock")==="true",returnable:t.get("returnable")==="true",sort:t.get("sort")||"relevance",page:parseInt(t.get("page")||"1",10)||1,limit:16};e.innerHTML=`
     <div class="page-content">
       <div class="container">
         <div class="catalog-top-bar">
@@ -892,7 +892,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <div class="filter-group">
               <label class="filter-label" for="search-input">Keyword Search</label>
               <div class="search-field-sm">
-                <input type="text" id="search-input" class="form-input" placeholder="Name, brand, Hindi tags..." value="${U(s.query)}">
+                <input type="text" id="search-input" class="form-input" placeholder="Name, brand, Hindi tags..." value="${G(s.query)}">
               </div>
             </div>
 
@@ -930,9 +930,9 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <div class="filter-group">
               <label class="filter-label">Price Range (₹)</label>
               <div class="price-inputs-row">
-                <input type="number" id="min-price" class="form-input" placeholder="Min ₹" min="0" step="100" value="${U(s.minPrice)}">
+                <input type="number" id="min-price" class="form-input" placeholder="Min ₹" min="0" step="100" value="${G(s.minPrice)}">
                 <span>–</span>
-                <input type="number" id="max-price" class="form-input" placeholder="Max ₹" min="0" step="100" value="${U(s.maxPrice)}">
+                <input type="number" id="max-price" class="form-input" placeholder="Max ₹" min="0" step="100" value="${G(s.maxPrice)}">
               </div>
               <div class="quick-budget-chips">
                 <button type="button" class="budget-chip" data-max="999">Under ₹999</button>
@@ -969,7 +969,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <div class="active-filters-bar" id="active-filters-bar" style="display:none;"></div>
 
             <div id="products-grid" class="products-grid">
-              ${Pt(8)}
+              ${qt(8)}
             </div>
 
             <div id="catalog-pagination" class="pagination-bar"></div>
@@ -977,31 +977,31 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
         </div>
       </div>
     </div>
-  `;const i=e.querySelector("#search-input"),p=e.querySelector("#category-filter"),r=e.querySelector("#subcategory-filter"),u=e.querySelector("#brand-filter"),o=e.querySelector("#min-price"),m=e.querySelector("#max-price"),g=e.querySelector("#rating-filter"),_=e.querySelector("#instock-filter"),E=e.querySelector("#returnable-filter"),T=e.querySelector("#sort-select"),b=e.querySelector("#products-grid"),C=e.querySelector("#result-count"),O=e.querySelector("#active-filters-bar"),I=e.querySelector("#catalog-pagination"),N=e.querySelector("#catalog-sidebar");p.value=s.category,T.value=s.sort,g.value=s.minRating;function d(){var f;const x=[];if(s.query&&x.push({key:"query",label:`Search: "${s.query}"`}),s.category&&x.push({key:"category",label:se(s.category)}),s.subcategory&&x.push({key:"subcategory",label:s.subcategory}),s.brand&&x.push({key:"brand",label:`Brand: ${s.brand}`}),s.minPrice&&x.push({key:"minPrice",label:`Min ₹${s.minPrice}`}),s.maxPrice&&x.push({key:"maxPrice",label:`Max ₹${s.maxPrice}`}),s.minRating&&x.push({key:"minRating",label:`${s.minRating}★+`}),s.inStock&&x.push({key:"inStock",label:"In Stock"}),s.returnable&&x.push({key:"returnable",label:"7-Day Returnable"}),x.length===0){O.style.display="none",O.innerHTML="";return}O.style.display="flex",O.innerHTML=`
-      ${x.map(F=>`
-        <button type="button" class="filter-chip" data-clear-key="${F.key}">
-          <span>${l(F.label)}</span>
+  `;const i=e.querySelector("#search-input"),p=e.querySelector("#category-filter"),r=e.querySelector("#subcategory-filter"),u=e.querySelector("#brand-filter"),o=e.querySelector("#min-price"),m=e.querySelector("#max-price"),g=e.querySelector("#rating-filter"),_=e.querySelector("#instock-filter"),A=e.querySelector("#returnable-filter"),T=e.querySelector("#sort-select"),$=e.querySelector("#products-grid"),L=e.querySelector("#result-count"),R=e.querySelector("#active-filters-bar"),F=e.querySelector("#catalog-pagination"),M=e.querySelector("#catalog-sidebar");p.value=s.category,T.value=s.sort,g.value=s.minRating;function d(){var b;const x=[];if(s.query&&x.push({key:"query",label:`Search: "${s.query}"`}),s.category&&x.push({key:"category",label:se(s.category)}),s.subcategory&&x.push({key:"subcategory",label:s.subcategory}),s.brand&&x.push({key:"brand",label:`Brand: ${s.brand}`}),s.minPrice&&x.push({key:"minPrice",label:`Min ₹${s.minPrice}`}),s.maxPrice&&x.push({key:"maxPrice",label:`Max ₹${s.maxPrice}`}),s.minRating&&x.push({key:"minRating",label:`${s.minRating}★+`}),s.inStock&&x.push({key:"inStock",label:"In Stock"}),s.returnable&&x.push({key:"returnable",label:"7-Day Returnable"}),x.length===0){R.style.display="none",R.innerHTML="";return}R.style.display="flex",R.innerHTML=`
+      ${x.map(H=>`
+        <button type="button" class="filter-chip" data-clear-key="${H.key}">
+          <span>${l(H.label)}</span>
           <span aria-hidden="true">&times;</span>
         </button>
       `).join("")}
       <button type="button" class="btn-link-clear" id="inline-clear-filters">Clear All Filters</button>
-    `,O.querySelectorAll(".filter-chip").forEach(F=>{F.addEventListener("click",()=>{const M=F.dataset.clearKey;M==="query"&&(s.query="",i.value=""),M==="category"&&(s.category="",s.subcategory="",p.value=""),M==="subcategory"&&(s.subcategory="",r.value=""),M==="brand"&&(s.brand="",u.value=""),M==="minPrice"&&(s.minPrice="",o.value=""),M==="maxPrice"&&(s.maxPrice="",m.value=""),M==="minRating"&&(s.minRating="",g.value=""),M==="inStock"&&(s.inStock=!1,_.checked=!1),M==="returnable"&&(s.returnable=!1,E.checked=!1),s.page=1,y()})}),(f=O.querySelector("#inline-clear-filters"))==null||f.addEventListener("click",L)}function h(x=[],f=[]){const F=s.subcategory;r.innerHTML='<option value="">All Subcategories</option>'+x.map(k=>`<option value="${U(k)}" ${k===F?"selected":""}>${l(k)}</option>`).join("");const M=s.brand;u.innerHTML='<option value="">All Brands</option>'+f.map(k=>`<option value="${U(k)}" ${k===M?"selected":""}>${l(k)}</option>`).join("")}function c(x,f){var M,k;if(x<=1){I.innerHTML="";return}let F="";for(let j=1;j<=x;j++)j===1||j===x||j>=f-1&&j<=f+1?F+=`<button type="button" class="btn btn-sm ${j===f?"btn-primary":"btn-outline"} page-btn" data-page="${j}">${j}</button>`:(j===f-2||j===f+2)&&(F+='<span class="text-secondary" style="padding:0 4px;">...</span>');I.innerHTML=`
-      <button type="button" class="btn btn-sm btn-outline" id="pg-prev" ${f===1?"disabled":""}>&larr; Prev</button>
-      ${F}
-      <button type="button" class="btn btn-sm btn-outline" id="pg-next" ${f===x?"disabled":""}>Next &rarr;</button>
-    `,(M=I.querySelector("#pg-prev"))==null||M.addEventListener("click",()=>{s.page>1&&(s.page-=1,y(),window.scrollTo({top:0,behavior:"smooth"}))}),(k=I.querySelector("#pg-next"))==null||k.addEventListener("click",()=>{s.page<x&&(s.page+=1,y(),window.scrollTo({top:0,behavior:"smooth"}))}),I.querySelectorAll(".page-btn").forEach(j=>{j.addEventListener("click",()=>{s.page=parseInt(j.dataset.page,10),y(),window.scrollTo({top:0,behavior:"smooth"})})})}async function y(){var F,M;b.innerHTML=Pt(8),d();const x=e.querySelector("#catalog-heading"),f=e.querySelector("#catalog-breadcrumb-label");if(s.category){const k=se(s.category);x&&(x.textContent=k),f&&(f.textContent=k)}else s.query?(x&&(x.textContent=`Results for "${s.query}"`),f&&(f.textContent="Search")):(x&&(x.textContent="All Products"),f&&(f.textContent="All Products"));try{const k=await ye({query:s.query,category:s.category,subcategory:s.subcategory,brand:s.brand,minPrice:s.minPrice,maxPrice:s.maxPrice,minRating:s.minRating,inStock:s.inStock,returnable:s.returnable,sort:s.sort,page:s.page,limit:s.limit});if(h(k.subcategories,k.brands),!k.items||k.items.length===0){b.innerHTML=`
+    `,R.querySelectorAll(".filter-chip").forEach(H=>{H.addEventListener("click",()=>{const I=H.dataset.clearKey;I==="query"&&(s.query="",i.value=""),I==="category"&&(s.category="",s.subcategory="",p.value=""),I==="subcategory"&&(s.subcategory="",r.value=""),I==="brand"&&(s.brand="",u.value=""),I==="minPrice"&&(s.minPrice="",o.value=""),I==="maxPrice"&&(s.maxPrice="",m.value=""),I==="minRating"&&(s.minRating="",g.value=""),I==="inStock"&&(s.inStock=!1,_.checked=!1),I==="returnable"&&(s.returnable=!1,A.checked=!1),s.page=1,y()})}),(b=R.querySelector("#inline-clear-filters"))==null||b.addEventListener("click",C)}function h(x=[],b=[]){const H=s.subcategory;r.innerHTML='<option value="">All Subcategories</option>'+x.map(f=>`<option value="${G(f)}" ${f===H?"selected":""}>${l(f)}</option>`).join("");const I=s.brand;u.innerHTML='<option value="">All Brands</option>'+b.map(f=>`<option value="${G(f)}" ${f===I?"selected":""}>${l(f)}</option>`).join("")}function c(x,b){var I,f;if(x<=1){F.innerHTML="";return}let H="";for(let j=1;j<=x;j++)j===1||j===x||j>=b-1&&j<=b+1?H+=`<button type="button" class="btn btn-sm ${j===b?"btn-primary":"btn-outline"} page-btn" data-page="${j}">${j}</button>`:(j===b-2||j===b+2)&&(H+='<span class="text-secondary" style="padding:0 4px;">...</span>');F.innerHTML=`
+      <button type="button" class="btn btn-sm btn-outline" id="pg-prev" ${b===1?"disabled":""}>&larr; Prev</button>
+      ${H}
+      <button type="button" class="btn btn-sm btn-outline" id="pg-next" ${b===x?"disabled":""}>Next &rarr;</button>
+    `,(I=F.querySelector("#pg-prev"))==null||I.addEventListener("click",()=>{s.page>1&&(s.page-=1,y(),window.scrollTo({top:0,behavior:"smooth"}))}),(f=F.querySelector("#pg-next"))==null||f.addEventListener("click",()=>{s.page<x&&(s.page+=1,y(),window.scrollTo({top:0,behavior:"smooth"}))}),F.querySelectorAll(".page-btn").forEach(j=>{j.addEventListener("click",()=>{s.page=parseInt(j.dataset.page,10),y(),window.scrollTo({top:0,behavior:"smooth"})})})}async function y(){var H,I;$.innerHTML=qt(8),d();const x=e.querySelector("#catalog-heading"),b=e.querySelector("#catalog-breadcrumb-label");if(s.category){const f=se(s.category);x&&(x.textContent=f),b&&(b.textContent=f)}else s.query?(x&&(x.textContent=`Results for "${s.query}"`),b&&(b.textContent="Search")):(x&&(x.textContent="All Products"),b&&(b.textContent="All Products"));try{const f=await ye({query:s.query,category:s.category,subcategory:s.subcategory,brand:s.brand,minPrice:s.minPrice,maxPrice:s.maxPrice,minRating:s.minRating,inStock:s.inStock,returnable:s.returnable,sort:s.sort,page:s.page,limit:s.limit});if(h(f.subcategories,f.brands),!f.items||f.items.length===0){$.innerHTML=`
           <div class="empty-state" style="grid-column: 1 / -1;">
             <div class="empty-state-icon">🔍</div>
             <h3>No matching products found</h3>
             <p>Try clearing one or more filters or search with a broader keyword.</p>
             <button type="button" class="btn btn-primary" style="margin-top:var(--space-4);" id="empty-clear-btn">Clear All Filters</button>
-          </div>`,(F=b.querySelector("#empty-clear-btn"))==null||F.addEventListener("click",L),C.textContent="0 products",I.innerHTML="";return}const j=(k.page-1)*k.limit+1,z=Math.min(k.page*k.limit,k.total);C.textContent=`Showing ${j}–${z} of ${k.total} products`,b.innerHTML=k.items.map(Q=>je(Q)).join(""),Ue(b),c(k.total_pages,k.page)}catch(k){b.innerHTML=`
+          </div>`,(H=$.querySelector("#empty-clear-btn"))==null||H.addEventListener("click",C),L.textContent="0 products",F.innerHTML="";return}const j=(f.page-1)*f.limit+1,z=Math.min(f.page*f.limit,f.total);L.textContent=`Showing ${j}–${z} of ${f.total} products`,$.innerHTML=f.items.map(Q=>je(Q)).join(""),Ue($),c(f.total_pages,f.page)}catch(f){$.innerHTML=`
         <div class="empty-state" style="grid-column: 1 / -1;">
           <div class="empty-state-icon">⚠️</div>
           <h3>Failed to load catalog</h3>
-          <p>${l(k.message)}</p>
+          <p>${l(f.message)}</p>
           <button type="button" class="btn btn-primary" style="margin-top:var(--space-4);" id="retry-btn">Try Again</button>
-        </div>`,(M=b.querySelector("#retry-btn"))==null||M.addEventListener("click",y)}}function L(){s.query="",s.category="",s.subcategory="",s.brand="",s.minPrice="",s.maxPrice="",s.minRating="",s.inStock=!1,s.returnable=!1,s.sort="relevance",s.page=1,i.value="",p.value="",r.value="",u.value="",o.value="",m.value="",g.value="",_.checked=!1,E.checked=!1,T.value="relevance",y()}function v(){clearTimeout(qt),qt=setTimeout(()=>{s.page=1,y()},300)}i.addEventListener("input",()=>{s.query=i.value.trim(),v()}),p.addEventListener("change",()=>{s.category=p.value,s.subcategory="",s.brand="",s.page=1,y()}),r.addEventListener("change",()=>{s.subcategory=r.value,s.page=1,y()}),u.addEventListener("change",()=>{s.brand=u.value,s.page=1,y()}),o.addEventListener("input",()=>{s.minPrice=o.value,v()}),m.addEventListener("input",()=>{s.maxPrice=m.value,v()}),g.addEventListener("change",()=>{s.minRating=g.value,s.page=1,y()}),_.addEventListener("change",()=>{s.inStock=_.checked,s.page=1,y()}),E.addEventListener("change",()=>{s.returnable=E.checked,s.page=1,y()}),T.addEventListener("change",()=>{s.sort=T.value,s.page=1,y()}),e.querySelectorAll(".budget-chip").forEach(x=>{x.addEventListener("click",()=>{s.maxPrice=x.dataset.max,m.value=x.dataset.max,s.page=1,y()})}),(R=e.querySelector("#clear-all-filters"))==null||R.addEventListener("click",L),(H=e.querySelector("#mobile-filter-toggle"))==null||H.addEventListener("click",()=>{N==null||N.classList.toggle("open")}),await y()}function Pt(e){return Array(e).fill(`
+        </div>`,(I=$.querySelector("#retry-btn"))==null||I.addEventListener("click",y)}}function C(){s.query="",s.category="",s.subcategory="",s.brand="",s.minPrice="",s.maxPrice="",s.minRating="",s.inStock=!1,s.returnable=!1,s.sort="relevance",s.page=1,i.value="",p.value="",r.value="",u.value="",o.value="",m.value="",g.value="",_.checked=!1,A.checked=!1,T.value="relevance",y()}function v(){clearTimeout(At),At=setTimeout(()=>{s.page=1,y()},300)}i.addEventListener("input",()=>{s.query=i.value.trim(),v()}),p.addEventListener("change",()=>{s.category=p.value,s.subcategory="",s.brand="",s.page=1,y()}),r.addEventListener("change",()=>{s.subcategory=r.value,s.page=1,y()}),u.addEventListener("change",()=>{s.brand=u.value,s.page=1,y()}),o.addEventListener("input",()=>{s.minPrice=o.value,v()}),m.addEventListener("input",()=>{s.maxPrice=m.value,v()}),g.addEventListener("change",()=>{s.minRating=g.value,s.page=1,y()}),_.addEventListener("change",()=>{s.inStock=_.checked,s.page=1,y()}),A.addEventListener("change",()=>{s.returnable=A.checked,s.page=1,y()}),T.addEventListener("change",()=>{s.sort=T.value,s.page=1,y()}),e.querySelectorAll(".budget-chip").forEach(x=>{x.addEventListener("click",()=>{s.maxPrice=x.dataset.max,m.value=x.dataset.max,s.page=1,y()})}),(O=e.querySelector("#clear-all-filters"))==null||O.addEventListener("click",C),(N=e.querySelector("#mobile-filter-toggle"))==null||N.addEventListener("click",()=>{M==null||M.classList.toggle("open")}),await y()}function qt(e){return Array(e).fill(`
     <div class="skeleton-card">
       <div class="skeleton skeleton-image" style="height:190px;margin-bottom:14px;"></div>
       <div class="skeleton skeleton-title"></div>
@@ -1012,7 +1012,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
       <div class="container">
         <div class="loading-container"><div class="spinner spinner-lg"></div><p>Loading product details...</p></div>
       </div>
-    </div>`;try{const o=await Ia(n),m=o.stock>0,g=Zt(o.price,o.mrp),_=jt(o.product_id),E=Oe(o.image_url),T=o.rating?Number(o.rating).toFixed(1):"4.4",b=o.review_count||0;let C={};if(o.specifications)try{C=JSON.parse(o.specifications)}catch{C={}}e.innerHTML=`
+    </div>`;try{const o=await Ia(n),m=o.stock>0,g=Yt(o.price,o.mrp),_=Ft(o.product_id),A=Oe(o.image_url),T=o.rating?Number(o.rating).toFixed(1):"4.4",$=o.review_count||0;let L={};if(o.specifications)try{L=JSON.parse(o.specifications)}catch{L={}}e.innerHTML=`
       <div class="page-content">
         <div class="container">
           <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -1030,18 +1030,18 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                 ${g>0?`<span class="product-discount-badge">${g}% OFF</span>`:""}
                 <img
                   id="detail-main-img"
-                  src="${E}"
+                  src="${A}"
                   alt="${l(o.name)}"
                   class="product-detail-img"
                   onerror="this.onerror=null;this.src='${le}';"
                 />
               </div>
               <div class="product-gallery-thumbs">
-                <button type="button" class="gallery-thumb active" data-img="${E}">
-                  <img src="${E}" alt="Front view" onerror="this.onerror=null;this.src='${le}';">
+                <button type="button" class="gallery-thumb active" data-img="${A}">
+                  <img src="${A}" alt="Front view" onerror="this.onerror=null;this.src='${le}';">
                 </button>
-                <button type="button" class="gallery-thumb" data-img="${E}" data-zoom="true">
-                  <img src="${E}" alt="Detail view" style="transform:scale(1.18);" onerror="this.onerror=null;this.src='${le}';">
+                <button type="button" class="gallery-thumb" data-img="${A}" data-zoom="true">
+                  <img src="${A}" alt="Detail view" style="transform:scale(1.18);" onerror="this.onerror=null;this.src='${le}';">
                 </button>
               </div>
             </div>
@@ -1058,7 +1058,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
 
               <div class="detail-rating-row">
                 <span class="detail-rating-badge">★ ${T}</span>
-                <span class="text-secondary text-sm">${b} demo catalog ratings • ID: ${o.product_id}</span>
+                <span class="text-secondary text-sm">${$} demo catalog ratings • ID: ${o.product_id}</span>
               </div>
 
               <div class="detail-pricing-box">
@@ -1129,10 +1129,10 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
           <div class="detail-lower-grid">
             <section class="card">
               <h2 style="font-size:var(--font-xl);margin-bottom:var(--space-4);">Technical Specifications</h2>
-              ${Object.keys(C).length>0?`
+              ${Object.keys(L).length>0?`
                 <table class="specs-table">
                   <tbody>
-                    ${Object.entries(C).map(([h,c])=>`
+                    ${Object.entries(L).map(([h,c])=>`
                       <tr>
                         <th>${l(h)}</th>
                         <td>${l(String(c))}</td>
@@ -1152,7 +1152,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                 <div class="review-score-big">${T}<span>/5</span></div>
                 <div>
                   <strong>Demo Catalog Rating</strong>
-                  <p class="text-secondary text-sm">Based on ${b} seeded catalog ratings. Verified buyer review submissions will be enabled in a future phase.</p>
+                  <p class="text-secondary text-sm">Based on ${$} seeded catalog ratings. Verified buyer review submissions will be enabled in a future phase.</p>
                 </div>
               </div>
               <div class="demo-review-highlights">
@@ -1191,28 +1191,28 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <div class="products-grid" id="fbt-products-grid"></div>
           </section>
         </div>
-      </div>`;const O=e.querySelector("#detail-main-img");e.querySelectorAll(".gallery-thumb").forEach(h=>{h.addEventListener("click",()=>{e.querySelectorAll(".gallery-thumb").forEach(c=>c.classList.remove("active")),h.classList.add("active"),O&&(O.style.transform=h.dataset.zoom==="true"?"scale(1.14)":"scale(1)")})});const I=e.querySelector("#qty-input");(t=e.querySelector("#qty-minus"))==null||t.addEventListener("click",()=>{const h=parseInt(I.value,10)||1;h>1&&(I.value=String(h-1))}),(s=e.querySelector("#qty-plus"))==null||s.addEventListener("click",()=>{const h=parseInt(I.value,10)||1;h<o.stock&&(I.value=String(h+1))}),(i=e.querySelector("#add-to-cart-btn"))==null||i.addEventListener("click",async()=>{const h=Math.max(1,parseInt(I.value,10)||1);await Be(o,h)&&$(`${o.name} (x${h}) added to cart`,"success")}),(p=e.querySelector("#buy-now-btn"))==null||p.addEventListener("click",async()=>{const h=Math.max(1,parseInt(I.value,10)||1);it(o.product_id)===0&&!await Be(o,h)||(window.location.hash="/checkout")});const N=e.querySelector("#detail-wishlist-btn");N==null||N.addEventListener("click",()=>{const{added:h}=Bt(o);N.classList.toggle("active",h),N.textContent=h?"♥ Saved":"♡ Wishlist",$(h?"Saved to wishlist":"Removed from wishlist","info")}),(r=e.querySelector("#check-pincode-btn"))==null||r.addEventListener("click",()=>{const h=e.querySelector("#pincode-input").value.trim(),c=e.querySelector("#pincode-result");if(!/^[1-9][0-9]{5}$/.test(h)){c.innerHTML='<span style="color:var(--color-error);">Please enter a valid 6-digit Indian PIN code (e.g. 342001 or 110001).</span>';return}const L=["11","40","56","60","50","70","30","34"].includes(h.slice(0,2));c.innerHTML=`<span style="color:var(--color-success);font-weight:600;">✓ Estimated demo delivery to ${h}: ${L?"2–3 business days (Express)":"3–5 business days (Standard)"}. COD &amp; UPI available.</span>`}),(u=e.querySelector("#ask-ai-btn"))==null||u.addEventListener("click",()=>{window.dispatchEvent(new CustomEvent("open-ai-panel",{detail:{mode:"chat",prefill:`${o.name}`}}))}),is(o.product_id).catch(()=>{});let d=[];try{const h=await Za({mode:"similar",product_id:o.product_id,limit:4});d=h&&Array.isArray(h.items)&&h.items.length>0?h.items:await Ma(o.product_id,4);const c=e.querySelector("#related-products-grid");if(c&&d.length>0){c.innerHTML=d.map(L=>je(L)).join(""),Ue(c);const y=e.querySelector("#compare-similar-btn");y&&(y.style.display="inline-flex",y.addEventListener("click",async()=>{var v;const L=e.querySelector("#detail-compare-box");if(L){L.style.display="block",L.innerHTML='<div class="card"><p class="text-secondary text-sm">Generating side-by-side comparison...</p></div>';try{const R=await es({productIds:[o.product_id,d[0].product_id]}),H=R.products||[],x=R.spec_keys||[];L.innerHTML=`
+      </div>`;const R=e.querySelector("#detail-main-img");e.querySelectorAll(".gallery-thumb").forEach(h=>{h.addEventListener("click",()=>{e.querySelectorAll(".gallery-thumb").forEach(c=>c.classList.remove("active")),h.classList.add("active"),R&&(R.style.transform=h.dataset.zoom==="true"?"scale(1.14)":"scale(1)")})});const F=e.querySelector("#qty-input");(t=e.querySelector("#qty-minus"))==null||t.addEventListener("click",()=>{const h=parseInt(F.value,10)||1;h>1&&(F.value=String(h-1))}),(s=e.querySelector("#qty-plus"))==null||s.addEventListener("click",()=>{const h=parseInt(F.value,10)||1;h<o.stock&&(F.value=String(h+1))}),(i=e.querySelector("#add-to-cart-btn"))==null||i.addEventListener("click",async()=>{const h=Math.max(1,parseInt(F.value,10)||1);await Be(o,h)&&S(`${o.name} (x${h}) added to cart`,"success")}),(p=e.querySelector("#buy-now-btn"))==null||p.addEventListener("click",async()=>{const h=Math.max(1,parseInt(F.value,10)||1);it(o.product_id)===0&&!await Be(o,h)||(window.location.hash="/checkout")});const M=e.querySelector("#detail-wishlist-btn");M==null||M.addEventListener("click",()=>{const{added:h}=jt(o);M.classList.toggle("active",h),M.textContent=h?"♥ Saved":"♡ Wishlist",S(h?"Saved to wishlist":"Removed from wishlist","info")}),(r=e.querySelector("#check-pincode-btn"))==null||r.addEventListener("click",()=>{const h=e.querySelector("#pincode-input").value.trim(),c=e.querySelector("#pincode-result");if(!/^[1-9][0-9]{5}$/.test(h)){c.innerHTML='<span style="color:var(--color-error);">Please enter a valid 6-digit Indian PIN code (e.g. 342001 or 110001).</span>';return}const C=["11","40","56","60","50","70","30","34"].includes(h.slice(0,2));c.innerHTML=`<span style="color:var(--color-success);font-weight:600;">✓ Estimated demo delivery to ${h}: ${C?"2–3 business days (Express)":"3–5 business days (Standard)"}. COD &amp; UPI available.</span>`}),(u=e.querySelector("#ask-ai-btn"))==null||u.addEventListener("click",()=>{window.dispatchEvent(new CustomEvent("open-ai-panel",{detail:{mode:"chat",prefill:`${o.name}`}}))}),is(o.product_id).catch(()=>{});let d=[];try{const h=await Za({mode:"similar",product_id:o.product_id,limit:4});d=h&&Array.isArray(h.items)&&h.items.length>0?h.items:await Ma(o.product_id,4);const c=e.querySelector("#related-products-grid");if(c&&d.length>0){c.innerHTML=d.map(C=>je(C)).join(""),Ue(c);const y=e.querySelector("#compare-similar-btn");y&&(y.style.display="inline-flex",y.addEventListener("click",async()=>{var v;const C=e.querySelector("#detail-compare-box");if(C){C.style.display="block",C.innerHTML='<div class="card"><p class="text-secondary text-sm">Generating side-by-side comparison...</p></div>';try{const O=await es({productIds:[o.product_id,d[0].product_id]}),N=O.products||[],x=O.spec_keys||[];C.innerHTML=`
                 <div class="card card-elevated">
                   <div class="flex items-center justify-between" style="margin-bottom:var(--space-3);">
                     <h3>AI Product Comparison</h3>
                     <button type="button" class="btn btn-ghost btn-sm" id="close-detail-compare">&times;</button>
                   </div>
-                  <p class="text-sm" style="margin-bottom:var(--space-4);">${l(R.summary).replace(/\n/g,"<br>")}</p>
+                  <p class="text-sm" style="margin-bottom:var(--space-4);">${l(O.summary).replace(/\n/g,"<br>")}</p>
                   <div class="admin-table-wrap">
                     <table class="admin-table">
                       <thead>
-                        <tr><th>Feature</th>${H.map(f=>`<th>${l(f.name)}</th>`).join("")}</tr>
+                        <tr><th>Feature</th>${N.map(b=>`<th>${l(b.name)}</th>`).join("")}</tr>
                       </thead>
                       <tbody>
-                        <tr><td>Price</td>${H.map(f=>`<td><strong>₹${Number(f.price).toLocaleString("en-IN")}</strong></td>`).join("")}</tr>
-                        <tr><td>MRP</td>${H.map(f=>`<td>₹${Number(f.mrp).toLocaleString("en-IN")}</td>`).join("")}</tr>
-                        <tr><td>Rating</td>${H.map(f=>`<td>${f.rating!=null?`★ ${f.rating}`:"N/A"}</td>`).join("")}</tr>
-                        <tr><td>Stock</td>${H.map(f=>`<td>${f.in_stock?`${f.stock} units`:"Out of stock"}</td>`).join("")}</tr>
-                        ${x.map(f=>`<tr><td>${l(f)}</td>${H.map(F=>{var M;return`<td>${l(((M=F.specifications)==null?void 0:M[f])||"Not specified")}</td>`}).join("")}</tr>`).join("")}
+                        <tr><td>Price</td>${N.map(b=>`<td><strong>₹${Number(b.price).toLocaleString("en-IN")}</strong></td>`).join("")}</tr>
+                        <tr><td>MRP</td>${N.map(b=>`<td>₹${Number(b.mrp).toLocaleString("en-IN")}</td>`).join("")}</tr>
+                        <tr><td>Rating</td>${N.map(b=>`<td>${b.rating!=null?`★ ${b.rating}`:"N/A"}</td>`).join("")}</tr>
+                        <tr><td>Stock</td>${N.map(b=>`<td>${b.in_stock?`${b.stock} units`:"Out of stock"}</td>`).join("")}</tr>
+                        ${x.map(b=>`<tr><td>${l(b)}</td>${N.map(H=>{var I;return`<td>${l(((I=H.specifications)==null?void 0:I[b])||"Not specified")}</td>`}).join("")}</tr>`).join("")}
                       </tbody>
                     </table>
                   </div>
-                </div>`,(v=L.querySelector("#close-detail-compare"))==null||v.addEventListener("click",()=>{L.style.display="none"})}catch(R){L.innerHTML=`<div class="card"><p class="text-secondary text-sm">${l(R.message||"Comparison unavailable")}</p></div>`}}}))}}catch{}try{const h=await ts(o.product_id,4),c=e.querySelector("#fbt-subtitle"),y=e.querySelector("#fbt-products-grid");h&&h.available&&Array.isArray(h.items)&&h.items.length>0?(c&&(c.textContent=h.message||"Co-ordered by verified customers"),y&&(y.innerHTML=h.items.map(L=>je(L)).join(""),Ue(y))):(c&&(c.textContent=(h==null?void 0:h.message)||"Unavailable — not enough multi-item order history yet."),y&&(y.style.display="none"))}catch{const h=e.querySelector("#fbt-section");h&&(h.style.display="none")}}catch(o){e.innerHTML=`
+                </div>`,(v=C.querySelector("#close-detail-compare"))==null||v.addEventListener("click",()=>{C.style.display="none"})}catch(O){C.innerHTML=`<div class="card"><p class="text-secondary text-sm">${l(O.message||"Comparison unavailable")}</p></div>`}}}))}}catch{}try{const h=await ts(o.product_id,4),c=e.querySelector("#fbt-subtitle"),y=e.querySelector("#fbt-products-grid");h&&h.available&&Array.isArray(h.items)&&h.items.length>0?(c&&(c.textContent=h.message||"Co-ordered by verified customers"),y&&(y.innerHTML=h.items.map(C=>je(C)).join(""),Ue(y))):(c&&(c.textContent=(h==null?void 0:h.message)||"Unavailable — not enough multi-item order history yet."),y&&(y.style.display="none"))}catch{const h=e.querySelector("#fbt-section");h&&(h.style.display="none")}}catch(o){e.innerHTML=`
       <div class="page-content">
         <div class="container">
           <div class="empty-state" style="min-height:60vh;">
@@ -1240,7 +1240,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
         <div class="container">
           <div class="loading-container"><div class="spinner spinner-lg"></div><p>Loading your cart...</p></div>
         </div>
-      </div>`;try{const t=ee();let s=await Gt();s.items.length===0&&t.length>0&&(s=await ot(t.map(i=>({product_id:i.product_id,quantity:i.quantity})))),pe(s)}catch{}}function n(){var r;const t=ee(),s=Ht(),i=499,p=s>=i;if(t.length===0){e.innerHTML=`
+      </div>`;try{const t=ee();let s=await Ut();s.items.length===0&&t.length>0&&(s=await ot(t.map(i=>({product_id:i.product_id,quantity:i.quantity})))),pe(s)}catch{}}function n(){var r;const t=ee(),s=Nt(),i=499,p=s>=i;if(t.length===0){e.innerHTML=`
         <div class="page-content">
           <div class="container">
             <div class="empty-state" style="min-height:60vh;">
@@ -1313,7 +1313,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             </div>
           </div>
         </div>
-      </div>`,e.querySelectorAll(".qty-dec").forEach(u=>{u.addEventListener("click",async()=>{const o=u.dataset.id,m=ee().find(g=>g.product_id===o);if(m&&m.quantity>1){const g=m.quantity-1;if(oe())try{const _=await _t(o,g);pe(_)}catch(_){$(_.message||"Failed to update quantity","error");return}else St(o,g);n()}})}),e.querySelectorAll(".qty-inc").forEach(u=>{u.addEventListener("click",async()=>{const o=u.dataset.id,m=ee().find(g=>g.product_id===o);if(m){if(typeof m.stock=="number"&&m.quantity>=m.stock){$(`Maximum available stock (${m.stock}) reached`,"warning");return}const g=m.quantity+1;if(oe())try{const _=await _t(o,g);pe(_)}catch(_){$(_.message||"Failed to update quantity","error");return}else St(o,g);n()}})}),e.querySelectorAll(".cart-remove-btn").forEach(u=>{u.addEventListener("click",async()=>{const o=u.dataset.id;if(oe())try{const m=await Oa(o);pe(m)}catch(m){$(m.message||"Failed to remove item","error");return}else ha(o);$("Item removed from cart","info"),n()})}),(r=e.querySelector("#clear-cart-btn"))==null||r.addEventListener("click",async()=>{if(await Ge({title:"Clear Cart",message:"Are you sure you want to remove all items from your cart?",confirmText:"Clear All",type:"danger"})){if(oe())try{const o=await Ra();pe(o)}catch(o){$(o.message||"Failed to clear cart","error");return}else rt();$("Cart cleared","info"),n()}})}n()}async function Vs(e){function a(){const n=ke();if(n.length===0){e.innerHTML=`
+      </div>`,e.querySelectorAll(".qty-dec").forEach(u=>{u.addEventListener("click",async()=>{const o=u.dataset.id,m=ee().find(g=>g.product_id===o);if(m&&m.quantity>1){const g=m.quantity-1;if(oe())try{const _=await xt(o,g);pe(_)}catch(_){S(_.message||"Failed to update quantity","error");return}else St(o,g);n()}})}),e.querySelectorAll(".qty-inc").forEach(u=>{u.addEventListener("click",async()=>{const o=u.dataset.id,m=ee().find(g=>g.product_id===o);if(m){if(typeof m.stock=="number"&&m.quantity>=m.stock){S(`Maximum available stock (${m.stock}) reached`,"warning");return}const g=m.quantity+1;if(oe())try{const _=await xt(o,g);pe(_)}catch(_){S(_.message||"Failed to update quantity","error");return}else St(o,g);n()}})}),e.querySelectorAll(".cart-remove-btn").forEach(u=>{u.addEventListener("click",async()=>{const o=u.dataset.id;if(oe())try{const m=await Oa(o);pe(m)}catch(m){S(m.message||"Failed to remove item","error");return}else ga(o);S("Item removed from cart","info"),n()})}),(r=e.querySelector("#clear-cart-btn"))==null||r.addEventListener("click",async()=>{if(await Ge({title:"Clear Cart",message:"Are you sure you want to remove all items from your cart?",confirmText:"Clear All",type:"danger"})){if(oe())try{const o=await Ra();pe(o)}catch(o){S(o.message||"Failed to clear cart","error");return}else rt();S("Cart cleared","info"),n()}})}n()}async function Vs(e){function a(){const n=ke();if(n.length===0){e.innerHTML=`
         <div class="page-content">
           <div class="container">
             <div class="empty-state" style="min-height:60vh;">
@@ -1362,7 +1362,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
               `}).join("")}
           </div>
         </div>
-      </div>`,e.querySelectorAll(".remove-wish-btn").forEach(t=>{t.addEventListener("click",()=>{$t(t.dataset.id),$("Removed from wishlist","info"),a()})}),e.querySelectorAll(".move-to-cart-btn").forEach(t=>{t.addEventListener("click",()=>{const s=t.dataset.id,i=ke().find(r=>r.product_id===s);if(!i)return;const p=it(s);if(typeof i.stock=="number"&&p>=i.stock){$(`Maximum stock (${i.stock}) already in cart`,"warning");return}Nt(i,1),$t(s),$(`${i.name} moved to cart`,"success"),a()})})}a()}function Js(){return typeof crypto<"u"&&crypto.randomUUID?`chk-${crypto.randomUUID()}`:`chk-${Date.now()}-${Math.random().toString(36).slice(2,10)}`}async function Ks(e){var N,d,h;if(!K()){e.innerHTML=`
+      </div>`,e.querySelectorAll(".remove-wish-btn").forEach(t=>{t.addEventListener("click",()=>{$t(t.dataset.id),S("Removed from wishlist","info"),a()})}),e.querySelectorAll(".move-to-cart-btn").forEach(t=>{t.addEventListener("click",()=>{const s=t.dataset.id,i=ke().find(r=>r.product_id===s);if(!i)return;const p=it(s);if(typeof i.stock=="number"&&p>=i.stock){S(`Maximum stock (${i.stock}) already in cart`,"warning");return}Mt(i,1),$t(s),S(`${i.name} moved to cart`,"success"),a()})})}a()}function Js(){return typeof crypto<"u"&&crypto.randomUUID?`chk-${crypto.randomUUID()}`:`chk-${Date.now()}-${Math.random().toString(36).slice(2,10)}`}async function Ks(e){var M,d,h;if(!K()){e.innerHTML=`
       <div class="page-content">
         <div class="container">
           <div class="empty-state" style="min-height:60vh;">
@@ -1372,7 +1372,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <a href="#/login?redirect=/checkout" class="btn btn-primary btn-lg" style="margin-top:var(--space-4);">Sign In to Continue</a>
           </div>
         </div>
-      </div>`;return}const a=!!oe(),n=ae();let t=[];if(a)try{const c=ee();let y=await Gt();y.items.length===0&&c.length>0&&(y=await ot(c.map(L=>({product_id:L.product_id,quantity:L.quantity})))),pe(y),t=await Ee().catch(()=>[])}catch{}const s=ee(),i=Ht(),p=i>=499,u=i+(p?0:49);if(s.length===0){e.innerHTML=`
+      </div>`;return}const a=!!oe(),n=ae();let t=[];if(a)try{const c=ee();let y=await Ut();y.items.length===0&&c.length>0&&(y=await ot(c.map(C=>({product_id:C.product_id,quantity:C.quantity})))),pe(y),t=await Ee().catch(()=>[])}catch{}const s=ee(),i=Nt(),p=i>=499,u=i+(p?0:49);if(s.length===0){e.innerHTML=`
       <div class="page-content">
         <div class="container">
           <div class="empty-state" style="min-height:60vh;">
@@ -1433,11 +1433,11 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
               <div class="form-row">
                 <div class="form-group">
                   <label class="form-label" for="checkout-name">Full Name *</label>
-                  <input type="text" id="checkout-name" class="form-input" value="${U((n==null?void 0:n.name)||"")}" placeholder="e.g. Mahendra Gurjar">
+                  <input type="text" id="checkout-name" class="form-input" value="${G((n==null?void 0:n.name)||"")}" placeholder="e.g. Mahendra Gurjar">
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="checkout-phone">Mobile Number (10 digits) *</label>
-                  <input type="tel" id="checkout-phone" class="form-input" value="${U((n==null?void 0:n.phone)||"")}" placeholder="9876543210">
+                  <input type="tel" id="checkout-phone" class="form-input" value="${G((n==null?void 0:n.phone)||"")}" placeholder="9876543210">
                 </div>
               </div>
               <div class="form-group" style="margin-top:var(--space-4);">
@@ -1558,11 +1558,11 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
           </div>
         </div>
       </div>
-    </div>`;const g=e.querySelector("#new-address-section");e.querySelectorAll('input[name="selected_address"]').forEach(c=>{c.addEventListener("change",()=>{g&&(g.style.display=c.value==="__NEW__"?"block":"none")})});const _=e.querySelector("#place-order-btn"),E=e.querySelector("#checkout-error"),T=e.querySelector("#demo-payment-panel"),b=e.querySelector("#demo-outcome-box");let C="demo_upi";function O(){var L;const y=(((L=e.querySelector('input[name="payment"]:checked'))==null?void 0:L.value)||"cod")==="demo_online";T&&(T.style.display=y?"block":"none"),_&&(_.textContent=y?"Select COD Above to Place Real Order":`Place COD Order — ₹${u.toLocaleString("en-IN")}`),E.style.display="none"}e.querySelectorAll('input[name="payment"]').forEach(c=>{c.addEventListener("change",O)}),O(),e.querySelectorAll(".demo-channel-btn").forEach(c=>{c.addEventListener("click",()=>{C=c.dataset.channel||"demo_upi",e.querySelectorAll(".demo-channel-btn").forEach(y=>y.classList.toggle("active",y===c))})}),(N=e.querySelector("#switch-to-cod-btn"))==null||N.addEventListener("click",()=>{const c=e.querySelector('input[name="payment"][value="cod"]');c&&(c.checked=!0,O(),$("Switched to Cash on Delivery (COD)","info"))});async function I(c){if(b){b.style.display="block",b.className="demo-outcome-banner",b.innerHTML="Running DEMO MODE simulation...";try{const y=await Va({channel:C,outcome:c,amount:u}),L=y.simulated_outcome==="DEMO_SUCCESS";b.className=`demo-outcome-banner ${L?"success":"failed"}`,b.innerHTML=`
-        <strong>${L?"✓ Simulated Payment Success (DEMO MODE)":"✕ Simulated Payment Failure (DEMO MODE)"}</strong>
+    </div>`;const g=e.querySelector("#new-address-section");e.querySelectorAll('input[name="selected_address"]').forEach(c=>{c.addEventListener("change",()=>{g&&(g.style.display=c.value==="__NEW__"?"block":"none")})});const _=e.querySelector("#place-order-btn"),A=e.querySelector("#checkout-error"),T=e.querySelector("#demo-payment-panel"),$=e.querySelector("#demo-outcome-box");let L="demo_upi";function R(){var C;const y=(((C=e.querySelector('input[name="payment"]:checked'))==null?void 0:C.value)||"cod")==="demo_online";T&&(T.style.display=y?"block":"none"),_&&(_.textContent=y?"Select COD Above to Place Real Order":`Place COD Order — ₹${u.toLocaleString("en-IN")}`),A.style.display="none"}e.querySelectorAll('input[name="payment"]').forEach(c=>{c.addEventListener("change",R)}),R(),e.querySelectorAll(".demo-channel-btn").forEach(c=>{c.addEventListener("click",()=>{L=c.dataset.channel||"demo_upi",e.querySelectorAll(".demo-channel-btn").forEach(y=>y.classList.toggle("active",y===c))})}),(M=e.querySelector("#switch-to-cod-btn"))==null||M.addEventListener("click",()=>{const c=e.querySelector('input[name="payment"][value="cod"]');c&&(c.checked=!0,R(),S("Switched to Cash on Delivery (COD)","info"))});async function F(c){if($){$.style.display="block",$.className="demo-outcome-banner",$.innerHTML="Running DEMO MODE simulation...";try{const y=await Va({channel:L,outcome:c,amount:u}),C=y.simulated_outcome==="DEMO_SUCCESS";$.className=`demo-outcome-banner ${C?"success":"failed"}`,$.innerHTML=`
+        <strong>${C?"✓ Simulated Payment Success (DEMO MODE)":"✕ Simulated Payment Failure (DEMO MODE)"}</strong>
         <div style="margin-top:4px;">Attempt ID: <code>${l(y.attempt_id)}</code> • Channel: <strong>${l(y.channel)}</strong> • Amount: ₹${Number(y.amount).toLocaleString("en-IN")}</div>
         <div style="margin-top:4px;font-weight:600;">${l(y.disclaimer)} Real order payment status was NOT marked Paid.</div>
-      `}catch(y){b.className="demo-outcome-banner failed",b.textContent=y.message||"Demo simulation failed."}}}(d=e.querySelector("#demo-sim-success-btn"))==null||d.addEventListener("click",()=>I("success")),(h=e.querySelector("#demo-sim-fail-btn"))==null||h.addEventListener("click",()=>I("failed")),_==null||_.addEventListener("click",async()=>{var R,H;E.style.display="none";const c=e.querySelector('input[name="selected_address"]:checked'),y=c?c.value:"__NEW__",L=((R=e.querySelector('input[name="payment"]:checked'))==null?void 0:R.value)||"cod";if(L!=="cod"){E.textContent="Online Payment is in DEMO MODE only and cannot submit a real paid order. Use the simulation buttons above or select Cash on Delivery (COD).",E.style.display="block",$("Select Cash on Delivery (COD) to place a real order","info");return}const v={payment_method:L,idempotency_key:o,items:s.map(x=>({product_id:x.product_id,quantity:x.quantity}))};if(y&&y!=="__NEW__")v.address_id=y;else{const x=e.querySelector("#checkout-name").value.trim(),f=e.querySelector("#checkout-phone").value.trim(),F=e.querySelector("#checkout-address").value.trim(),M=e.querySelector("#checkout-city").value.trim(),k=e.querySelector("#checkout-state").value.trim(),j=e.querySelector("#checkout-pin").value.trim();if(!x||!f||!F||!M||!k||!/^\d{6}$/.test(j)){E.textContent="Please complete all shipping fields including a valid 6-digit PIN code.",E.style.display="block";return}if(a&&((H=e.querySelector("#save-new-address-cb"))!=null&&H.checked))try{const z=await Ut({label:"Home",full_name:x,phone:f,address_line1:F,city:M,state:k,pincode:j,is_default:t.length===0});v.address_id=z.address_id}catch{v.shipping_address={full_name:x,phone:f,address_line1:F,city:M,state:k,pincode:j}}else v.shipping_address={full_name:x,phone:f,address_line1:F,city:M,state:k,pincode:j}}_.disabled=!0,_.textContent="Placing Order...";try{const x=await Na(v);rt(),$(`Order ${x.order_id} placed successfully!`,"success"),window.location.hash=`/order-confirmation/${x.order_id}`}catch(x){E.textContent=x.message||"Unable to place order. Please check stock and try again.",E.style.display="block",$(x.message||"Checkout failed","error"),_.disabled=!1,_.textContent=`Place COD Order — ₹${u.toLocaleString("en-IN")}`}})}async function Xs(e,a){const n=(a.id||"").toUpperCase();if(!K()){window.location.hash=`/login?redirect=/order-confirmation/${n}`;return}e.innerHTML=`
+      `}catch(y){$.className="demo-outcome-banner failed",$.textContent=y.message||"Demo simulation failed."}}}(d=e.querySelector("#demo-sim-success-btn"))==null||d.addEventListener("click",()=>F("success")),(h=e.querySelector("#demo-sim-fail-btn"))==null||h.addEventListener("click",()=>F("failed")),_==null||_.addEventListener("click",async()=>{var O,N;A.style.display="none";const c=e.querySelector('input[name="selected_address"]:checked'),y=c?c.value:"__NEW__",C=((O=e.querySelector('input[name="payment"]:checked'))==null?void 0:O.value)||"cod";if(C!=="cod"){A.textContent="Online Payment is in DEMO MODE only and cannot submit a real paid order. Use the simulation buttons above or select Cash on Delivery (COD).",A.style.display="block",S("Select Cash on Delivery (COD) to place a real order","info");return}const v={payment_method:C,idempotency_key:o,items:s.map(x=>({product_id:x.product_id,quantity:x.quantity}))};if(y&&y!=="__NEW__")v.address_id=y;else{const x=e.querySelector("#checkout-name").value.trim(),b=e.querySelector("#checkout-phone").value.trim(),H=e.querySelector("#checkout-address").value.trim(),I=e.querySelector("#checkout-city").value.trim(),f=e.querySelector("#checkout-state").value.trim(),j=e.querySelector("#checkout-pin").value.trim();if(!x||!b||!H||!I||!f||!/^\d{6}$/.test(j)){A.textContent="Please complete all shipping fields including a valid 6-digit PIN code.",A.style.display="block";return}if(a&&((N=e.querySelector("#save-new-address-cb"))!=null&&N.checked))try{const z=await Bt({label:"Home",full_name:x,phone:b,address_line1:H,city:I,state:f,pincode:j,is_default:t.length===0});v.address_id=z.address_id}catch{v.shipping_address={full_name:x,phone:b,address_line1:H,city:I,state:f,pincode:j}}else v.shipping_address={full_name:x,phone:b,address_line1:H,city:I,state:f,pincode:j}}_.disabled=!0,_.textContent="Placing Order...";try{const x=await Na(v);rt(),S(`Order ${x.order_id} placed successfully!`,"success"),window.location.hash=`/order-confirmation/${x.order_id}`}catch(x){A.textContent=x.message||"Unable to place order. Please check stock and try again.",A.style.display="block",S(x.message||"Checkout failed","error"),_.disabled=!1,_.textContent=`Place COD Order — ₹${u.toLocaleString("en-IN")}`}})}async function Xs(e,a){const n=(a.id||"").toUpperCase();if(!K()){window.location.hash=`/login?redirect=/order-confirmation/${n}`;return}e.innerHTML=`
     <div class="page-content">
       <div class="container" style="max-width:780px;">
         <div class="loading-container"><div class="spinner spinner-lg"></div><p>Loading your confirmation...</p></div>
@@ -1701,31 +1701,31 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
           <div class="loading-container"><div class="spinner spinner-lg"></div><p>Loading orders...</p></div>
         </div>
       </div>
-    </div>`;const a=e.querySelector("#orders-container"),n=e.querySelector("#order-lookup-input"),t=e.querySelector("#order-lookup-btn"),s=e.querySelector("#status-filter");let i=[],p=1,r="ALL";const u=()=>{const g=n.value.trim();g&&(window.location.hash=`/orders/${g.toUpperCase()}`)};t.addEventListener("click",u),n.addEventListener("keydown",g=>{g.key==="Enter"&&u()}),s.addEventListener("change",g=>{r=g.target.value,p=1,m()});function o(){return r==="ALL"?i:r==="Returned"?i.filter(g=>g.status==="Returned"||g.status==="Return Requested"):i.filter(g=>g.status===r)}function m(){const g=o(),_=g.length,E=Math.ceil(_/et)||1;if(p>E&&(p=E),p<1&&(p=1),_===0){a.innerHTML=`
+    </div>`;const a=e.querySelector("#orders-container"),n=e.querySelector("#order-lookup-input"),t=e.querySelector("#order-lookup-btn"),s=e.querySelector("#status-filter");let i=[],p=1,r="ALL";const u=()=>{const g=n.value.trim();g&&(window.location.hash=`/orders/${g.toUpperCase()}`)};t.addEventListener("click",u),n.addEventListener("keydown",g=>{g.key==="Enter"&&u()}),s.addEventListener("change",g=>{r=g.target.value,p=1,m()});function o(){return r==="ALL"?i:r==="Returned"?i.filter(g=>g.status==="Returned"||g.status==="Return Requested"):i.filter(g=>g.status===r)}function m(){const g=o(),_=g.length,A=Math.ceil(_/et)||1;if(p>A&&(p=A),p<1&&(p=1),_===0){a.innerHTML=`
         <div class="empty-state">
           <div class="empty-state-icon">📦</div>
           <h3>No orders found</h3>
           <p>${r!=="ALL"?`No orders with status "${r}".`:"When you place orders, they'll appear here."}</p>
           ${r!=="ALL"?'<button class="btn btn-secondary" style="margin-top:var(--space-4);" id="reset-filter-btn">Show All Orders</button>':'<a href="#/products" class="btn btn-primary" style="margin-top:var(--space-4);">Start Shopping</a>'}
-        </div>`;const N=a.querySelector("#reset-filter-btn");N&&N.addEventListener("click",()=>{s.value="ALL",r="ALL",m()});return}const T=(p-1)*et,b=Math.min(T+et,_),C=g.slice(T,b);a.innerHTML=`
+        </div>`;const M=a.querySelector("#reset-filter-btn");M&&M.addEventListener("click",()=>{s.value="ALL",r="ALL",m()});return}const T=(p-1)*et,$=Math.min(T+et,_),L=g.slice(T,$);a.innerHTML=`
       <div class="flex items-center justify-between" style="margin-bottom:var(--space-4);flex-wrap:wrap;gap:var(--space-2);">
         <span class="text-secondary text-sm">
-          Showing <strong>${T+1}–${b}</strong> of <strong>${_}</strong> orders
+          Showing <strong>${T+1}–${$}</strong> of <strong>${_}</strong> orders
         </span>
-        <span class="badge badge-neutral">Page ${p} of ${E}</span>
+        <span class="badge badge-neutral">Page ${p} of ${A}</span>
       </div>
 
       <div class="orders-list">
-        ${C.map(N=>en(N)).join("")}
+        ${L.map(M=>en(M)).join("")}
       </div>
 
-      ${E>1?`
+      ${A>1?`
         <div class="pagination flex items-center justify-center gap-2" style="margin-top:var(--space-8);flex-wrap:wrap;">
           <button class="btn btn-secondary btn-sm" id="prev-page-btn" ${p===1?"disabled":""}>← Previous</button>
-          ${Zs(p,E)}
-          <button class="btn btn-secondary btn-sm" id="next-page-btn" ${p===E?"disabled":""}>Next →</button>
+          ${Zs(p,A)}
+          <button class="btn btn-secondary btn-sm" id="next-page-btn" ${p===A?"disabled":""}>Next →</button>
         </div>`:""}
-    `;const O=a.querySelector("#prev-page-btn"),I=a.querySelector("#next-page-btn");O&&O.addEventListener("click",()=>{p>1&&(p--,m(),window.scrollTo({top:0,behavior:"smooth"}))}),I&&I.addEventListener("click",()=>{p<E&&(p++,m(),window.scrollTo({top:0,behavior:"smooth"}))}),a.querySelectorAll(".page-num-btn").forEach(N=>{N.addEventListener("click",d=>{const h=parseInt(d.target.dataset.page,10);h&&h!==p&&(p=h,m(),window.scrollTo({top:0,behavior:"smooth"}))})})}try{const g=ae();let _=[];if(g&&g.customer_id)try{_=await Ha(g.customer_id)}catch{_=await Fe()}else try{_=await Fe()}catch{_=(await Promise.allSettled(Qs.map(b=>Re(b)))).filter(b=>b.status==="fulfilled").map(b=>b.value)}i=(_||[]).sort((E,T)=>new Date(T.order_date)-new Date(E.order_date)),m()}catch(g){a.innerHTML=`
+    `;const R=a.querySelector("#prev-page-btn"),F=a.querySelector("#next-page-btn");R&&R.addEventListener("click",()=>{p>1&&(p--,m(),window.scrollTo({top:0,behavior:"smooth"}))}),F&&F.addEventListener("click",()=>{p<A&&(p++,m(),window.scrollTo({top:0,behavior:"smooth"}))}),a.querySelectorAll(".page-num-btn").forEach(M=>{M.addEventListener("click",d=>{const h=parseInt(d.target.dataset.page,10);h&&h!==p&&(p=h,m(),window.scrollTo({top:0,behavior:"smooth"}))})})}try{const g=ae();let _=[];if(g&&g.customer_id)try{_=await Ha(g.customer_id)}catch{_=await Fe()}else try{_=await Fe()}catch{_=(await Promise.allSettled(Qs.map($=>Re($)))).filter($=>$.status==="fulfilled").map($=>$.value)}i=(_||[]).sort((A,T)=>new Date(T.order_date)-new Date(A.order_date)),m()}catch(g){a.innerHTML=`
       <div class="empty-state">
         <div class="empty-state-icon">⚠️</div>
         <h3>Failed to load orders</h3>
@@ -1772,7 +1772,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
       <div class="container">
         <div class="loading-container"><div class="spinner spinner-lg"></div><p>Checking your order...</p></div>
       </div>
-    </div>`;try{const s=await Re(n);ea(e,s)}catch(s){const i=s.status===403||s.message&&s.message.includes("Access denied");e.innerHTML=`
+    </div>`;try{const s=await Re(n);Zt(e,s)}catch(s){const i=s.status===403||s.message&&s.message.includes("Access denied");e.innerHTML=`
       <div class="page-content">
         <div class="container">
           <a href="#/orders" class="back-link">&larr; Back to Orders</a>
@@ -1783,7 +1783,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <a href="#/orders" class="btn btn-primary" style="margin-top:var(--space-4);">View My Orders</a>
           </div>
         </div>
-      </div>`}}function ea(e,a){var o,m;const n=rn(a.status),t=["Pending","Processing","Order Placed","Confirmed","Preparing to Ship","Packed"].includes(a.status),s=a.status==="Delivered",i=new Date(a.order_date).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}),p=on(a.status),r=a.items&&a.items.length>0?a.items:[{product_id:a.product_id,product_name:a.product_name,quantity:a.quantity,unit_price:a.amount/Math.max(1,a.quantity),line_total:a.amount}],u=a.shipping_address||null;e.innerHTML=`
+      </div>`}}function Zt(e,a){var o,m;const n=rn(a.status),t=["Pending","Processing","Order Placed","Confirmed","Preparing to Ship","Packed"].includes(a.status),s=a.status==="Delivered",i=new Date(a.order_date).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}),p=on(a.status),r=a.items&&a.items.length>0?a.items:[{product_id:a.product_id,product_name:a.product_name,quantity:a.quantity,unit_price:a.amount/Math.max(1,a.quantity),line_total:a.amount}],u=a.shipping_address||null;e.innerHTML=`
     <div class="page-content">
       <div class="container">
         <a href="#/orders" class="back-link">&larr; Back to Orders</a>
@@ -1800,7 +1800,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
         <div class="card" style="margin-bottom:var(--space-6);">
           <h3 style="margin-bottom:var(--space-6);">Order Timeline</h3>
           <div class="order-timeline">
-            ${sn.map((g,_)=>{const E=_<=p,T=_===p,b=a.status==="Cancelled";return a.status==="Returned"||a.status,b&&_>0?_===1?`
+            ${sn.map((g,_)=>{const A=_<=p,T=_===p,$=a.status==="Cancelled";return a.status==="Returned"||a.status,$&&_>0?_===1?`
                   <div class="timeline-step cancelled">
                     <div class="timeline-dot cancelled"></div>
                     <div class="timeline-label">
@@ -1808,8 +1808,8 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                       <span>Order has been cancelled</span>
                     </div>
                   </div>`:"":`
-                <div class="timeline-step ${E?"complete":""} ${T?"current":""}">
-                  <div class="timeline-dot ${E?"complete":""} ${T?"current":""}"></div>
+                <div class="timeline-step ${A?"complete":""} ${T?"current":""}">
+                  <div class="timeline-dot ${A?"complete":""} ${T?"current":""}"></div>
                   <div class="timeline-label">
                     <strong>${g}</strong>
                     ${T?'<span class="text-primary" style="font-size:0.75rem;">Current</span>':""}
@@ -1905,7 +1905,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
           </div>
         </div>
       </div>
-    </div>`,(o=e.querySelector("#cancel-order-btn"))==null||o.addEventListener("click",async()=>{if(await Ge({title:`Cancel Order ${a.order_id}?`,message:`Are you sure you want to cancel order ${a.order_id}? Any charged amount will be refunded within 3-5 business days.`,confirmText:"Yes, Cancel Order",type:"danger"}))try{const _=await zt(a.order_id);$(_.message||"Order cancelled successfully","success");const E=await Re(a.order_id);ea(e,E)}catch(_){$(_.message||"Failed to cancel order","error")}}),(m=e.querySelector("#ask-ai-order"))==null||m.addEventListener("click",()=>{window.dispatchEvent(new CustomEvent("open-ai-panel"))})}function rn(e){return{Pending:{badge:"badge-neutral",icon:"⏳"},Processing:{badge:"badge-primary",icon:"🔄"},"Order Placed":{badge:"badge-primary",icon:"📋"},Confirmed:{badge:"badge-primary",icon:"✅"},Packed:{badge:"badge-accent",icon:"📦"},Shipped:{badge:"badge-accent",icon:"🚛"},"Out for Delivery":{badge:"badge-warning",icon:"🚚"},Delivered:{badge:"badge-success",icon:"✅"},Cancelled:{badge:"badge-error",icon:"❌"},Returned:{badge:"badge-neutral",icon:"↩️"},"Return Requested":{badge:"badge-warning",icon:"↩️"}}[e]||{badge:"badge-neutral",icon:"📋"}}function on(e){return{Pending:0,"Order Placed":0,Processing:0,Confirmed:1,Packed:2,Shipped:3,"Out for Delivery":4,Delivered:5}[e]??-1}async function cn(e){if(!K()){e.innerHTML=`
+    </div>`,(o=e.querySelector("#cancel-order-btn"))==null||o.addEventListener("click",async()=>{if(await Ge({title:`Cancel Order ${a.order_id}?`,message:`Are you sure you want to cancel order ${a.order_id}? Any charged amount will be refunded within 3-5 business days.`,confirmText:"Yes, Cancel Order",type:"danger"}))try{const _=await Gt(a.order_id);S(_.message||"Order cancelled successfully","success");const A=await Re(a.order_id);Zt(e,A)}catch(_){S(_.message||"Failed to cancel order","error")}}),(m=e.querySelector("#ask-ai-order"))==null||m.addEventListener("click",()=>{window.dispatchEvent(new CustomEvent("open-ai-panel"))})}function rn(e){return{Pending:{badge:"badge-neutral",icon:"⏳"},Processing:{badge:"badge-primary",icon:"🔄"},"Order Placed":{badge:"badge-primary",icon:"📋"},Confirmed:{badge:"badge-primary",icon:"✅"},Packed:{badge:"badge-accent",icon:"📦"},Shipped:{badge:"badge-accent",icon:"🚛"},"Out for Delivery":{badge:"badge-warning",icon:"🚚"},Delivered:{badge:"badge-success",icon:"✅"},Cancelled:{badge:"badge-error",icon:"❌"},Returned:{badge:"badge-neutral",icon:"↩️"},"Return Requested":{badge:"badge-warning",icon:"↩️"}}[e]||{badge:"badge-neutral",icon:"📋"}}function on(e){return{Pending:0,"Order Placed":0,Processing:0,Confirmed:1,Packed:2,Shipped:3,"Out for Delivery":4,Delivered:5}[e]??-1}async function cn(e){if(!K()){e.innerHTML=`
       <div class="page-content">
         <div class="container">
           <div class="empty-state" style="min-height:60vh;">
@@ -1990,7 +1990,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
           </div>
         </div>
       </div>
-    </div>`;let p="";e.querySelector("#check-eligibility-btn").addEventListener("click",async()=>{const r=e.querySelector("#return-order-id").value.trim().toUpperCase();if(!r){$("Please enter an Order ID","warning");return}p=r;const u=e.querySelector("#eligibility-result"),o=e.querySelector("#return-step-2"),m=e.querySelector("#return-step-3"),g=e.querySelector("#return-result");o.style.display="block",m.style.display="none",g.style.display="none",u.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Checking eligibility...</span></div>';try{const _=await Wt(r);_.eligible?(u.innerHTML=`
+    </div>`;let p="";e.querySelector("#check-eligibility-btn").addEventListener("click",async()=>{const r=e.querySelector("#return-order-id").value.trim().toUpperCase();if(!r){S("Please enter an Order ID","warning");return}p=r;const u=e.querySelector("#eligibility-result"),o=e.querySelector("#return-step-2"),m=e.querySelector("#return-step-3"),g=e.querySelector("#return-result");o.style.display="block",m.style.display="none",g.style.display="none",u.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Checking eligibility...</span></div>';try{const _=await zt(r);_.eligible?(u.innerHTML=`
           <div class="eligibility-card eligible">
             <span class="badge badge-success">✅ Eligible for Return</span>
             <p style="margin-top:var(--space-2);">${_.reason}</p>
@@ -1999,7 +1999,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
           <div class="eligibility-card ineligible">
             <span class="badge badge-error">❌ Not Eligible</span>
             <p style="margin-top:var(--space-2);">${_.reason}</p>
-          </div>`}catch(_){u.innerHTML=`<div class="eligibility-card ineligible"><span class="badge badge-error">Error</span><p>${_.message}</p></div>`}}),e.querySelector("#submit-return-btn").addEventListener("click",async()=>{const r=e.querySelector("#return-reason").value.trim();if(!r){$("Please enter a reason for return","warning");return}if(!await Ge({title:"Create Return Request?",message:`Are you sure you want to create a return request for order ${p}?`,confirmText:"Yes, Submit Return",type:"primary"}))return;const o=e.querySelector("#return-result");o.style.display="block",o.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Submitting return request...</span></div>';try{const m=await Vt(p,r);e.querySelector("#return-reason").value="",o.innerHTML=`
+          </div>`}catch(_){u.innerHTML=`<div class="eligibility-card ineligible"><span class="badge badge-error">Error</span><p>${_.message}</p></div>`}}),e.querySelector("#submit-return-btn").addEventListener("click",async()=>{const r=e.querySelector("#return-reason").value.trim();if(!r){S("Please enter a reason for return","warning");return}if(!await Ge({title:"Create Return Request?",message:`Are you sure you want to create a return request for order ${p}?`,confirmText:"Yes, Submit Return",type:"primary"}))return;const o=e.querySelector("#return-result");o.style.display="block",o.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Submitting return request...</span></div>';try{const m=await Wt(p,r);e.querySelector("#return-reason").value="",o.innerHTML=`
         <div class="return-success-card card card-elevated" style="margin-top:var(--space-4);">
           <span style="font-size:2rem;">🎉</span>
           <h3>Return Request Submitted!</h3>
@@ -2010,7 +2010,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <div class="detail-row"><span>Reason</span><span>${m.reason}</span></div>
           </div>
           <p class="text-secondary text-sm" style="margin-top:var(--space-3);">${m.message}</p>
-        </div>`,$("Return request submitted successfully!","success")}catch(m){o.innerHTML=`<div class="eligibility-card ineligible"><span class="badge badge-error">Error</span><p>${m.message}</p></div>`,$(m.message||"Failed to create return","error")}}),e.querySelector("#check-refund-btn").addEventListener("click",async()=>{const r=e.querySelector("#refund-order-id").value.trim().toUpperCase();if(!r){$("Please enter an Order ID","warning");return}const u=e.querySelector("#refund-result");u.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Checking refund status...</span></div>';try{const o=await Jt(r);u.innerHTML=`
+        </div>`,S("Return request submitted successfully!","success")}catch(m){o.innerHTML=`<div class="eligibility-card ineligible"><span class="badge badge-error">Error</span><p>${m.message}</p></div>`,S(m.message||"Failed to create return","error")}}),e.querySelector("#check-refund-btn").addEventListener("click",async()=>{const r=e.querySelector("#refund-order-id").value.trim().toUpperCase();if(!r){S("Please enter an Order ID","warning");return}const u=e.querySelector("#refund-result");u.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Checking refund status...</span></div>';try{const o=await Vt(r);u.innerHTML=`
         <div class="refund-card card card-elevated">
           <div class="flex items-center gap-3" style="margin-bottom:var(--space-3);">
             <span style="font-size:1.5rem;">💰</span>
@@ -2149,7 +2149,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
           </div>
         </div>
       </div>
-    </div>`,(n=e.querySelector("#scroll-to-ticket"))==null||n.addEventListener("click",()=>{var i;(i=e.querySelector("#ticket-create-section"))==null||i.scrollIntoView({behavior:"smooth"})}),(t=e.querySelector("#scroll-to-check"))==null||t.addEventListener("click",()=>{var i;(i=e.querySelector("#ticket-check-section"))==null||i.scrollIntoView({behavior:"smooth"})}),(s=e.querySelector("#open-ai-support"))==null||s.addEventListener("click",()=>{window.dispatchEvent(new CustomEvent("open-ai-panel"))}),e.querySelector("#create-ticket-btn").addEventListener("click",async()=>{const i=e.querySelector("#ticket-customer-id").value.trim(),p=e.querySelector("#ticket-category").value,r=e.querySelector("#ticket-order-id").value.trim(),u=e.querySelector("#ticket-description").value.trim(),o=e.querySelector("#ticket-priority").value,m=e.querySelector("#ticket-create-result");if(!i||!u){$("Please fill Customer ID and Description","warning");return}m.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Creating ticket...</span></div>';try{const g=await Kt({customerId:i,description:u,category:p||void 0,priority:o,orderId:r||void 0});e.querySelector("#ticket-description").value="";const _=e.querySelector("#ticket-order-id");_&&(_.value=""),m.innerHTML=`
+    </div>`,(n=e.querySelector("#scroll-to-ticket"))==null||n.addEventListener("click",()=>{var i;(i=e.querySelector("#ticket-create-section"))==null||i.scrollIntoView({behavior:"smooth"})}),(t=e.querySelector("#scroll-to-check"))==null||t.addEventListener("click",()=>{var i;(i=e.querySelector("#ticket-check-section"))==null||i.scrollIntoView({behavior:"smooth"})}),(s=e.querySelector("#open-ai-support"))==null||s.addEventListener("click",()=>{window.dispatchEvent(new CustomEvent("open-ai-panel"))}),e.querySelector("#create-ticket-btn").addEventListener("click",async()=>{const i=e.querySelector("#ticket-customer-id").value.trim(),p=e.querySelector("#ticket-category").value,r=e.querySelector("#ticket-order-id").value.trim(),u=e.querySelector("#ticket-description").value.trim(),o=e.querySelector("#ticket-priority").value,m=e.querySelector("#ticket-create-result");if(!i||!u){S("Please fill Customer ID and Description","warning");return}m.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Creating ticket...</span></div>';try{const g=await Jt({customerId:i,description:u,category:p||void 0,priority:o,orderId:r||void 0});e.querySelector("#ticket-description").value="";const _=e.querySelector("#ticket-order-id");_&&(_.value=""),m.innerHTML=`
         <div class="return-success-card card card-elevated">
           <h4>✅ Ticket Created</h4>
           <div class="detail-rows" style="margin-top:var(--space-3);">
@@ -2159,7 +2159,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <div class="detail-row"><span>Assigned To</span><span>${g.assigned_to}</span></div>
           </div>
           <p class="text-secondary text-sm" style="margin-top:var(--space-3);">${g.message}</p>
-        </div>`,$("Support ticket created!","success")}catch(g){m.innerHTML=`<div class="eligibility-card ineligible"><p>${g.message}</p></div>`,$(g.message||"Failed to create ticket","error")}}),e.querySelector("#check-ticket-btn").addEventListener("click",async()=>{const i=e.querySelector("#check-ticket-id").value.trim();if(!i){$("Please enter a Ticket ID","warning");return}const p=e.querySelector("#ticket-check-result");p.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Loading ticket...</span></div>';try{const r=await Xt(i),u=r.status==="Escalated"?"badge-warning":r.status==="Resolved"?"badge-success":"badge-primary";p.innerHTML=`
+        </div>`,S("Support ticket created!","success")}catch(g){m.innerHTML=`<div class="eligibility-card ineligible"><p>${g.message}</p></div>`,S(g.message||"Failed to create ticket","error")}}),e.querySelector("#check-ticket-btn").addEventListener("click",async()=>{const i=e.querySelector("#check-ticket-id").value.trim();if(!i){S("Please enter a Ticket ID","warning");return}const p=e.querySelector("#ticket-check-result");p.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Loading ticket...</span></div>';try{const r=await Kt(i),u=r.status==="Escalated"?"badge-warning":r.status==="Resolved"?"badge-success":"badge-primary";p.innerHTML=`
         <div class="card card-elevated">
           <div class="detail-rows">
             <div class="detail-row"><span>Ticket</span><strong>${r.ticket_id}</strong></div>
@@ -2170,7 +2170,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <div class="detail-row"><span>Description</span><span class="text-sm">${r.description}</span></div>
             ${r.reason_for_escalation?`<div class="detail-row"><span>Escalation Reason</span><span class="text-sm">${r.reason_for_escalation}</span></div>`:""}
           </div>
-        </div>`}catch(r){p.innerHTML=`<div class="eligibility-card ineligible"><p>${r.message}</p></div>`}}),e.querySelector("#escalate-btn").addEventListener("click",async()=>{const i=e.querySelector("#escalate-ticket-id").value.trim();if(!i){$("Please enter a Ticket ID","warning");return}if(!await Ge({title:"Escalate to Human Support?",message:`This will escalate ticket ${i} to a Tier 2 Human Support Agent. Continue?`,confirmText:"Yes, Escalate",type:"primary"}))return;const r=e.querySelector("#escalate-result");r.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Escalating...</span></div>';try{const u=await Qt(i);r.innerHTML=`
+        </div>`}catch(r){p.innerHTML=`<div class="eligibility-card ineligible"><p>${r.message}</p></div>`}}),e.querySelector("#escalate-btn").addEventListener("click",async()=>{const i=e.querySelector("#escalate-ticket-id").value.trim();if(!i){S("Please enter a Ticket ID","warning");return}if(!await Ge({title:"Escalate to Human Support?",message:`This will escalate ticket ${i} to a Tier 2 Human Support Agent. Continue?`,confirmText:"Yes, Escalate",type:"primary"}))return;const r=e.querySelector("#escalate-result");r.innerHTML='<div class="flex items-center gap-3"><div class="spinner"></div><span>Escalating...</span></div>';try{const u=await Xt(i);r.innerHTML=`
         <div class="return-success-card card card-elevated">
           <h4>👨‍💼 Ticket Escalated</h4>
           <div class="detail-rows" style="margin-top:var(--space-3);">
@@ -2179,7 +2179,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <div class="detail-row"><span>Assigned To</span><span>${u.assigned_to}</span></div>
           </div>
           <p class="text-secondary text-sm" style="margin-top:var(--space-3);">${u.message}</p>
-        </div>`,$("Ticket escalated to human support","success")}catch(u){r.innerHTML=`<div class="eligibility-card ineligible"><p>${u.message}</p></div>`,$(u.message||"Failed to escalate","error")}})}async function dn(e){const a=ae();if(!K()||!a){e.innerHTML=`
+        </div>`,S("Ticket escalated to human support","success")}catch(u){r.innerHTML=`<div class="eligibility-card ineligible"><p>${u.message}</p></div>`,S(u.message||"Failed to escalate","error")}})}async function dn(e){const a=ae();if(!K()||!a){e.innerHTML=`
       <div class="page-content">
         <div class="container">
           <div class="empty-state" style="min-height:60vh;">
@@ -2194,7 +2194,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
       <div class="container" style="max-width:880px;">
         <div class="loading-container"><div class="spinner spinner-lg"></div><p>Loading profile...</p></div>
       </div>
-    </div>`,n)try{const[u,o,m,g]=await Promise.all([La(),Ee().catch(()=>[]),Fe().catch(()=>[]),os().catch(()=>null)]);t=u,wt(u),s=o||[],i=Array.isArray(m)?m.length:0,p=g}catch{}else try{const u=await Fe();i=Array.isArray(u)?u.length:0}catch{i=0}function r(){var m,g,_,E,T,b;const u=(t.role||"customer").toLowerCase()==="admin"?"Administrator":"Verified Customer";e.innerHTML=`
+    </div>`,n)try{const[u,o,m,g]=await Promise.all([La(),Ee().catch(()=>[]),Fe().catch(()=>[]),os().catch(()=>null)]);t=u,wt(u),s=o||[],i=Array.isArray(m)?m.length:0,p=g}catch{}else try{const u=await Fe();i=Array.isArray(u)?u.length:0}catch{i=0}function r(){var m,g,_,A,T,$;const u=(t.role||"customer").toLowerCase()==="admin"?"Administrator":"Verified Customer";e.innerHTML=`
       <div class="page-content">
         <div class="container" style="max-width:900px;">
           <div class="page-header flex items-center justify-between" style="flex-wrap:wrap;gap:var(--space-4);">
@@ -2228,16 +2228,16 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                 <div class="form-row">
                   <div class="form-group">
                     <label class="form-label" for="prof-name">Full Name</label>
-                    <input type="text" id="prof-name" class="form-input" value="${U(t.name)}" required minlength="2" ${n?"":"disabled"}>
+                    <input type="text" id="prof-name" class="form-input" value="${G(t.name)}" required minlength="2" ${n?"":"disabled"}>
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="prof-phone">Mobile Number</label>
-                    <input type="tel" id="prof-phone" class="form-input" value="${U(t.phone||"")}" required minlength="10" ${n?"":"disabled"}>
+                    <input type="tel" id="prof-phone" class="form-input" value="${G(t.phone||"")}" required minlength="10" ${n?"":"disabled"}>
                   </div>
                 </div>
                 <div class="form-group" style="margin-top:var(--space-3);">
                   <label class="form-label">Email Address</label>
-                  <input type="email" class="form-input" value="${U(t.email||"")}" disabled>
+                  <input type="email" class="form-input" value="${G(t.email||"")}" disabled>
                 </div>
                 ${n?'<button type="submit" class="btn btn-primary" id="save-profile-btn" style="margin-top:var(--space-4);">Save Profile Changes</button>':'<p class="text-secondary text-sm" style="margin-top:var(--space-3);">Sign in via password to edit your profile and manage saved addresses.</p>'}
               </form>
@@ -2263,13 +2263,13 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                     </div>
                     <div class="form-group">
                       <label class="form-label">Recipient Name *</label>
-                      <input type="text" id="addr-name" class="form-input" value="${U(t.name)}" required>
+                      <input type="text" id="addr-name" class="form-input" value="${G(t.name)}" required>
                     </div>
                   </div>
                   <div class="form-row" style="margin-top:var(--space-3);">
                     <div class="form-group">
                       <label class="form-label">Phone (10 digits) *</label>
-                      <input type="tel" id="addr-phone" class="form-input" value="${U(t.phone||"")}" required>
+                      <input type="tel" id="addr-phone" class="form-input" value="${G(t.phone||"")}" required>
                     </div>
                     <div class="form-group">
                       <label class="form-label">PIN Code (6 digits) *</label>
@@ -2300,24 +2300,24 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                 </form>
 
                 <div id="addresses-list" class="addresses-list">
-                  ${s.length===0?'<p class="text-secondary text-sm">No saved addresses yet. Add one above for faster checkout.</p>':s.map(C=>`
-                      <div class="address-card ${C.is_default?"default":""}" data-addr-id="${C.address_id}">
+                  ${s.length===0?'<p class="text-secondary text-sm">No saved addresses yet. Add one above for faster checkout.</p>':s.map(L=>`
+                      <div class="address-card ${L.is_default?"default":""}" data-addr-id="${L.address_id}">
                         <div class="flex items-center justify-between gap-2">
                           <div class="flex items-center gap-2">
-                            <span class="badge badge-neutral">${l(C.label)}</span>
-                            <strong>${l(C.full_name)}</strong>
-                            ${C.is_default?'<span class="badge badge-success">Default</span>':""}
+                            <span class="badge badge-neutral">${l(L.label)}</span>
+                            <strong>${l(L.full_name)}</strong>
+                            ${L.is_default?'<span class="badge badge-success">Default</span>':""}
                           </div>
                           <div class="flex gap-2">
-                            ${C.is_default?"":`<button type="button" class="btn btn-ghost btn-sm set-default-addr" data-id="${C.address_id}">Make Default</button>`}
-                            <button type="button" class="btn btn-ghost btn-sm delete-addr-btn" style="color:var(--color-error);" data-id="${C.address_id}">Delete</button>
+                            ${L.is_default?"":`<button type="button" class="btn btn-ghost btn-sm set-default-addr" data-id="${L.address_id}">Make Default</button>`}
+                            <button type="button" class="btn btn-ghost btn-sm delete-addr-btn" style="color:var(--color-error);" data-id="${L.address_id}">Delete</button>
                           </div>
                         </div>
                         <p class="text-secondary text-sm" style="margin-top:6px;">
-                          ${l(C.address_line1)}${C.address_line2?`, ${l(C.address_line2)}`:""},
-                          ${l(C.city)}, ${l(C.state)} — <strong>${l(C.pincode)}</strong>
+                          ${l(L.address_line1)}${L.address_line2?`, ${l(L.address_line2)}`:""},
+                          ${l(L.city)}, ${l(L.state)} — <strong>${l(L.pincode)}</strong>
                         </p>
-                        <p class="text-secondary text-sm">Phone: ${l(C.phone)}</p>
+                        <p class="text-secondary text-sm">Phone: ${l(L.phone)}</p>
                       </div>
                     `).join("")}
                 </div>
@@ -2370,7 +2370,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             Log Out
           </button>
         </div>
-      </div>`,(m=e.querySelector("#profile-update-form"))==null||m.addEventListener("submit",async C=>{if(C.preventDefault(),!n)return;const O=e.querySelector("#prof-name").value.trim(),I=e.querySelector("#prof-phone").value.trim(),N=e.querySelector("#save-profile-btn");N.disabled=!0;try{const d=await Ea({name:O,phone:I});t=d,wt(d),$("Profile updated successfully","success"),r()}catch(d){$(d.message||"Failed to update profile","error"),N.disabled=!1}});const o=e.querySelector("#add-address-form");(g=e.querySelector("#toggle-add-addr-btn"))==null||g.addEventListener("click",()=>{o.style.display=o.style.display==="none"?"block":"none"}),(_=e.querySelector("#cancel-add-addr-btn"))==null||_.addEventListener("click",()=>{o.style.display="none"}),o==null||o.addEventListener("submit",async C=>{C.preventDefault();const O=e.querySelector("#save-address-btn");O.disabled=!0;try{await Ut({label:e.querySelector("#addr-label").value,full_name:e.querySelector("#addr-name").value.trim(),phone:e.querySelector("#addr-phone").value.trim(),address_line1:e.querySelector("#addr-line1").value.trim(),city:e.querySelector("#addr-city").value.trim(),state:e.querySelector("#addr-state").value.trim(),pincode:e.querySelector("#addr-pin").value.trim(),is_default:e.querySelector("#addr-default").checked}),s=await Ee(),$("Delivery address saved","success"),r()}catch(I){$(I.message||"Invalid address details","error"),O.disabled=!1}}),e.querySelectorAll(".set-default-addr").forEach(C=>{C.addEventListener("click",async()=>{try{await Aa(C.dataset.id,{is_default:!0}),s=await Ee(),$("Default delivery address updated","success"),r()}catch(O){$(O.message||"Failed to update default address","error")}})}),(E=e.querySelector("#wa-optin-toggle"))==null||E.addEventListener("change",async C=>{try{p=await cs({opted_in:C.target.checked}),$(p.opted_in?"WhatsApp notifications enabled":"Opted out of WhatsApp notifications","info")}catch(O){$(O.message||"Could not update WhatsApp preference","error")}}),(T=e.querySelector("#wa-verify-phone-btn"))==null||T.addEventListener("click",async()=>{try{p=await ls(),$("WhatsApp phone verified for your orders","success"),r()}catch(C){$(C.message||"Verification failed","error")}}),e.querySelectorAll(".delete-addr-btn").forEach(C=>{C.addEventListener("click",async()=>{try{await qa(C.dataset.id),s=await Ee(),$("Address removed","info"),r()}catch(O){$(O.message||"Failed to delete address","error")}})}),(b=e.querySelector("#logout-btn"))==null||b.addEventListener("click",async()=>{if(n)try{await Ca()}catch{}ga(),rt(),$("Logged out successfully","info"),window.location.hash="/login"})}r()}const pn=[{id:"CUST101",identifier:"mahendra.gurjar@shopsathi.ai",name:"Mahendra Gurjar",roleLabel:"Customer",hint:"ShopSathi@123"},{id:"CUST102",identifier:"admin@shopsathi.ai",name:"ShopSathi Admin",roleLabel:"Admin",hint:"Admin@123"},{id:"CUST103",identifier:"hr@shopsathi.ai",name:"ShopSathi HR",roleLabel:"Operations",hint:"ShopSathi@123"}];async function un(e){var T;const a=window.location.hash,n=a.indexOf("?"),t=n!==-1?new URLSearchParams(a.slice(n)):new URLSearchParams,s=t.get("redirect")||null,i=t.get("mode")==="register"?"register":"login";e.innerHTML=`
+      </div>`,(m=e.querySelector("#profile-update-form"))==null||m.addEventListener("submit",async L=>{if(L.preventDefault(),!n)return;const R=e.querySelector("#prof-name").value.trim(),F=e.querySelector("#prof-phone").value.trim(),M=e.querySelector("#save-profile-btn");M.disabled=!0;try{const d=await Ea({name:R,phone:F});t=d,wt(d),S("Profile updated successfully","success"),r()}catch(d){S(d.message||"Failed to update profile","error"),M.disabled=!1}});const o=e.querySelector("#add-address-form");(g=e.querySelector("#toggle-add-addr-btn"))==null||g.addEventListener("click",()=>{o.style.display=o.style.display==="none"?"block":"none"}),(_=e.querySelector("#cancel-add-addr-btn"))==null||_.addEventListener("click",()=>{o.style.display="none"}),o==null||o.addEventListener("submit",async L=>{L.preventDefault();const R=e.querySelector("#save-address-btn");R.disabled=!0;try{await Bt({label:e.querySelector("#addr-label").value,full_name:e.querySelector("#addr-name").value.trim(),phone:e.querySelector("#addr-phone").value.trim(),address_line1:e.querySelector("#addr-line1").value.trim(),city:e.querySelector("#addr-city").value.trim(),state:e.querySelector("#addr-state").value.trim(),pincode:e.querySelector("#addr-pin").value.trim(),is_default:e.querySelector("#addr-default").checked}),s=await Ee(),S("Delivery address saved","success"),r()}catch(F){S(F.message||"Invalid address details","error"),R.disabled=!1}}),e.querySelectorAll(".set-default-addr").forEach(L=>{L.addEventListener("click",async()=>{try{await Aa(L.dataset.id,{is_default:!0}),s=await Ee(),S("Default delivery address updated","success"),r()}catch(R){S(R.message||"Failed to update default address","error")}})}),(A=e.querySelector("#wa-optin-toggle"))==null||A.addEventListener("change",async L=>{try{p=await cs({opted_in:L.target.checked}),S(p.opted_in?"WhatsApp notifications enabled":"Opted out of WhatsApp notifications","info")}catch(R){S(R.message||"Could not update WhatsApp preference","error")}}),(T=e.querySelector("#wa-verify-phone-btn"))==null||T.addEventListener("click",async()=>{try{p=await ls(),S("WhatsApp phone verified for your orders","success"),r()}catch(L){S(L.message||"Verification failed","error")}}),e.querySelectorAll(".delete-addr-btn").forEach(L=>{L.addEventListener("click",async()=>{try{await qa(L.dataset.id),s=await Ee(),S("Address removed","info"),r()}catch(R){S(R.message||"Failed to delete address","error")}})}),($=e.querySelector("#logout-btn"))==null||$.addEventListener("click",async()=>{if(n)try{await Ca()}catch{}va(),rt(),S("Logged out successfully","info"),window.location.hash="/login"})}r()}async function pn(e){var T;const a=window.location.hash,n=a.indexOf("?"),t=n!==-1?new URLSearchParams(a.slice(n)):new URLSearchParams,s=t.get("redirect")||null,i=t.get("mode")==="register"?"register":"login";e.innerHTML=`
     <div class="page-content">
       <div class="login-page">
         <div class="login-card card card-elevated">
@@ -2428,30 +2428,14 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
           <div class="divider" style="margin:var(--space-6) 0;"></div>
 
           <div>
-            <div class="flex items-center justify-between" style="margin-bottom:var(--space-3);">
-              <span class="text-secondary text-sm" style="font-weight:600;">Quick Demo Sign-In (JWT)</span>
+            <div class="flex items-center justify-between gap-2" style="flex-wrap:wrap;">
+              <span class="text-secondary text-sm">Authorized admins and registered shoppers sign in using their credentials above.</span>
               <button type="button" class="btn btn-ghost btn-sm" id="guest-browse-btn">Browse as Guest</button>
-            </div>
-            <div class="login-customers">
-              ${pn.map(b=>`
-                <button type="button" class="login-customer-btn card card-hover" data-ident="${U(b.identifier)}" data-pw="${U(b.hint)}">
-                  <div class="profile-avatar" style="width:38px;height:38px;font-size:0.95rem;">
-                    <span>${b.name.charAt(0)}</span>
-                  </div>
-                  <div style="flex:1;min-width:0;">
-                    <div class="flex items-center justify-between gap-2">
-                      <strong style="font-size:0.9rem;">${b.name}</strong>
-                      <span class="badge ${b.roleLabel==="Admin"?"badge-warning":"badge-primary"}" style="font-size:0.68rem;">${b.roleLabel}</span>
-                    </div>
-                    <span class="text-secondary" style="font-size:0.75rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.id} • ${b.identifier}</span>
-                  </div>
-                </button>
-              `).join("")}
             </div>
           </div>
         </div>
       </div>
-    </div>`;const p=e.querySelector("#tab-login"),r=e.querySelector("#tab-register"),u=e.querySelector("#login-form"),o=e.querySelector("#register-form"),m=e.querySelector("#login-error"),g=e.querySelector("#register-error");function _(b){p.classList.toggle("active",b==="login"),r.classList.toggle("active",b==="register"),u.style.display=b==="login"?"block":"none",o.style.display=b==="register"?"block":"none",m.style.display="none",g.style.display="none"}p==null||p.addEventListener("click",()=>_("login")),r==null||r.addEventListener("click",()=>_("register"));async function E(b,C="Welcome back"){const O=ee();if(ma(b.access_token,b.customer),O.length>0)try{const I=await ot(O.map(N=>({product_id:N.product_id,quantity:N.quantity})));pe(I)}catch{}$(`${C}, ${b.customer.name}!`,"success"),s?window.location.hash=s:(b.customer.role||"").toLowerCase()==="admin"?window.location.hash="/admin":window.location.hash="/"}u==null||u.addEventListener("submit",async b=>{b.preventDefault(),m.style.display="none";const C=e.querySelector("#login-identifier").value.trim(),O=e.querySelector("#login-password").value,I=e.querySelector("#login-submit-btn");I.disabled=!0,I.textContent="Signing in...";try{const N=await xt({identifier:C,password:O});await E(N,"Welcome back")}catch(N){m.textContent=N.message||"Invalid credentials.",m.style.display="block"}finally{I.disabled=!1,I.textContent="Sign In"}}),o==null||o.addEventListener("submit",async b=>{b.preventDefault(),g.style.display="none";const C=e.querySelector("#reg-name").value.trim(),O=e.querySelector("#reg-email").value.trim(),I=e.querySelector("#reg-phone").value.trim(),N=e.querySelector("#reg-password").value,d=e.querySelector("#register-submit-btn");d.disabled=!0,d.textContent="Creating account...";try{const h=await _a({name:C,email:O,phone:I,password:N});await E(h,"Account created")}catch(h){g.textContent=h.message||"Could not create account.",g.style.display="block"}finally{d.disabled=!1,d.textContent="Create Account"}}),e.querySelectorAll(".login-customer-btn").forEach(b=>{b.addEventListener("click",async()=>{const C=b.dataset.ident,O=b.dataset.pw;b.disabled=!0;try{const I=await xt({identifier:C,password:O});await E(I,"Signed in")}catch(I){$(I.message||"Demo login failed","error"),b.disabled=!1}})}),(T=e.querySelector("#guest-browse-btn"))==null||T.addEventListener("click",()=>{va({customer_id:"CUST105",name:"Guest",role:"Guest User",email:"guest@shopsathi.ai",isGuest:!0}),$("Browsing as Guest","info"),window.location.hash="/products"})}const Ot={about:{title:"About ShopSathi AI",subtitle:"Smart Shopping. Better Choices.",body:`
+    </div>`;const p=e.querySelector("#tab-login"),r=e.querySelector("#tab-register"),u=e.querySelector("#login-form"),o=e.querySelector("#register-form"),m=e.querySelector("#login-error"),g=e.querySelector("#register-error");function _($){p.classList.toggle("active",$==="login"),r.classList.toggle("active",$==="register"),u.style.display=$==="login"?"block":"none",o.style.display=$==="register"?"block":"none",m.style.display="none",g.style.display="none"}p==null||p.addEventListener("click",()=>_("login")),r==null||r.addEventListener("click",()=>_("register"));async function A($,L="Welcome back"){const R=ee();if(ua($.access_token,$.customer),R.length>0)try{const F=await ot(R.map(M=>({product_id:M.product_id,quantity:M.quantity})));pe(F)}catch{}S(`${L}, ${$.customer.name}!`,"success"),s?window.location.hash=s:($.customer.role||"").toLowerCase()==="admin"?window.location.hash="/admin":window.location.hash="/"}u==null||u.addEventListener("submit",async $=>{$.preventDefault(),m.style.display="none";const L=e.querySelector("#login-identifier").value.trim(),R=e.querySelector("#login-password").value,F=e.querySelector("#login-submit-btn");F.disabled=!0,F.textContent="Signing in...";try{const M=await _a({identifier:L,password:R});await A(M,"Welcome back")}catch(M){m.textContent=M.message||"Invalid credentials.",m.style.display="block"}finally{F.disabled=!1,F.textContent="Sign In"}}),o==null||o.addEventListener("submit",async $=>{$.preventDefault(),g.style.display="none";const L=e.querySelector("#reg-name").value.trim(),R=e.querySelector("#reg-email").value.trim(),F=e.querySelector("#reg-phone").value.trim(),M=e.querySelector("#reg-password").value,d=e.querySelector("#register-submit-btn");d.disabled=!0,d.textContent="Creating account...";try{const h=await xa({name:L,email:R,phone:F,password:M});await A(h,"Account created")}catch(h){g.textContent=h.message||"Could not create account.",g.style.display="block"}finally{d.disabled=!1,d.textContent="Create Account"}}),(T=e.querySelector("#guest-browse-btn"))==null||T.addEventListener("click",()=>{ma({customer_id:"CUST105",name:"Guest",role:"Guest User",email:"guest@shopsathi.ai",isGuest:!0}),S("Browsing as Guest","info"),window.location.hash="/products"})}const Pt={about:{title:"About ShopSathi AI",subtitle:"Smart Shopping. Better Choices.",body:`
       <p><strong>ShopSathi AI</strong> is a full-stack Indian e-commerce and AI customer support platform developed as a B.Tech CSE Minor Project at <strong>MBM University, Jodhpur</strong> by Mahendra Gurjar (24UCSE4018) and Kailash (24UCSE4014).</p>
       <p style="margin-top:var(--space-4);">The platform pairs a 100-product catalog across six everyday departments (Electronics, Fashion, Footwear, Home &amp; Kitchen, Beauty &amp; Personal Care, and Sports &amp; Fitness) with a deterministic multilingual Chat &amp; Voice assistant supporting English, Hindi, and Hinglish.</p>
     `},contact:{title:"Contact Us",subtitle:"We are here to help 24/7",body:`
@@ -2474,7 +2458,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
     `},terms:{title:"Terms of Service",subtitle:"Platform usage & demo terms",body:`
       <p>ShopSathi AI currently operates as an academic and demonstration storefront showcasing catalog discovery, order tracking, 7-day return eligibility verification, refund status lookup, and support ticket escalation.</p>
       <p style="margin-top:var(--space-4);">Product prices, MRP discounts, catalog ratings, and delivery pincode estimates displayed on this site are seeded demonstration records.</p>
-    `}};async function mn(e,a){const n=(a.slug||"about").toLowerCase(),t=Ot[n]||Ot.about;e.innerHTML=`
+    `}};async function un(e,a){const n=(a.slug||"about").toLowerCase(),t=Pt[n]||Pt.about;e.innerHTML=`
     <div class="page-content">
       <div class="container" style="max-width:820px;">
         <nav class="breadcrumb">
@@ -2488,7 +2472,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
         </div>
       </div>
     </div>
-  `}const Rt=["Pending","Confirmed","Processing","Packed","Shipped","Out for Delivery","Delivered","Cancelled"];async function vn(e){if(!K()){e.innerHTML=`
+  `}const Ot=["Pending","Confirmed","Processing","Packed","Shipped","Out for Delivery","Delivered","Cancelled"];async function mn(e){if(!K()){e.innerHTML=`
       <div class="page-content">
         <div class="container">
           <div class="empty-state" style="min-height:60vh;">
@@ -2580,8 +2564,8 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
 
           <div id="admin-tab-body"></div>
         </div>
-      </div>`,(d=e.querySelector("#admin-refresh-btn"))==null||d.addEventListener("click",async()=>{n=await te(10),await g(),$("Dashboard metrics refreshed","info")}),e.querySelectorAll(".admin-tab").forEach(h=>{h.addEventListener("click",async()=>{a=h.dataset.tab,e.querySelectorAll(".admin-tab").forEach(c=>c.classList.toggle("active",c.dataset.tab===a)),await _()})}),await _()}async function _(){const d=e.querySelector("#admin-tab-body");d&&(d.innerHTML='<div class="loading-container" style="padding:var(--space-8);"><div class="spinner"></div></div>',a==="overview"?await E(d):a==="products"?await T(d):a==="orders"?await b(d):a==="payments"?await C(d):a==="whatsapp"?await N(d):a==="customers"?await O(d):a==="ai-insights"&&await I(d))}async function E(d){const h=Object.entries(n.status_breakdown||{});d.innerHTML=`
-      <div class="admin-kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:var(--space-6);">
+      </div>`,(d=e.querySelector("#admin-refresh-btn"))==null||d.addEventListener("click",async()=>{n=await te(10),await g(),S("Dashboard metrics refreshed","info")}),e.querySelectorAll(".admin-tab").forEach(h=>{h.addEventListener("click",async()=>{a=h.dataset.tab,e.querySelectorAll(".admin-tab").forEach(c=>c.classList.toggle("active",c.dataset.tab===a)),await _()})}),await _()}async function _(){const d=e.querySelector("#admin-tab-body");d&&(d.innerHTML='<div class="loading-container" style="padding:var(--space-8);"><div class="spinner"></div></div>',a==="overview"?await A(d):a==="products"?await T(d):a==="orders"?await $(d):a==="payments"?await L(d):a==="whatsapp"?await M(d):a==="customers"?await R(d):a==="ai-insights"&&await F(d))}async function A(d){const h=Object.entries(n.status_breakdown||{});d.innerHTML=`
+      <div class="admin-kpi-grid admin-kpi-grid-3" style="margin-bottom:var(--space-6);">
         <div class="card admin-kpi-card">
           <span class="kpi-label">COD Collected (Real)</span>
           <strong class="kpi-value" style="color:#059669;">₹${Number(n.cod_collected_amount||0).toLocaleString("en-IN")}</strong>
@@ -2658,14 +2642,14 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                 </table>
               </div>`}
         </div>
-      </div>`,d.querySelectorAll(".quick-manage-order").forEach(c=>{c.addEventListener("click",async()=>{i.query=c.dataset.id,a="orders",await g()})}),d.querySelectorAll(".save-quick-stock").forEach(c=>{c.addEventListener("click",async()=>{const y=c.dataset.pid,L=d.querySelector(`.admin-stock-input[data-pid="${y}"]`),v=parseInt(L==null?void 0:L.value,10);if(isNaN(v)||v<0){$("Stock must be >= 0","warning");return}try{await Lt(y,v),n=await te(10),$(`Stock for ${y} updated to ${v}`,"success"),await g()}catch(R){$(R.message||"Failed to update stock","error")}})})}async function T(d){var L,v,R,H,x,f,F,M;let h;try{h=await ja(s)}catch(k){d.innerHTML=`<div class="card"><p class="text-secondary">${l(k.message)}</p></div>`;return}const c=t.length>0?t:[{name:"Electronics",display_name:"Electronics"},{name:"Fashion",display_name:"Fashion"},{name:"Footwear",display_name:"Footwear"},{name:"Home",display_name:"Home & Kitchen"},{name:"Beauty & Personal Care",display_name:"Beauty & Personal Care"},{name:"Sports & Fitness",display_name:"Sports & Fitness"}];d.innerHTML=`
+      </div>`,d.querySelectorAll(".quick-manage-order").forEach(c=>{c.addEventListener("click",async()=>{i.query=c.dataset.id,a="orders",await g()})}),d.querySelectorAll(".save-quick-stock").forEach(c=>{c.addEventListener("click",async()=>{const y=c.dataset.pid,C=d.querySelector(`.admin-stock-input[data-pid="${y}"]`),v=parseInt(C==null?void 0:C.value,10);if(isNaN(v)||v<0){S("Stock must be >= 0","warning");return}try{await Ct(y,v),n=await te(10),S(`Stock for ${y} updated to ${v}`,"success"),await g()}catch(O){S(O.message||"Failed to update stock","error")}})})}async function T(d){var C,v,O,N,x,b,H,I;let h;try{h=await ja(s)}catch(f){d.innerHTML=`<div class="card"><p class="text-secondary">${l(f.message)}</p></div>`;return}const c=t.length>0?t:[{name:"Electronics",display_name:"Electronics"},{name:"Fashion",display_name:"Fashion"},{name:"Footwear",display_name:"Footwear"},{name:"Home",display_name:"Home & Kitchen"},{name:"Beauty & Personal Care",display_name:"Beauty & Personal Care"},{name:"Sports & Fitness",display_name:"Sports & Fitness"}];d.innerHTML=`
       <div class="card">
         <div class="admin-toolbar">
           <div class="flex gap-2" style="flex:1;flex-wrap:wrap;">
-            <input type="search" id="admin-prod-search" class="form-input" value="${U(s.query)}" placeholder="Search product ID, name, brand..." style="max-width:260px;">
+            <input type="search" id="admin-prod-search" class="form-input" value="${G(s.query)}" placeholder="Search product ID, name, brand..." style="max-width:260px;">
             <select id="admin-prod-cat" class="form-input" style="max-width:200px;">
               <option value="">All Categories</option>
-              ${c.map(k=>`<option value="${U(k.name)}" ${s.category===k.name?"selected":""}>${l(k.display_name)}</option>`).join("")}
+              ${c.map(f=>`<option value="${G(f.name)}" ${s.category===f.name?"selected":""}>${l(f.display_name)}</option>`).join("")}
             </select>
             <label class="flex items-center gap-2 text-sm" style="cursor:pointer;">
               <input type="checkbox" id="admin-prod-lowstock" ${s.lowStockOnly?"checked":""}> Low Stock (&le;10)
@@ -2681,23 +2665,23 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">Product Name *</label>
-                <input type="text" id="ap-name" class="form-input" value="${U((r==null?void 0:r.name)||"")}" required>
+                <input type="text" id="ap-name" class="form-input" value="${G((r==null?void 0:r.name)||"")}" required>
               </div>
               <div class="form-group">
                 <label class="form-label">Category *</label>
                 <select id="ap-category" class="form-input" required>
-                  ${c.map(k=>`<option value="${U(k.name)}" ${((r==null?void 0:r.category)||"Electronics")===k.name?"selected":""}>${l(k.display_name)}</option>`).join("")}
+                  ${c.map(f=>`<option value="${G(f.name)}" ${((r==null?void 0:r.category)||"Electronics")===f.name?"selected":""}>${l(f.display_name)}</option>`).join("")}
                 </select>
               </div>
             </div>
             <div class="form-row" style="margin-top:var(--space-3);">
               <div class="form-group">
                 <label class="form-label">Brand</label>
-                <input type="text" id="ap-brand" class="form-input" value="${U((r==null?void 0:r.brand)||"ShopSathi")}">
+                <input type="text" id="ap-brand" class="form-input" value="${G((r==null?void 0:r.brand)||"ShopSathi")}">
               </div>
               <div class="form-group">
                 <label class="form-label">Subcategory</label>
-                <input type="text" id="ap-subcat" class="form-input" value="${U((r==null?void 0:r.subcategory)||"")}" placeholder="e.g. Headphones">
+                <input type="text" id="ap-subcat" class="form-input" value="${G((r==null?void 0:r.subcategory)||"")}" placeholder="e.g. Headphones">
               </div>
             </div>
             <div class="form-row" style="margin-top:var(--space-3);">
@@ -2753,29 +2737,29 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
               </tr>
             </thead>
             <tbody>
-              ${h.items.map(k=>`
-                <tr class="${k.is_active?"":"row-inactive"}">
-                  <td><strong>${l(k.product_id)}</strong></td>
+              ${h.items.map(f=>`
+                <tr class="${f.is_active?"":"row-inactive"}">
+                  <td><strong>${l(f.product_id)}</strong></td>
                   <td>
-                    <strong>${l(k.name)}</strong>
-                    <div class="text-secondary" style="font-size:0.75rem;">${l(k.brand||"")}</div>
+                    <strong>${l(f.name)}</strong>
+                    <div class="text-secondary" style="font-size:0.75rem;">${l(f.brand||"")}</div>
                   </td>
-                  <td>${l(se(k.category))}</td>
+                  <td>${l(se(f.category))}</td>
                   <td>
-                    <strong>₹${Number(k.price).toLocaleString("en-IN")}</strong>
-                    ${k.mrp&&k.mrp>k.price?`<span class="text-secondary text-sm" style="text-decoration:line-through;margin-left:4px;">₹${Number(k.mrp).toLocaleString("en-IN")}</span>`:""}
+                    <strong>₹${Number(f.price).toLocaleString("en-IN")}</strong>
+                    ${f.mrp&&f.mrp>f.price?`<span class="text-secondary text-sm" style="text-decoration:line-through;margin-left:4px;">₹${Number(f.mrp).toLocaleString("en-IN")}</span>`:""}
                   </td>
                   <td>
                     <div class="flex items-center gap-1">
-                      <input type="number" min="0" value="${k.stock}" class="form-input admin-row-stock" data-pid="${k.product_id}" style="width:70px;padding:4px 6px;">
-                      <button type="button" class="btn btn-outline btn-sm update-stock-btn" data-pid="${k.product_id}">✓</button>
+                      <input type="number" min="0" value="${f.stock}" class="form-input admin-row-stock" data-pid="${f.product_id}" style="width:70px;padding:4px 6px;">
+                      <button type="button" class="btn btn-outline btn-sm update-stock-btn" data-pid="${f.product_id}">✓</button>
                     </div>
                   </td>
-                  <td><span class="badge ${k.is_active?"badge-success":"badge-error"}">${k.is_active?"Active":"Inactive"}</span></td>
+                  <td><span class="badge ${f.is_active?"badge-success":"badge-error"}">${f.is_active?"Active":"Inactive"}</span></td>
                   <td>
                     <div class="flex gap-1">
-                      <button type="button" class="btn btn-ghost btn-sm edit-prod-btn" data-prod='${U(JSON.stringify(k))}'>Edit</button>
-                      ${k.is_active?`<button type="button" class="btn btn-ghost btn-sm deactivate-prod-btn" style="color:var(--color-error);" data-pid="${k.product_id}">Deactivate</button>`:`<button type="button" class="btn btn-ghost btn-sm reactivate-prod-btn" style="color:var(--color-success);" data-pid="${k.product_id}">Activate</button>`}
+                      <button type="button" class="btn btn-ghost btn-sm edit-prod-btn" data-prod='${G(JSON.stringify(f))}'>Edit</button>
+                      ${f.is_active?`<button type="button" class="btn btn-ghost btn-sm deactivate-prod-btn" style="color:var(--color-error);" data-pid="${f.product_id}">Deactivate</button>`:`<button type="button" class="btn btn-ghost btn-sm reactivate-prod-btn" style="color:var(--color-success);" data-pid="${f.product_id}">Activate</button>`}
                     </div>
                   </td>
                 </tr>
@@ -2791,14 +2775,14 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <button type="button" class="btn btn-outline btn-sm" id="ap-next-page" ${h.page>=h.total_pages?"disabled":""}>Next →</button>
           </div>
         `:""}
-      </div>`;let y=null;(L=d.querySelector("#admin-prod-search"))==null||L.addEventListener("input",k=>{clearTimeout(y),y=setTimeout(async()=>{s.query=k.target.value.trim(),s.page=1,await T(d)},250)}),(v=d.querySelector("#admin-prod-cat"))==null||v.addEventListener("change",async k=>{s.category=k.target.value,s.page=1,await T(d)}),(R=d.querySelector("#admin-prod-lowstock"))==null||R.addEventListener("change",async k=>{s.lowStockOnly=k.target.checked,s.page=1,await T(d)}),(H=d.querySelector("#admin-toggle-add-prod"))==null||H.addEventListener("click",async()=>{r=null,u=!u,await T(d)}),(x=d.querySelector("#ap-cancel-btn"))==null||x.addEventListener("click",async()=>{r=null,u=!1,await T(d)}),(f=d.querySelector("#admin-product-form"))==null||f.addEventListener("submit",async k=>{k.preventDefault();const j={name:d.querySelector("#ap-name").value.trim(),category:d.querySelector("#ap-category").value,brand:d.querySelector("#ap-brand").value.trim()||"ShopSathi",subcategory:d.querySelector("#ap-subcat").value.trim()||null,price:parseFloat(d.querySelector("#ap-price").value),mrp:parseFloat(d.querySelector("#ap-mrp").value),stock:parseInt(d.querySelector("#ap-stock").value,10),returnable:d.querySelector("#ap-returnable").checked,is_featured:d.querySelector("#ap-featured").checked,description:d.querySelector("#ap-desc").value.trim()};try{if(r)await Ct(r.product_id,j),$(`Updated ${r.product_id}`,"success");else{const z=await Ba(j);$(`Created product ${z.product_id}`,"success")}r=null,u=!1,n=await te(10),await g()}catch(z){$(z.message||"Product save failed","error")}}),d.querySelectorAll(".update-stock-btn").forEach(k=>{k.addEventListener("click",async()=>{var Q;const j=k.dataset.pid,z=parseInt((Q=d.querySelector(`.admin-row-stock[data-pid="${j}"]`))==null?void 0:Q.value,10);if(isNaN(z)||z<0){$("Invalid stock quantity","warning");return}try{await Lt(j,z),n=await te(10),$(`Stock for ${j} set to ${z}`,"success"),await T(d)}catch(P){$(P.message||"Stock update failed","error")}})}),d.querySelectorAll(".edit-prod-btn").forEach(k=>{k.addEventListener("click",async()=>{r=JSON.parse(k.dataset.prod),u=!1,await T(d)})}),d.querySelectorAll(".deactivate-prod-btn").forEach(k=>{k.addEventListener("click",async()=>{const j=k.dataset.pid;try{await Ua(j,!1),n=await te(10),$(`Product ${j} deactivated`,"info"),await T(d)}catch(z){$(z.message||"Deactivation failed","error")}})}),d.querySelectorAll(".reactivate-prod-btn").forEach(k=>{k.addEventListener("click",async()=>{const j=k.dataset.pid;try{await Ct(j,{is_active:!0}),n=await te(10),$(`Product ${j} activated`,"success"),await T(d)}catch(z){$(z.message||"Activation failed","error")}})}),(F=d.querySelector("#ap-prev-page"))==null||F.addEventListener("click",async()=>{s.page=Math.max(1,s.page-1),await T(d)}),(M=d.querySelector("#ap-next-page"))==null||M.addEventListener("click",async()=>{s.page++,await T(d)})}async function b(d){var y,L,v,R,H,x,f,F,M,k,j,z,Q;let h;try{h=await Ga(i)}catch(P){d.innerHTML=`<div class="card"><p class="text-secondary">${l(P.message)}</p></div>`;return}d.innerHTML=`
+      </div>`;let y=null;(C=d.querySelector("#admin-prod-search"))==null||C.addEventListener("input",f=>{clearTimeout(y),y=setTimeout(async()=>{s.query=f.target.value.trim(),s.page=1,await T(d)},250)}),(v=d.querySelector("#admin-prod-cat"))==null||v.addEventListener("change",async f=>{s.category=f.target.value,s.page=1,await T(d)}),(O=d.querySelector("#admin-prod-lowstock"))==null||O.addEventListener("change",async f=>{s.lowStockOnly=f.target.checked,s.page=1,await T(d)}),(N=d.querySelector("#admin-toggle-add-prod"))==null||N.addEventListener("click",async()=>{r=null,u=!u,await T(d)}),(x=d.querySelector("#ap-cancel-btn"))==null||x.addEventListener("click",async()=>{r=null,u=!1,await T(d)}),(b=d.querySelector("#admin-product-form"))==null||b.addEventListener("submit",async f=>{f.preventDefault();const j={name:d.querySelector("#ap-name").value.trim(),category:d.querySelector("#ap-category").value,brand:d.querySelector("#ap-brand").value.trim()||"ShopSathi",subcategory:d.querySelector("#ap-subcat").value.trim()||null,price:parseFloat(d.querySelector("#ap-price").value),mrp:parseFloat(d.querySelector("#ap-mrp").value),stock:parseInt(d.querySelector("#ap-stock").value,10),returnable:d.querySelector("#ap-returnable").checked,is_featured:d.querySelector("#ap-featured").checked,description:d.querySelector("#ap-desc").value.trim()};try{if(r)await _t(r.product_id,j),S(`Updated ${r.product_id}`,"success");else{const z=await Ba(j);S(`Created product ${z.product_id}`,"success")}r=null,u=!1,n=await te(10),await g()}catch(z){S(z.message||"Product save failed","error")}}),d.querySelectorAll(".update-stock-btn").forEach(f=>{f.addEventListener("click",async()=>{var Q;const j=f.dataset.pid,z=parseInt((Q=d.querySelector(`.admin-row-stock[data-pid="${j}"]`))==null?void 0:Q.value,10);if(isNaN(z)||z<0){S("Invalid stock quantity","warning");return}try{await Ct(j,z),n=await te(10),S(`Stock for ${j} set to ${z}`,"success"),await T(d)}catch(P){S(P.message||"Stock update failed","error")}})}),d.querySelectorAll(".edit-prod-btn").forEach(f=>{f.addEventListener("click",async()=>{r=JSON.parse(f.dataset.prod),u=!1,await T(d)})}),d.querySelectorAll(".deactivate-prod-btn").forEach(f=>{f.addEventListener("click",async()=>{const j=f.dataset.pid;try{await Ua(j,!1),n=await te(10),S(`Product ${j} deactivated`,"info"),await T(d)}catch(z){S(z.message||"Deactivation failed","error")}})}),d.querySelectorAll(".reactivate-prod-btn").forEach(f=>{f.addEventListener("click",async()=>{const j=f.dataset.pid;try{await _t(j,{is_active:!0}),n=await te(10),S(`Product ${j} activated`,"success"),await T(d)}catch(z){S(z.message||"Activation failed","error")}})}),(H=d.querySelector("#ap-prev-page"))==null||H.addEventListener("click",async()=>{s.page=Math.max(1,s.page-1),await T(d)}),(I=d.querySelector("#ap-next-page"))==null||I.addEventListener("click",async()=>{s.page++,await T(d)})}async function $(d){var y,C,v,O,N,x,b,H,I,f,j,z,Q;let h;try{h=await Ga(i)}catch(P){d.innerHTML=`<div class="card"><p class="text-secondary">${l(P.message)}</p></div>`;return}d.innerHTML=`
       <div class="card">
         <div class="admin-toolbar">
           <div class="flex gap-2" style="flex:1;flex-wrap:wrap;">
-            <input type="search" id="admin-ord-search" class="form-input" value="${U(i.query)}" placeholder="Search Order ID, customer, tracking..." style="max-width:240px;">
+            <input type="search" id="admin-ord-search" class="form-input" value="${G(i.query)}" placeholder="Search Order ID, customer, tracking..." style="max-width:240px;">
             <select id="admin-ord-status" class="form-input" style="max-width:170px;">
               <option value="ALL">All Statuses</option>
-              ${Rt.map(P=>`<option value="${P}" ${i.status===P?"selected":""}>${P}</option>`).join("")}
+              ${Ot.map(P=>`<option value="${P}" ${i.status===P?"selected":""}>${P}</option>`).join("")}
             </select>
             <select id="admin-ord-pay-method" class="form-input" style="max-width:150px;">
               <option value="ALL" ${i.paymentMethod==="ALL"?"selected":""}>All Methods</option>
@@ -2811,8 +2795,8 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
               <option value="Cancelled" ${i.paymentStatus==="Cancelled"?"selected":""}>Cancelled</option>
               <option value="Refunded" ${i.paymentStatus==="Refunded"?"selected":""}>Refunded</option>
             </select>
-            <input type="date" id="admin-ord-from" class="form-input" value="${U(i.dateFrom)}" title="From Date" style="max-width:145px;">
-            <input type="date" id="admin-ord-to" class="form-input" value="${U(i.dateTo)}" title="To Date" style="max-width:145px;">
+            <input type="date" id="admin-ord-from" class="form-input" value="${G(i.dateFrom)}" title="From Date" style="max-width:145px;">
+            <input type="date" id="admin-ord-to" class="form-input" value="${G(i.dateTo)}" title="To Date" style="max-width:145px;">
           </div>
           <button type="button" class="btn btn-ghost btn-sm" id="admin-ord-reset">Reset</button>
         </div>
@@ -2844,16 +2828,16 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                 <div class="form-group" style="min-width:160px;">
                   <label class="form-label">New Status</label>
                   <select id="ao-status" class="form-input">
-                    ${Rt.map(P=>`<option value="${P}" ${o.status===P?"selected":""}>${P}</option>`).join("")}
+                    ${Ot.map(P=>`<option value="${P}" ${o.status===P?"selected":""}>${P}</option>`).join("")}
                   </select>
                 </div>
                 <div class="form-group" style="min-width:150px;">
                   <label class="form-label">Courier</label>
-                  <input type="text" id="ao-courier" class="form-input" value="${U(o.courier_name||"")}" placeholder="e.g. Delhivery">
+                  <input type="text" id="ao-courier" class="form-input" value="${G(o.courier_name||"")}" placeholder="e.g. Delhivery">
                 </div>
                 <div class="form-group" style="min-width:160px;">
                   <label class="form-label">Tracking #</label>
-                  <input type="text" id="ao-tracking" class="form-input" value="${U(o.tracking_number||"")}" placeholder="e.g. DL892101">
+                  <input type="text" id="ao-tracking" class="form-input" value="${G(o.tracking_number||"")}" placeholder="e.g. DL892101">
                 </div>
                 <button type="submit" class="btn btn-primary" id="ao-save-btn">Update Order</button>
               </form>
@@ -2889,7 +2873,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                   <td><span class="text-sm">${l((P.payment_method||"cod").toUpperCase())}</span> <span class="badge ${P.payment_status==="Paid"?"badge-success":"badge-neutral"}">${l(P.payment_status||"Pending")}</span></td>
                   <td><span class="badge badge-primary">${l(P.status)}</span></td>
                   <td class="text-sm">${P.tracking_number?`${l(P.courier_name||"")} #${l(P.tracking_number)}`:'<span class="text-secondary">—</span>'}</td>
-                  <td><button type="button" class="btn btn-outline btn-sm manage-ord-btn" data-order='${U(JSON.stringify(P))}'>Manage</button></td>
+                  <td><button type="button" class="btn btn-outline btn-sm manage-ord-btn" data-order='${G(JSON.stringify(P))}'>Manage</button></td>
                 </tr>
               `).join("")}
             </tbody>
@@ -2903,7 +2887,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             <button type="button" class="btn btn-outline btn-sm" id="ao-next-page" ${h.page>=h.total_pages?"disabled":""}>Next →</button>
           </div>
         `:""}
-      </div>`;let c=null;(y=d.querySelector("#admin-ord-search"))==null||y.addEventListener("input",P=>{clearTimeout(c),c=setTimeout(async()=>{i.query=P.target.value.trim(),i.page=1,await b(d)},250)}),(L=d.querySelector("#admin-ord-status"))==null||L.addEventListener("change",async P=>{i.status=P.target.value,i.page=1,await b(d)}),(v=d.querySelector("#admin-ord-pay-method"))==null||v.addEventListener("change",async P=>{i.paymentMethod=P.target.value,i.page=1,await b(d)}),(R=d.querySelector("#admin-ord-pay-status"))==null||R.addEventListener("change",async P=>{i.paymentStatus=P.target.value,i.page=1,await b(d)}),(H=d.querySelector("#admin-ord-from"))==null||H.addEventListener("change",async P=>{i.dateFrom=P.target.value,i.page=1,await b(d)}),(x=d.querySelector("#admin-ord-to"))==null||x.addEventListener("change",async P=>{i.dateTo=P.target.value,i.page=1,await b(d)}),(f=d.querySelector("#admin-ord-reset"))==null||f.addEventListener("click",async()=>{i.query="",i.status="ALL",i.paymentMethod="ALL",i.paymentStatus="ALL",i.dateFrom="",i.dateTo="",i.page=1,o=null,await b(d)}),(F=d.querySelector("#ao-mark-cod-paid-btn"))==null||F.addEventListener("click",async()=>{if(o)try{const P=await Ze(o.order_id,"Paid","Marked collected in Admin Portal");o=P,n=await te(10),$(`Order ${P.order_id} COD marked Collected`,"success"),await b(d)}catch(P){$(P.message||"Unable to mark COD collected","error")}}),(M=d.querySelector("#ao-mark-cod-pending-btn"))==null||M.addEventListener("click",async()=>{if(o)try{const P=await Ze(o.order_id,"Pending","Reset to Pending in Admin Portal");o=P,n=await te(10),$(`Order ${P.order_id} COD reset to Pending`,"info"),await b(d)}catch(P){$(P.message||"Unable to reset COD status","error")}}),d.querySelectorAll(".manage-ord-btn").forEach(P=>{P.addEventListener("click",async()=>{o=JSON.parse(P.dataset.order),await b(d)})}),(k=d.querySelector("#close-ord-inspector"))==null||k.addEventListener("click",async()=>{o=null,await b(d)}),(j=d.querySelector("#admin-update-order-form"))==null||j.addEventListener("submit",async P=>{if(P.preventDefault(),!!o)try{const ue=await za(o.order_id,{status:d.querySelector("#ao-status").value,courier_name:d.querySelector("#ao-courier").value.trim(),tracking_number:d.querySelector("#ao-tracking").value.trim()});o=ue,n=await te(10),$(`Order ${ue.order_id} updated to ${ue.status}`,"success"),await b(d)}catch(ue){$(ue.message||"Status update rejected","error")}}),(z=d.querySelector("#ao-prev-page"))==null||z.addEventListener("click",async()=>{i.page=Math.max(1,i.page-1),await b(d)}),(Q=d.querySelector("#ao-next-page"))==null||Q.addEventListener("click",async()=>{i.page++,await b(d)})}async function C(d){let h;try{h=await Wa()}catch(L){d.innerHTML=`<div class="card"><p class="text-secondary">${l(L.message||"Unable to load payment overview")}</p></div>`;return}const c=h.real_cod||{},y=h.demo_online||{};d.innerHTML=`
+      </div>`;let c=null;(y=d.querySelector("#admin-ord-search"))==null||y.addEventListener("input",P=>{clearTimeout(c),c=setTimeout(async()=>{i.query=P.target.value.trim(),i.page=1,await $(d)},250)}),(C=d.querySelector("#admin-ord-status"))==null||C.addEventListener("change",async P=>{i.status=P.target.value,i.page=1,await $(d)}),(v=d.querySelector("#admin-ord-pay-method"))==null||v.addEventListener("change",async P=>{i.paymentMethod=P.target.value,i.page=1,await $(d)}),(O=d.querySelector("#admin-ord-pay-status"))==null||O.addEventListener("change",async P=>{i.paymentStatus=P.target.value,i.page=1,await $(d)}),(N=d.querySelector("#admin-ord-from"))==null||N.addEventListener("change",async P=>{i.dateFrom=P.target.value,i.page=1,await $(d)}),(x=d.querySelector("#admin-ord-to"))==null||x.addEventListener("change",async P=>{i.dateTo=P.target.value,i.page=1,await $(d)}),(b=d.querySelector("#admin-ord-reset"))==null||b.addEventListener("click",async()=>{i.query="",i.status="ALL",i.paymentMethod="ALL",i.paymentStatus="ALL",i.dateFrom="",i.dateTo="",i.page=1,o=null,await $(d)}),(H=d.querySelector("#ao-mark-cod-paid-btn"))==null||H.addEventListener("click",async()=>{if(o)try{const P=await Ze(o.order_id,"Paid","Marked collected in Admin Portal");o=P,n=await te(10),S(`Order ${P.order_id} COD marked Collected`,"success"),await $(d)}catch(P){S(P.message||"Unable to mark COD collected","error")}}),(I=d.querySelector("#ao-mark-cod-pending-btn"))==null||I.addEventListener("click",async()=>{if(o)try{const P=await Ze(o.order_id,"Pending","Reset to Pending in Admin Portal");o=P,n=await te(10),S(`Order ${P.order_id} COD reset to Pending`,"info"),await $(d)}catch(P){S(P.message||"Unable to reset COD status","error")}}),d.querySelectorAll(".manage-ord-btn").forEach(P=>{P.addEventListener("click",async()=>{o=JSON.parse(P.dataset.order),await $(d)})}),(f=d.querySelector("#close-ord-inspector"))==null||f.addEventListener("click",async()=>{o=null,await $(d)}),(j=d.querySelector("#admin-update-order-form"))==null||j.addEventListener("submit",async P=>{if(P.preventDefault(),!!o)try{const ue=await za(o.order_id,{status:d.querySelector("#ao-status").value,courier_name:d.querySelector("#ao-courier").value.trim(),tracking_number:d.querySelector("#ao-tracking").value.trim()});o=ue,n=await te(10),S(`Order ${ue.order_id} updated to ${ue.status}`,"success"),await $(d)}catch(ue){S(ue.message||"Status update rejected","error")}}),(z=d.querySelector("#ao-prev-page"))==null||z.addEventListener("click",async()=>{i.page=Math.max(1,i.page-1),await $(d)}),(Q=d.querySelector("#ao-next-page"))==null||Q.addEventListener("click",async()=>{i.page++,await $(d)})}async function L(d){let h;try{h=await Wa()}catch(C){d.innerHTML=`<div class="card"><p class="text-secondary">${l(C.message||"Unable to load payment overview")}</p></div>`;return}const c=h.real_cod||{},y=h.demo_online||{};d.innerHTML=`
       <div class="card" style="margin-bottom:var(--space-6);">
         <div class="flex items-center justify-between gap-2" style="margin-bottom:var(--space-4);flex-wrap:wrap;">
           <div>
@@ -2913,7 +2897,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
           <span class="badge badge-success">Active Payment Method: COD</span>
         </div>
 
-        <div class="admin-kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:var(--space-5);">
+        <div class="admin-kpi-grid admin-kpi-grid-4" style="margin-bottom:var(--space-5);">
           <div class="card admin-kpi-card">
             <span class="kpi-label">COD Orders Total</span>
             <strong class="kpi-value">${c.cod_orders_count||0}</strong>
@@ -2943,19 +2927,19 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
               <tr><th>Order ID</th><th>Customer</th><th>Order Status</th><th>Amount</th><th>COD Payment</th><th>Action</th></tr>
             </thead>
             <tbody>
-              ${(c.recent_cod_orders||[]).map(L=>`
+              ${(c.recent_cod_orders||[]).map(C=>`
                 <tr>
-                  <td><strong>${l(L.order_id)}</strong></td>
-                  <td>${l(L.customer_id)}</td>
-                  <td><span class="badge badge-neutral">${l(L.status)}</span></td>
-                  <td><strong>₹${Number(L.amount).toLocaleString("en-IN")}</strong></td>
+                  <td><strong>${l(C.order_id)}</strong></td>
+                  <td>${l(C.customer_id)}</td>
+                  <td><span class="badge badge-neutral">${l(C.status)}</span></td>
+                  <td><strong>₹${Number(C.amount).toLocaleString("en-IN")}</strong></td>
                   <td>
-                    <span class="badge ${L.payment_status==="Paid"?"badge-success":"badge-warning"}">
-                      ${L.payment_status==="Paid"?"Collected (Paid)":l(L.payment_status||"Pending")}
+                    <span class="badge ${C.payment_status==="Paid"?"badge-success":"badge-warning"}">
+                      ${C.payment_status==="Paid"?"Collected (Paid)":l(C.payment_status||"Pending")}
                     </span>
                   </td>
                   <td>
-                    ${L.payment_status!=="Paid"?`<button type="button" class="btn btn-primary btn-sm quick-collect-cod-btn" data-oid="${U(L.order_id)}">Mark Collected</button>`:'<span class="text-secondary text-xs">Collected</span>'}
+                    ${C.payment_status!=="Paid"?`<button type="button" class="btn btn-primary btn-sm quick-collect-cod-btn" data-oid="${G(C.order_id)}">Mark Collected</button>`:'<span class="text-secondary text-xs">Collected</span>'}
                   </td>
                 </tr>
               `).join("")}
@@ -2975,7 +2959,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
           </div>
         </div>
 
-        <div class="admin-kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:var(--space-5);">
+        <div class="admin-kpi-grid admin-kpi-grid-3" style="margin-bottom:var(--space-5);">
           <div class="card admin-kpi-card">
             <span class="kpi-label">Demo Online Attempts</span>
             <strong class="kpi-value">${y.total_attempts||0}</strong>
@@ -3000,23 +2984,23 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                   <tr><th>Attempt ID</th><th>Customer</th><th>Channel</th><th>Demo Outcome</th><th>Simulated Amount</th><th>Real Payment?</th></tr>
                 </thead>
                 <tbody>
-                  ${y.recent_attempts.map(L=>`
+                  ${y.recent_attempts.map(C=>`
                     <tr>
-                      <td><code>${l(L.attempt_id)}</code></td>
-                      <td>${l(L.customer_id)}</td>
-                      <td>${l(L.channel)}</td>
-                      <td><span class="badge ${L.simulated_outcome==="DEMO_SUCCESS"?"badge-primary":"badge-error"}">${l(L.simulated_outcome)}</span></td>
-                      <td>₹${Number(L.amount).toLocaleString("en-IN")}</td>
+                      <td><code>${l(C.attempt_id)}</code></td>
+                      <td>${l(C.customer_id)}</td>
+                      <td>${l(C.channel)}</td>
+                      <td><span class="badge ${C.simulated_outcome==="DEMO_SUCCESS"?"badge-primary":"badge-error"}">${l(C.simulated_outcome)}</span></td>
+                      <td>₹${Number(C.amount).toLocaleString("en-IN")}</td>
                       <td><span class="badge badge-neutral">No (Demo Only)</span></td>
                     </tr>
                   `).join("")}
                 </tbody>
               </table>
             </div>`}
-      </div>`,d.querySelectorAll(".quick-collect-cod-btn").forEach(L=>{L.addEventListener("click",async()=>{const v=L.dataset.oid;try{await Ze(v,"Paid","Collected from Payments & Demo tab"),n=await te(10),$(`COD payment marked Collected for ${v}`,"success"),await C(d)}catch(R){$(R.message||"Collection failed","error")}})})}async function O(d){var y,L;let h=[];try{h=await Ja(p)}catch(v){d.innerHTML=`<div class="card"><p class="text-secondary">${l(v.message)}</p></div>`;return}d.innerHTML=`
+      </div>`,d.querySelectorAll(".quick-collect-cod-btn").forEach(C=>{C.addEventListener("click",async()=>{const v=C.dataset.oid;try{await Ze(v,"Paid","Collected from Payments & Demo tab"),n=await te(10),S(`COD payment marked Collected for ${v}`,"success"),await L(d)}catch(O){S(O.message||"Collection failed","error")}})})}async function R(d){var y,C;let h=[];try{h=await Ja(p)}catch(v){d.innerHTML=`<div class="card"><p class="text-secondary">${l(v.message)}</p></div>`;return}d.innerHTML=`
       <div class="card">
         <div class="admin-toolbar">
-          <input type="search" id="admin-cust-search" class="form-input" value="${U(p)}" placeholder="Search customer name, email, phone, ID..." style="max-width:320px;">
+          <input type="search" id="admin-cust-search" class="form-input" value="${G(p)}" placeholder="Search customer name, email, phone, ID..." style="max-width:320px;">
         </div>
 
         ${m?`
@@ -3082,7 +3066,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
             </tbody>
           </table>
         </div>
-      </div>`;let c=null;(y=d.querySelector("#admin-cust-search"))==null||y.addEventListener("input",v=>{clearTimeout(c),c=setTimeout(async()=>{p=v.target.value.trim(),await O(d)},250)}),d.querySelectorAll(".view-cust-orders-btn").forEach(v=>{v.addEventListener("click",async()=>{const R=v.dataset.cid;try{const H=await Ka(R);m={customerId:R,orders:H},await O(d)}catch(H){$(H.message||"Failed to fetch customer orders","error")}})}),(L=d.querySelector("#close-cust-orders"))==null||L.addEventListener("click",async()=>{m=null,await O(d)}),d.querySelectorAll(".toggle-cust-status-btn").forEach(v=>{v.addEventListener("click",async()=>{const R=v.dataset.cid,H=v.dataset.next==="true";try{await Xa(R,H),n=await te(10),$(`Customer ${R} ${H?"activated":"disabled"}`,"info"),await O(d)}catch(x){$(x.message||"Failed to update customer status","error")}})})}async function I(d){let h;try{h=await rs(!0)}catch(y){d.innerHTML=`<div class="card"><p class="text-secondary">${l(y.message||"Unable to load AI Insights")}</p></div>`;return}const c=h.sales_trend||{};d.innerHTML=`
+      </div>`;let c=null;(y=d.querySelector("#admin-cust-search"))==null||y.addEventListener("input",v=>{clearTimeout(c),c=setTimeout(async()=>{p=v.target.value.trim(),await R(d)},250)}),d.querySelectorAll(".view-cust-orders-btn").forEach(v=>{v.addEventListener("click",async()=>{const O=v.dataset.cid;try{const N=await Ka(O);m={customerId:O,orders:N},await R(d)}catch(N){S(N.message||"Failed to fetch customer orders","error")}})}),(C=d.querySelector("#close-cust-orders"))==null||C.addEventListener("click",async()=>{m=null,await R(d)}),d.querySelectorAll(".toggle-cust-status-btn").forEach(v=>{v.addEventListener("click",async()=>{const O=v.dataset.cid,N=v.dataset.next==="true";try{await Xa(O,N),n=await te(10),S(`Customer ${O} ${N?"activated":"disabled"}`,"info"),await R(d)}catch(x){S(x.message||"Failed to update customer status","error")}})})}async function F(d){let h;try{h=await rs(!0)}catch(y){d.innerHTML=`<div class="card"><p class="text-secondary">${l(y.message||"Unable to load AI Insights")}</p></div>`;return}const c=h.sales_trend||{};d.innerHTML=`
       <div class="card" style="margin-bottom:var(--space-6);" id="admin-ai-summary-card">
         <div class="flex items-center justify-between" style="margin-bottom:var(--space-3);flex-wrap:wrap;gap:8px;">
           <h3>AI Executive Store Summary</h3>
@@ -3093,7 +3077,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
         <div class="text-sm" style="line-height:1.7;">${l(h.executive_summary).replace(/\n/g,"<br>")}</div>
       </div>
 
-      <div class="admin-kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--space-6);">
+      <div class="admin-kpi-grid admin-kpi-grid-2" style="margin-bottom:var(--space-6);">
         <div class="card admin-kpi-card">
           <span class="kpi-label">7-Day Sales Activity</span>
           <strong class="kpi-value">₹${Number(c.revenue_7d||0).toLocaleString("en-IN")}</strong>
@@ -3146,7 +3130,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                 ${h.most_viewed.map(y=>`<li><strong>${l(y.name)}</strong> (${l(y.product_id)}) — ${y.views} view(s)</li>`).join("")}
               </ul>`}
         </div>
-      </div>`}async function N(d){let h;try{h=await ds()}catch(f){d.innerHTML=`<div class="card"><p class="text-secondary">${l(f.message||"Unable to load WhatsApp overview")}</p></div>`;return}const c=h.connection||{},y=h.metrics||{},L=h.recent_messages||[],v=h.notifications||[],R=h.escalations||[],H=h.conversations||[],x=h.approved_templates||[];d.innerHTML=`
+      </div>`}async function M(d){let h;try{h=await ds()}catch(b){d.innerHTML=`<div class="card"><p class="text-secondary">${l(b.message||"Unable to load WhatsApp overview")}</p></div>`;return}const c=h.connection||{},y=h.metrics||{},C=h.recent_messages||[],v=h.notifications||[],O=h.escalations||[],N=h.conversations||[],x=h.approved_templates||[];d.innerHTML=`
       <div class="card" style="margin-bottom:var(--space-6);" id="admin-whatsapp-status-card">
         <div class="flex items-center justify-between gap-2" style="margin-bottom:var(--space-3);flex-wrap:wrap;">
           <div>
@@ -3158,11 +3142,11 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
           </span>
         </div>
 
-        <div class="admin-kpi-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:var(--space-4);">
+        <div class="admin-kpi-grid admin-kpi-grid-5" style="margin-top:var(--space-4);">
           <div class="card admin-kpi-card">
             <span class="kpi-label">Inbound Messages</span>
             <strong class="kpi-value">${y.inbound_count||0}</strong>
-            <span class="kpi-sub">${H.length} phone thread(s)</span>
+            <span class="kpi-sub">${N.length} phone thread(s)</span>
           </div>
           <div class="card admin-kpi-card">
             <span class="kpi-label">Outbound Messages</span>
@@ -3188,7 +3172,7 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
 
         ${(c.missing_credentials||[]).length>0?`
           <p class="text-xs text-secondary" style="margin-top:var(--space-3);">
-            <strong>Required env keys for live Kipps delivery:</strong> ${c.missing_credentials.map(f=>`<code>${l(f)}</code>`).join(", ")}
+            <strong>Required env keys for live Kipps delivery:</strong> ${c.missing_credentials.map(b=>`<code>${l(b)}</code>`).join(", ")}
           </p>
         `:""}
       </div>
@@ -3196,29 +3180,29 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
       <div class="admin-overview-grid" style="margin-bottom:var(--space-6);">
         <div class="card">
           <h3 style="margin-bottom:var(--space-3);">Incoming &amp; Outgoing Message Logs</h3>
-          ${L.length===0?'<p class="text-secondary text-sm">No WhatsApp webhook messages or outbound notifications recorded yet.</p>':`<div class="admin-table-wrap">
+          ${C.length===0?'<p class="text-secondary text-sm">No WhatsApp webhook messages or outbound notifications recorded yet.</p>':`<div class="admin-table-wrap">
                 <table class="admin-table" id="admin-wa-messages-table">
                   <thead>
                     <tr><th>Dir</th><th>Phone / Customer</th><th>Intent / Event</th><th>Message</th><th>Delivery</th><th>Action</th></tr>
                   </thead>
                   <tbody>
-                    ${L.map(f=>`
+                    ${C.map(b=>`
                       <tr>
-                        <td><span class="badge ${f.direction==="inbound"?"badge-primary":"badge-neutral"}">${l(f.direction)}</span></td>
+                        <td><span class="badge ${b.direction==="inbound"?"badge-primary":"badge-neutral"}">${l(b.direction)}</span></td>
                         <td>
-                          <div class="text-sm"><strong>${l(f.phone_number)}</strong></div>
-                          <div class="text-xs text-secondary">${l(f.customer_id||"Unlinked")}</div>
+                          <div class="text-sm"><strong>${l(b.phone_number)}</strong></div>
+                          <div class="text-xs text-secondary">${l(b.customer_id||"Unlinked")}</div>
                         </td>
-                        <td class="text-xs">${l(f.intent||f.event_type||"-")}</td>
-                        <td class="text-xs" style="max-width:240px;">${l(String(f.body||"").slice(0,120))}</td>
+                        <td class="text-xs">${l(b.intent||b.event_type||"-")}</td>
+                        <td class="text-xs" style="max-width:240px;">${l(String(b.body||"").slice(0,120))}</td>
                         <td>
-                          <span class="badge ${f.delivery_status==="sent"?"badge-success":f.delivery_status==="failed"?"badge-error":"badge-neutral"}">
-                            ${l(f.delivery_status)}
+                          <span class="badge ${b.delivery_status==="sent"?"badge-success":b.delivery_status==="failed"?"badge-error":"badge-neutral"}">
+                            ${l(b.delivery_status)}
                           </span>
-                          ${f.retry_count>0?`<div class="text-xs text-secondary">Retries: ${f.retry_count}</div>`:""}
+                          ${b.retry_count>0?`<div class="text-xs text-secondary">Retries: ${b.retry_count}</div>`:""}
                         </td>
                         <td>
-                          ${f.direction==="outbound"&&["failed","mocked_not_configured"].includes(f.delivery_status)?`<button type="button" class="btn btn-outline btn-sm wa-retry-btn" data-mid="${f.id}">Retry</button>`:'<span class="text-xs text-secondary">—</span>'}
+                          ${b.direction==="outbound"&&["failed","mocked_not_configured"].includes(b.delivery_status)?`<button type="button" class="btn btn-outline btn-sm wa-retry-btn" data-mid="${b.id}">Retry</button>`:'<span class="text-xs text-secondary">—</span>'}
                         </td>
                       </tr>
                     `).join("")}
@@ -3229,16 +3213,16 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
 
         <div class="card">
           <h3 style="margin-bottom:var(--space-3);">Support Conversations &amp; Escalations</h3>
-          ${R.length===0?'<p class="text-secondary text-sm" style="margin-bottom:var(--space-4);">No WhatsApp human escalations open.</p>':`<div class="admin-table-wrap" style="margin-bottom:var(--space-4);">
+          ${O.length===0?'<p class="text-secondary text-sm" style="margin-bottom:var(--space-4);">No WhatsApp human escalations open.</p>':`<div class="admin-table-wrap" style="margin-bottom:var(--space-4);">
                 <table class="admin-table">
                   <thead><tr><th>Ticket</th><th>Customer</th><th>Order</th><th>Status</th></tr></thead>
                   <tbody>
-                    ${R.map(f=>`
+                    ${O.map(b=>`
                       <tr>
-                        <td><strong>${l(f.ticket_id)}</strong></td>
-                        <td>${l(f.customer_id)}</td>
-                        <td>${l(f.order_id||"General")}</td>
-                        <td><span class="badge badge-warning">${l(f.status)}</span></td>
+                        <td><strong>${l(b.ticket_id)}</strong></td>
+                        <td>${l(b.customer_id)}</td>
+                        <td>${l(b.order_id||"General")}</td>
+                        <td><span class="badge badge-warning">${l(b.status)}</span></td>
                       </tr>
                     `).join("")}
                   </tbody>
@@ -3250,16 +3234,16 @@ Status: **${R.status}** (Assigned to: ${R.assigned_to})`,[{label:"View in Suppor
                 <table class="admin-table" id="admin-wa-notifs-table">
                   <thead><tr><th>Order</th><th>Event</th><th>Template</th><th>Status</th></tr></thead>
                   <tbody>
-                    ${v.map(f=>`
+                    ${v.map(b=>`
                       <tr>
-                        <td><strong>${l(f.order_id||"-")}</strong></td>
-                        <td>${l(f.event_type)}</td>
-                        <td><code style="font-size:0.72rem;">${l(f.template_name)}</code></td>
-                        <td><span class="badge badge-neutral">${l(f.status)}</span></td>
+                        <td><strong>${l(b.order_id||"-")}</strong></td>
+                        <td>${l(b.event_type)}</td>
+                        <td><code style="font-size:0.72rem;">${l(b.template_name)}</code></td>
+                        <td><span class="badge badge-neutral">${l(b.status)}</span></td>
                       </tr>
                     `).join("")}
                   </tbody>
                 </table>
               </div>`}
         </div>
-      </div>`,d.querySelectorAll(".wa-retry-btn").forEach(f=>{f.addEventListener("click",async()=>{const F=parseInt(f.dataset.mid,10);try{const M=await ps(F);$(`Retry #${M.retry_count} completed (${M.delivery_status})`,"info"),await N(d)}catch(M){$(M.message||"Retry failed","error")}})})}await g()}X("/",Bs);X("/products",Gs);X("/products/:id",zs);X("/cart",Ws);X("/wishlist",Vs);X("/checkout",Ks);X("/order-confirmation/:id",Xs);X("/orders",Ys);X("/orders/:id",nn);X("/returns",cn);X("/support",ln);X("/profile",dn);X("/login",un);X("/info/:slug",mn);X("/admin",vn);const ct=document.getElementById("app"),gn=ka();ct.appendChild(gn);const ze=document.createElement("main");ze.id="main-content";ze.setAttribute("role","main");ct.appendChild(ze);const hn=wa();ct.appendChild(hn);const yn=Fs();document.body.appendChild(yn);pa(ze);
+      </div>`,d.querySelectorAll(".wa-retry-btn").forEach(b=>{b.addEventListener("click",async()=>{const H=parseInt(b.dataset.mid,10);try{const I=await ps(H);S(`Retry #${I.retry_count} completed (${I.delivery_status})`,"info"),await M(d)}catch(I){S(I.message||"Retry failed","error")}})})}await g()}X("/",Bs);X("/products",Gs);X("/products/:id",zs);X("/cart",Ws);X("/wishlist",Vs);X("/checkout",Ks);X("/order-confirmation/:id",Xs);X("/orders",Ys);X("/orders/:id",nn);X("/returns",cn);X("/support",ln);X("/profile",dn);X("/login",pn);X("/info/:slug",un);X("/admin",mn);const ct=document.getElementById("app"),vn=fa();ct.appendChild(vn);const ze=document.createElement("main");ze.id="main-content";ze.setAttribute("role","main");ct.appendChild(ze);const gn=ka();ct.appendChild(gn);const hn=Fs();document.body.appendChild(hn);da(ze);

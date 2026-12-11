@@ -211,7 +211,7 @@ export async function renderAdminDashboard(container) {
   async function renderOverviewTab(body) {
     const statusEntries = Object.entries(dashboard.status_breakdown || {});
     body.innerHTML = `
-      <div class="admin-kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:var(--space-6);">
+      <div class="admin-kpi-grid admin-kpi-grid-3" style="margin-bottom:var(--space-6);">
         <div class="card admin-kpi-card">
           <span class="kpi-label">COD Collected (Real)</span>
           <strong class="kpi-value" style="color:#059669;">₹${Number(dashboard.cod_collected_amount || 0).toLocaleString('en-IN')}</strong>
@@ -867,7 +867,7 @@ export async function renderAdminDashboard(container) {
           <span class="badge badge-success">Active Payment Method: COD</span>
         </div>
 
-        <div class="admin-kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:var(--space-5);">
+        <div class="admin-kpi-grid admin-kpi-grid-4" style="margin-bottom:var(--space-5);">
           <div class="card admin-kpi-card">
             <span class="kpi-label">COD Orders Total</span>
             <strong class="kpi-value">${cod.cod_orders_count || 0}</strong>
@@ -931,7 +931,7 @@ export async function renderAdminDashboard(container) {
           </div>
         </div>
 
-        <div class="admin-kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:var(--space-5);">
+        <div class="admin-kpi-grid admin-kpi-grid-3" style="margin-bottom:var(--space-5);">
           <div class="card admin-kpi-card">
             <span class="kpi-label">Demo Online Attempts</span>
             <strong class="kpi-value">${demo.total_attempts || 0}</strong>
@@ -1136,7 +1136,7 @@ export async function renderAdminDashboard(container) {
         <div class="text-sm" style="line-height:1.7;">${escapeHtml(insights.executive_summary).replace(/\n/g, '<br>')}</div>
       </div>
 
-      <div class="admin-kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--space-6);">
+      <div class="admin-kpi-grid admin-kpi-grid-2" style="margin-bottom:var(--space-6);">
         <div class="card admin-kpi-card">
           <span class="kpi-label">7-Day Sales Activity</span>
           <strong class="kpi-value">₹${Number(trend.revenue_7d || 0).toLocaleString('en-IN')}</strong>
@@ -1223,7 +1223,7 @@ export async function renderAdminDashboard(container) {
           </span>
         </div>
 
-        <div class="admin-kpi-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:var(--space-4);">
+        <div class="admin-kpi-grid admin-kpi-grid-5" style="margin-top:var(--space-4);">
           <div class="card admin-kpi-card">
             <span class="kpi-label">Inbound Messages</span>
             <strong class="kpi-value">${m.inbound_count || 0}</strong>

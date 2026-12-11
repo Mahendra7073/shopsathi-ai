@@ -42,18 +42,33 @@ app = FastAPI(
 )
 
 
+DEFAULT_PRODUCTION_ORIGIN = "https://shopsathi-ai.onrender.com"
+
+
 def parse_allowed_origins(raw_origins: str | None = None, environment: str | None = None):
     env_mode = (environment if environment is not None else os.getenv("ENVIRONMENT", "development")).strip().lower()
-    raw = raw_origins if raw_origins is not None else os.getenv("ALLOWED_ORIGINS", "*" if env_mode != "production" else "")
-    origins_list = [origin.strip() for origin in (raw or "").split(",") if origin.strip()]
+    default_raw = "*" if env_mode != "production" else DEFAULT_PRODUCTION_ORIGIN
+    raw = raw_origins if raw_origins is not None else os.getenv("ALLOWED_ORIGINS", default_raw)
+    origins_list = [origin.strip().rstrip("/") for origin in (raw or "").split(",") if origin.strip()]
+
+    if env_mode == "production":
+        had_wildcard = any(origin == "*" for origin in origins_list)
+        explicit_origins = [origin for origin in origins_list if origin != "*"]
+        if had_wildcard:
+            logger.warning(
+                "Wildcard '*' is not allowed in ALLOWED_ORIGINS when ENVIRONMENT=production; restricting to explicit origin(s)."
+            )
+        if not explicit_origins:
+            logger.warning(
+                "No explicit production CORS origin configured; defaulting to %s.",
+                DEFAULT_PRODUCTION_ORIGIN,
+            )
+            return [DEFAULT_PRODUCTION_ORIGIN], True
+        return explicit_origins, True
+
     if not origins_list:
-        if env_mode == "production":
-            logger.warning("ALLOWED_ORIGINS is empty in production; CORS cross-origin requests will be restricted.")
-            return [], False
         origins_list = ["*"]
     if "*" in origins_list:
-        if env_mode == "production":
-            logger.warning("ALLOWED_ORIGINS contains wildcard '*' in production; credentials disabled and explicit origins recommended.")
         return origins_list, False
     return origins_list, True
 

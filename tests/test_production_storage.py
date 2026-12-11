@@ -120,13 +120,64 @@ def test_production_security_validation_and_cors(monkeypatch):
     monkeypatch.setenv("JWT_SECRET_KEY", "A_Very_Strong_Random_Production_Secret_Key_2026_XYZ")
     validate_production_security()
 
-    origins, creds = parse_allowed_origins("*", "production")
-    assert origins == ["*"]
-    assert creds is False
+    # Wildcard '*' is disallowed in production and restricts to configured production origin
+    origins_wc, creds_wc = parse_allowed_origins("*", "production")
+    assert "*" not in origins_wc
+    assert origins_wc == ["https://shopsathi-ai.onrender.com"]
+    assert creds_wc is True
 
-    origins_strict, creds_strict = parse_allowed_origins("https://shopsathi-ai.onrender.com", "production")
-    assert origins_strict == ["https://shopsathi-ai.onrender.com"]
-    assert creds_strict is True
+    origins_mixed, creds_mixed = parse_allowed_origins("https://shopsathi-ai.onrender.com/,*", "production")
+    assert origins_mixed == ["https://shopsathi-ai.onrender.com"]
+    assert creds_mixed is True
+
+    origins_empty, creds_empty = parse_allowed_origins("", "production")
+    assert "*" not in origins_empty
+    assert origins_empty == ["https://shopsathi-ai.onrender.com"]
+    assert creds_empty is True
+
+    # Local development preserves permissive CORS
+    origins_dev, creds_dev = parse_allowed_origins("*", "development")
+    assert origins_dev == ["*"]
+    assert creds_dev is False
+
+    # Middleware enforcement check for allowed vs rejected origins in production mode
+    from fastapi import FastAPI
+    from fastapi.middleware.cors import CORSMiddleware
+    from fastapi.testclient import TestClient
+
+    prod_origins, prod_creds = parse_allowed_origins("*", "production")
+    cors_app = FastAPI()
+    cors_app.add_middleware(
+        CORSMiddleware,
+        allow_origins=prod_origins,
+        allow_credentials=prod_creds,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @cors_app.get("/ping")
+    def _ping():
+        return {"ok": True}
+
+    cors_client = TestClient(cors_app)
+    allowed_res = cors_client.options(
+        "/ping",
+        headers={
+            "Origin": "https://shopsathi-ai.onrender.com",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert allowed_res.headers.get("access-control-allow-origin") == "https://shopsathi-ai.onrender.com"
+
+    for bad_origin in ("https://evil.example", "https://shopsathi-ai.onrender.com.evil.com"):
+        rejected_res = cors_client.options(
+            "/ping",
+            headers={
+                "Origin": bad_origin,
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert rejected_res.headers.get("access-control-allow-origin") is None
 
 
 def test_disable_auto_seed_skips_demo_insertion(tmp_path, monkeypatch):

@@ -1,5 +1,5 @@
 /**
- * ShopSathi Login & Registration Page (Real JWT Authentication + Demo Quick Sign-In)
+ * ShopSathi Login & Registration Page (JWT Authentication)
  */
 import {
   getCart,
@@ -14,31 +14,6 @@ import {
 } from '../services/api.js';
 import { showToast } from '../components/common/Toast.js';
 import { logoFull } from '../components/common/Logo.js';
-import { escapeAttr } from '../utils/html.js';
-
-const DEMO_ACCOUNTS = [
-  {
-    id: 'CUST101',
-    identifier: 'mahendra.gurjar@shopsathi.ai',
-    name: 'Mahendra Gurjar',
-    roleLabel: 'Customer',
-    hint: 'ShopSathi@123',
-  },
-  {
-    id: 'CUST102',
-    identifier: 'admin@shopsathi.ai',
-    name: 'ShopSathi Admin',
-    roleLabel: 'Admin',
-    hint: 'Admin@123',
-  },
-  {
-    id: 'CUST103',
-    identifier: 'hr@shopsathi.ai',
-    name: 'ShopSathi HR',
-    roleLabel: 'Operations',
-    hint: 'ShopSathi@123',
-  },
-];
 
 export async function renderLogin(container) {
   const hash = window.location.hash;
@@ -105,25 +80,9 @@ export async function renderLogin(container) {
           <div class="divider" style="margin:var(--space-6) 0;"></div>
 
           <div>
-            <div class="flex items-center justify-between" style="margin-bottom:var(--space-3);">
-              <span class="text-secondary text-sm" style="font-weight:600;">Quick Demo Sign-In (JWT)</span>
+            <div class="flex items-center justify-between gap-2" style="flex-wrap:wrap;">
+              <span class="text-secondary text-sm">Authorized admins and registered shoppers sign in using their credentials above.</span>
               <button type="button" class="btn btn-ghost btn-sm" id="guest-browse-btn">Browse as Guest</button>
-            </div>
-            <div class="login-customers">
-              ${DEMO_ACCOUNTS.map(c => `
-                <button type="button" class="login-customer-btn card card-hover" data-ident="${escapeAttr(c.identifier)}" data-pw="${escapeAttr(c.hint)}">
-                  <div class="profile-avatar" style="width:38px;height:38px;font-size:0.95rem;">
-                    <span>${c.name.charAt(0)}</span>
-                  </div>
-                  <div style="flex:1;min-width:0;">
-                    <div class="flex items-center justify-between gap-2">
-                      <strong style="font-size:0.9rem;">${c.name}</strong>
-                      <span class="badge ${c.roleLabel === 'Admin' ? 'badge-warning' : 'badge-primary'}" style="font-size:0.68rem;">${c.roleLabel}</span>
-                    </div>
-                    <span class="text-secondary" style="font-size:0.75rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.id} • ${c.identifier}</span>
-                  </div>
-                </button>
-              `).join('')}
             </div>
           </div>
         </div>
@@ -216,21 +175,6 @@ export async function renderLogin(container) {
       btn.disabled = false;
       btn.textContent = 'Create Account';
     }
-  });
-
-  container.querySelectorAll('.login-customer-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const identifier = btn.dataset.ident;
-      const password = btn.dataset.pw;
-      btn.disabled = true;
-      try {
-        const authRes = await loginAccount({ identifier, password });
-        await finalizeSession(authRes, 'Signed in');
-      } catch (err) {
-        showToast(err.message || 'Demo login failed', 'error');
-        btn.disabled = false;
-      }
-    });
   });
 
   container.querySelector('#guest-browse-btn')?.addEventListener('click', () => {
